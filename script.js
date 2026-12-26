@@ -42,6 +42,39 @@ if (!calm) {
   }
 }
 
+// The iPhone stamp: drag it anywhere; a second after you let go it springs back.
+(stamp => {
+  if (!stamp) return;
+  let grab = null, timer = 0;
+  stamp.addEventListener('pointerdown', e => {
+    if (e.button || grab) return;
+    e.preventDefault();
+    clearTimeout(timer);
+    // Caught on its way back, it stops where it is
+    const [x = 0, y = 0] = getComputedStyle(stamp).translate.split(' ').map(n => parseFloat(n) || 0);
+    grab = { id: e.pointerId, x: e.pageX - x, y: e.pageY - y };
+    stamp.style.translate = `${x}px ${y}px`;
+    stamp.setPointerCapture(e.pointerId);
+    stamp.classList.add('held', 'away');
+  });
+  stamp.addEventListener('pointermove', e => {
+    if (e.pointerId !== grab?.id) return;
+    if (letGo(e)) return drop(e);
+    stamp.style.translate = `${e.pageX - grab.x}px ${e.pageY - grab.y}px`;
+  });
+  const drop = e => {
+    if (e.pointerId !== grab?.id) return;
+    grab = null;
+    stamp.classList.remove('held');
+    timer = setTimeout(() => {
+      stamp.style.translate = '';
+      timer = setTimeout(() => stamp.classList.remove('away'), 700);
+    }, 1000);
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => stamp.addEventListener(type, drop));
+  ['touchstart', 'touchmove'].forEach(type => stamp.addEventListener(type, e => e.cancelable && e.preventDefault(), { passive: false }));
+})($('.stamp'));
+
 // Stickers: the edge nearest the cursor lifts and follows it. Drag one off and stick it anywhere on the page, again and
 // again: each time its glue is weaker, until it lets go and flutters down like paper. A click peels it off at once.
 // Click the glue where it began and it goes back, good as new.

@@ -53,9 +53,10 @@ h1{font:800 56px/48px var(--display);letter-spacing:-.045em;max-width:590px;marg
 .byline a{border-bottom:1.500px solid #fffcec70;padding-bottom:2px}
 .byline a:hover{border-color:currentColor}
 .cta{display:flex;gap:12px;justify-content:center;position:relative;width:max-content;margin:auto;z-index:2}
-.stamp{position:absolute;right:-132px;top:-76px;width:152px;rotate:12deg;transition:rotate .4s cubic-bezier(.3,1.600,.5,1);z-index:-1}
+.stamp{position:absolute;right:-132px;top:-76px;width:152px;rotate:12deg;transition:rotate .4s cubic-bezier(.3,1.600,.5,1),translate .7s cubic-bezier(.3,1.300,.5,1),scale .2s;z-index:-1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .stamp svg{display:block}
 .stamp:hover{rotate:-4deg}
+.cta:has(.stamp.away){z-index:6}.stamp.away{z-index:3}.stamp.held{cursor:grabbing;rotate:0deg;scale:1.06;transition:rotate .3s,scale .2s}
 .stage{width:min(1160px,100% - 48px);margin:auto}
 .shot{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 30px #1a1a4033)}
 .hero-stage{width:min(1130px,100% - 48px);margin-top:52px;height:min(620px,54vw);overflow:hidden}
