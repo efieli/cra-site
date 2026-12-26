@@ -508,10 +508,12 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
       return [from + (wrap(to - from + 180) - 180) * t, r + (r2 - r) * t];
     }),
     third: a.third + (b.third - a.third) * t,
+    lean: (a.lean ?? 0) + ((b.lean ?? 0) - (a.lean ?? 0)) * t,
     count: Math.max(a.count, b.count),
   });
   let trip = null;
   const look = () => {
+    if (!trip && show && fade > 0) return fade < 1 ? { ...blend(settled(), live(), fade), live: true } : live();
     if (!trip) return settled();
     const t = clamp((performance.now() - trip.start) / trip.ms);
     return blend(trip.from, trip.to, (1 - Math.cos(Math.PI * t)) / 2);
@@ -527,7 +529,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     const shade = night ? deepen : rgb => rgb;
     const stops = Array.from({ length: 9 }, (_, i) => shade(mix(under, fromOklab(mix(from, to, i / 8)), solid)));
     const base = stops.map((rgb, i) => `${css(rgb)} ${i * 9.5}%`);
-    const out = [`linear-gradient(135deg, ${base})`];
+    const out = [`linear-gradient(${135 + 45 * (now.lean ?? 0)}deg, ${base})`];
     if (!empty && now.third) {
       const rgb = shade(colours[2]).map(v => Math.round(clamp(v) * 255));
       out.unshift(`linear-gradient(${Array.from({ length: 9 }, (_, i) => {
@@ -535,7 +537,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
         return `rgb(${rgb.join(' ')} / ${(now.third * solid * r / (1 - r + solid * r)).toFixed(4)})`;
       })})`);
     }
-    return { image: out.join(','), inky: night || luminance(stops[0]) < .46 };
+    return { image: out.join(','), inky: night || (!now.live && luminance(stops[0]) < .46) };
   };
 
   // The editor
@@ -639,6 +641,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   // From the theme on show to another one
   const goTo = (patch, ms) => {
     const from = look();
+    show = false;
     Object.assign(pad, patch);
     trip = calm || !from.count ? null : { from, to: settled(), start: performance.now(), ms };
     render();
@@ -651,18 +654,50 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     requestAnimationFrame(step);
   };
 
-  // Left alone, it goes through every swatch in view: a second to change, three to look. Picking a colour ends the show.
-  const CHANGE = 1000, STAY = 3000, first = { page, key: pad.key };
-  let show = !calm, inView = false, turnAt = 0, timer = 0;
-  const wait = ms => { clearTimeout(timer); if (show && inView) timer = setTimeout(next, ms); };
-  const next = () => {
-    if (ed.matches(':active')) return wait(STAY);
-    const list = page === first.page ? [first.key, ...pages[page]] : pages[page];
-    turnAt = (turnAt + 1) % list.length;
-    goTo({ key: [...list[turnAt]], wheel: page === 1 ? 'near' : 'across', held: null }, CHANGE);
-    wait(CHANGE + STAY);
+  // Left alone, the colours never rest: the loop from the old arc.net, timed off a recording of it. Every three seconds
+  // the knobs shoot once and a half round the wheel while the window runs through the rainbow, then drift half way back
+  // as it goes round again slowly. Touching the colours ends the show.
+  const LOOP = 3000;
+  const topHues = [356, 399, 459, 512, 563, 636, 731, 764, 784, 807, 832, 848, 857, 866, 872, 892, 912, 925, 937, 956, 977, 989, 997, 1007, 1020, 1032, 1046, 1057, 1065, 1072];
+  const lowHues = [320, 360, 416, 478, 551, 623, 694, 739, 759, 769, 778, 789, 801, 819, 847, 871, 889, 900, 910, 923, 939, 955, 963, 973, 982, 992, 1005, 1018, 1029, 1038];
+  const hueAt = (list, p) => {
+    const f = p * 30 - .5, i = Math.floor(f), t = f - i, h = n => list[(n + 30) % 30] + 720 * Math.floor(n / 30);
+    const [a, b, c, d] = [h(i - 1), h(i), h(i + 1), h(i + 2)];
+    return b + t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))) / 2;
   };
-  const stop = () => { show = false; clearTimeout(timer); };
+  const curve = (x1, y1, x2, y2) => x => {
+    let lo = 0, hi = 1, m = x;
+    const at = (a, b) => 3 * m * (1 - m) * ((1 - m) * a + m * b) + m ** 3;
+    for (let n = 0; n < 16; n++) { if (at(x1, x2) < x) lo = m; else hi = m; m = (lo + hi) / 2; }
+    return at(y1, y2);
+  };
+  const rush = curve(.33, 0, .18, .92), drift = curve(.82, -.08, .67, 1.06), TURN = .452;
+  const hsb = (h, sat, v) => [5, 3, 1].map(n => { const k = (n + wrap(h) / 60) % 6; return v - v * sat * clamp(Math.min(k, 4 - k)); });
+  let show = !calm, inView = false, phase = .6, fade = -1.4, last = 0, running = false;
+  const live = () => {
+    const way = 21.5 + (phase < TURN ? 540 * rush(phase / TURN) : 540 - 180 * drift((phase - TURN) / (1 - TURN)));
+    const top = hsb(hueAt(topHues, phase), .48, .99), low = hsb(hueAt(lowHues, phase), .6, .87);
+    const spots = [0, 50, -50].map(o => {
+      const a = (way + o) * Math.PI / 180, x = 93 * Math.cos(a) - 4, y = 93 * Math.sin(a) + 18;
+      return [Math.atan2(y, x) * 180 / Math.PI, Math.hypot(x, y)];
+    });
+    return { colours: [top, low, top], spots, third: 0, lean: 1, count: 3, live: true };
+  };
+  const run = now => {
+    running = show && inView;
+    if (!running) return;
+    const dt = Math.min(now - last, 50);
+    last = now;
+    // Held by the pointer, it waits
+    if (!board.classList.contains('drag')) { phase = (phase + dt / LOOP) % 1; fade = Math.min(fade + dt / 500, 1); paintColours(); }
+    requestAnimationFrame(run);
+  };
+  const play = () => { if (running || !show || !inView) return; running = true; last = performance.now(); requestAnimationFrame(run); };
+  const stop = () => {
+    if (!show) return;
+    if (fade > 0) Object.assign(pad, { key: look().colours.map(toHex), held: null });
+    show = false;
+  };
 
   // Pointers, in the editor's own points whatever its size on screen
   const spot = (e, el, size) => { const b = el.getBoundingClientRect(), k = size / b.width; return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; };
@@ -758,15 +793,18 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     const b = e.target.closest('.sw');
     if (!b) return;
     const [p, i] = b.dataset.at.split(',');
-    stop();
-    goTo({ key: [...pages[p][i]], wheel: p === '1' ? 'near' : 'across', held: null }, CHANGE / 2);
+    goTo({ key: [...pages[p][i]], wheel: p === '1' ? 'near' : 'across', held: null }, 500);
   });
-  $$('.turn', ed).forEach(b => b.addEventListener('click', () => { page = clamp(page + +b.dataset.by, 0, pages.length - 1); turnAt = -1; change(); }));
+  $$('.turn', ed).forEach(b => b.addEventListener('click', () => { page = clamp(page + +b.dataset.by, 0, pages.length - 1); change(); }));
   plus.addEventListener('click', () => {
+    stop();
     const wheel = pad.key.length === 1 ? 'across' : pad.wheel;
     change({ wheel, key: [pad.key[0], ...around(place(), pad.key.length + 1, wheel).slice(1)] });
   });
-  less.addEventListener('click', () => change({ key: pad.key.length < 2 ? [] : [pad.key[0], ...around(place(), pad.key.length - 1, pad.wheel).slice(1)] }));
+  less.addEventListener('click', () => {
+    stop();
+    change({ key: pad.key.length < 2 ? [] : [pad.key[0], ...around(place(), pad.key.length - 1, pad.wheel).slice(1)] });
+  });
   system.addEventListener('change', () => change());
 
   // On a phone the card takes --pop of the width it has (set in style.css)
@@ -781,7 +819,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   render();
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    wait(STAY);
+    play();
   }, { threshold: .3 }).observe(stage);
   // Add ?ajustar to the address to set the phone crops by hand.
   if (location.search === '?ajustar') import('./ajustar.js').then(tool => tool.default());
