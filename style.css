@@ -87,8 +87,6 @@ cite{font:900 16px var(--display);font-style:normal;letter-spacing:-.03em}
 .stack .shot{width:86%;grid-area:1/1}
 .stack .shot:first-child{justify-self:end}
 .stack .shot:last-child{margin-top:11%}
-.icons{display:flex;justify-content:center;flex-wrap:wrap;gap:22px;margin:56px auto 0;padding:0 24px}
-.icons img{width:84px;height:84px}
 .privacy{padding-bottom:120px}
 .privacy>p,#features>p{max-width:640px}
 .facts{list-style:none;padding:0;width:min(1060px,100% - 48px);margin:56px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;font-size:16px;line-height:1.5;color:#5b5b66}
@@ -115,7 +113,7 @@ footer{color:var(--cream)}
 .foot h3{font:12px var(--mono);text-transform:uppercase;margin-bottom:14px}
 .foot nav a{display:block;width:max-content;padding:4px 0}
 .foot nav a:hover{text-decoration:underline;text-underline-offset:3px}
-.seal{width:360px;height:auto;margin-left:auto;align-self:end;flex:none}
+.seal{width:290px;height:auto;margin-left:auto;align-self:end;flex:none}
 
 @media(max-width:1340px){.more{display:none}}
 @media(max-width:900px){
@@ -137,13 +135,12 @@ footer{color:var(--cream)}
   .hero-stage{height:auto;margin-top:64px}
   .hero-stage .shot{width:165%;max-width:none}
   .facts{grid-template-columns:1fr;gap:26px}
-  .icons{gap:16px}.icons img{width:62px;height:62px}
   .stack .shot{width:92%}
   .feature{padding-top:88px}.feature h2{font-size:33px;line-height:34px}.feature h2 br{display:none}
   .feature .stage{margin-top:34px}
   .privacy{padding-bottom:84px}
   .quotes{grid-template-columns:1fr}
-  .foot{display:grid;grid-template-columns:1fr 1fr;gap:32px 20px;padding:32px 24px}.fmark,.seal{grid-column:1/-1}.seal{width:100%;max-width:360px;justify-self:center;margin-top:8px}
+  .foot{display:grid;grid-template-columns:1fr 1fr;gap:32px 20px;padding:32px 24px}.fmark,.seal{grid-column:1/-1}.seal{width:100%;max-width:280px;justify-self:center;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

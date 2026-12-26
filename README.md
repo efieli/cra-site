@@ -10,7 +10,7 @@ python3 -m http.server 4173
 
 ## Credits
 
-- Cra name, mark and app icons: the [Cra project](https://github.com/crabrowser/cra) (MIT).
+- Cra name and mark: the [Cra project](https://github.com/crabrowser/cra) (MIT).
 - Quotes: real posts, each linked to its source, as collected on [crabrowser.app](https://crabrowser.app/love). Some are excerpts.
 - Fonts: Figtree, Inter and Space Mono (SIL Open Font License).
 - Footer seal (`assets/selo.svg`): drawn for this page, lettering outlined; Goudy Bookletter 1911 (SIL Open Font License).
