@@ -42,8 +42,9 @@ if (!calm) {
   }
 }
 
-// Stickers: the edge nearest the cursor lifts and follows it. Click one and it peels off and falls,
-// or drag it anywhere on the page. Either way its glue stays; click the glue to stick it back.
+// Stickers: the edge nearest the cursor lifts and follows it. Drag one off and stick it anywhere on the page, again and
+// again: each time its glue is weaker, until it lets go and flutters down like paper. A click peels it off at once.
+// Click the glue where it began and it goes back, good as new.
 if (!calm) $$('.signs svg').forEach((svg, i) => {
   const make = (tag, attrs, parent) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -53,6 +54,12 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   };
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
   const spring = (stiff, damp, at = 0) => ({ at, to: at, v: 0, stiff, damp });
+
+  // The glue goes in a layer of its own, under all the stickers
+  const footer = $('footer'), box = document.createElement('span'), under = svg.cloneNode();
+  svg.replaceWith(box);
+  under.classList.add('under');
+  box.append(under, svg);
 
   const art = [...svg.children];
   const outline = { d: art[0].getAttribute('d'), 'stroke-width': 7, 'stroke-linejoin': 'round' };
@@ -73,13 +80,15 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   make('feComposite', { in: 'SourceGraphic', in2: 'holes', operator: 'in' }, patchy);
 
   // What stays on the page: a smear of glue in the sticker's shape, with its stitches still showing.
-  const glue = make('g', { class: 'glue' }, svg);
-  make('path', { ...outline, class: 'haze' }, glue);
-  const smear = make('g', { filter: `url(#glue${i})` }, glue);
-  make('path', { ...outline, class: 'smear' }, smear);
-  art.slice(1).forEach(path => smear.append(path.cloneNode()));
-
-  const pad = make('circle', { cx: 20, cy: 20, r: 24, class: 'pad' }, glue);
+  const smudge = name => {
+    const glue = make('g', { class: name }, under);
+    make('path', { ...outline, class: 'haze' }, glue);
+    const smear = make('g', { filter: `url(#glue${i})` }, glue);
+    make('path', { ...outline, class: 'smear' }, smear);
+    art.slice(1).forEach(path => smear.append(path.cloneNode()));
+    return glue;
+  };
+  const pad = make('circle', { cx: 20, cy: 20, r: 24, class: 'pad' }, smudge('glue first'));
 
   const sticker = make('g', { class: 'sticker' }, svg);
   const front = make('g', { 'clip-path': `url(#kept${i})` }, sticker);
@@ -90,11 +99,15 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     make('g', { 'clip-path': `url(#kept${i})` }, flap));
   const grip = make('circle', { cx: 20, cy: 20, r: 24, class: 'grip' }, sticker);
 
-  const depth = spring(210, 20), x = spring(700, 44), y = spring(700, 44), tilt = spring(160, 15), lift = spring(260, 22);
-  const springs = [depth, x, y, tilt, lift];
-  let dir = [.7071, .7071], aim = dir, off = false, gone = false, grab = null, frame = 0, last = 0, timer = 0;
+  const depth = spring(210, 20), x = spring(700, 44), y = spring(700, 44), tilt = spring(160, 15), lift = spring(260, 22), flat = spring(60, 13, 1);
+  const springs = [depth, x, y, tilt, lift, flat];
+  let dir = [.7071, .7071], aim = dir, grab = null, frame = 0, last = 0, timer = 0, fate = 0;
+  // Where it's stuck (nowhere while it's loose), how often it has been stuck again, and its flight once the glue is gone
+  const HOME = { x: 0, y: 0, tilt: 0, light: false };
+  let base = HOME, uses = 0, air = null, inView = true;
 
   const reach = ([dx, dy]) => Math.max(...points.map(([px, py]) => px * dx + py * dy)) + 3.6;
+  const point = s => { s.to = s.at; s.v = 0; };
 
   // The fold is a line across the sticker; whatever lies past it is mirrored back over the rest.
   const draw = () => {
@@ -106,65 +119,174 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     shade.setAttribute('x1', fx); shade.setAttribute('y1', fy);
     shade.setAttribute('x2', fx + dx * end); shade.setAttribute('y2', fy + dy * end);
     flap.style.display = depth.at < .1 ? 'none' : '';
-    sticker.setAttribute('transform', `translate(${x.at + 20} ${y.at + 20}) rotate(${tilt.at}) scale(${1 + lift.at * .1}) translate(-20 -20)`);
+    const size = 1 + lift.at * .1;
+    sticker.setAttribute('transform', `translate(${x.at + 20} ${y.at + 20}) scale(${size} ${size * flat.at}) rotate(${tilt.at}) translate(-20 -20)`);
+  };
+
+  // Every time it comes off it leaves a little less glue behind.
+  const leave = () => {
+    if (base === HOME) box.classList.add('off');
+    else {
+      const mark = smudge(`glue${base.light ? ' light' : ''}`);
+      mark.setAttribute('transform', `translate(${base.x + 20} ${base.y + 20}) rotate(${base.tilt}) translate(-20 -20)`);
+      mark.style.opacity = [1, .72, .48, .28, .14][uses];
+    }
+    base = null;
+  };
+
+  // Loose, it swings down like a sheet of paper, then lies where the cream meets the blue and drifts with the breeze.
+  const breeze = t => clamp(.24 + Math.sin(t * .95) * .5 + Math.sin(t * .37 + i * 2) * .3, 0, 1);
+  const low = () => {
+    const a = tilt.at * Math.PI / 180, size = 1 + lift.at * .1;
+    return (Math.max(...points.map(([px, py]) => px * Math.sin(a) + py * Math.cos(a))) + 5.25) * size * flat.at;
+  };
+  const curl = (wx, wy) => { const a = -tilt.at * Math.PI / 180; aim = [wx * Math.cos(a) - wy * Math.sin(a), wx * Math.sin(a) + wy * Math.cos(a)]; };
+  const fly = dt => {
+    const home = svg.getBoundingClientRect(), unit = 44 / home.width, foot = footer.getBoundingClientRect();
+    const floor = ((air.deep ? foot.bottom : foot.top) - home.top) * unit - 22;
+    const left = 24 - home.left * unit - 22, right = (document.documentElement.clientWidth - home.left) * unit - 46;
+    const screen = home.top + (y.at + 22) / unit;
+    const ease = rate => 1 - Math.exp(-rate * dt);
+    air.t += dt;
+    if (!air.down) {
+      const beat = air.t * 2.6, swing = Math.min(air.t * 60, 46) * air.dir, c = Math.cos(beat);
+      air.vx += (swing * 2 * c - air.vx) * ease(5);
+      air.vy += (125 * (.35 + .9 * c * c) - air.vy) * ease(4);
+      y.at += air.vy * dt;
+      // Nobody is watching: hurry
+      if (screen < -60 || screen > innerHeight + 60) y.at += 2400 * dt;
+      tilt.at += (clamp(air.vx * .5, -44, 44) - tilt.at) * ease(5);
+      flat.to = .68 + .3 * c * c;
+      depth.to = 4 + 5 * Math.abs(c);
+      curl(air.vx < 0 ? -.75 : .75, -.66);
+      if (y.at + low() >= floor) { air.down = true; air.lay = tilt.at; air.hop = 0; air.t = 0; }
+    } else {
+      const gust = breeze(air.t);
+      air.vx += (air.dir * gust * 26 - air.vx) * ease(1.8);
+      air.lay += air.vx * dt * .5;
+      tilt.at += (air.lay + air.dir * gust * 9 * Math.sin(air.t * 5) - tilt.at) * ease(6);
+      air.hop += (Math.max(gust - .5, 0) * 24 * (.6 + .4 * Math.sin(air.t * 3.7)) - air.hop) * ease(3);
+      flat.to = .86 + .08 * Math.sin(air.t * 2.3) * gust;
+      depth.to = 2.5 + gust * 8;
+      curl(-air.dir * .8, -.6);
+    }
+    x.at += air.vx * dt;
+    if (x.at < left || x.at > right) { x.at = clamp(x.at, left, right); air.dir = x.at === left ? 1 : -1; air.vx = Math.abs(air.vx) * air.dir * .4; }
+    if (air.down) y.at = floor - low() - air.hop;
+    [x, y, tilt].forEach(point);
+  };
+  const letFly = () => {
+    const middle = svg.getBoundingClientRect(), at = middle.top + (y.at + 22) * middle.width / 44;
+    tilt.at = ((tilt.at + 180) % 360 + 360) % 360 - 180;
+    air = { t: 0, vx: 0, vy: 0, dir: aim[0] < 0 ? 1 : -1, deep: at > footer.getBoundingClientRect().top + 20 };
+    lift.to = 0;
+    box.classList.add('loose');
+    wake();
   };
 
   const tick = now => {
     let left = Math.min((now - last) / 1000, .05), busy = false;
     last = now;
+    if (grab && !base) busy = scrollAlong();
+    if (air) { fly(left); busy = !air.down || inView; }
     const turn = 1 - Math.exp(-14 * left);
     const mix = [dir[0] + (aim[0] - dir[0]) * turn, dir[1] + (aim[1] - dir[1]) * turn], len = Math.hypot(...mix);
-    if (Math.hypot(aim[0] - dir[0], aim[1] - dir[1]) > .004) busy = true;
+    if (Math.hypot(aim[0] - dir[0], aim[1] - dir[1]) > .004) busy ||= !air;
     dir = len > .05 ? mix.map(n => n / len) : aim;
     for (; left > 0; left -= .008) {
       const dt = Math.min(left, .008);
       for (const s of springs) { s.v += ((s.to - s.at) * s.stiff - s.v * s.damp) * dt; s.at += s.v * dt; }
     }
     for (const s of springs) {
-      if (Math.abs(s.to - s.at) < .01 && Math.abs(s.v) < .05) { s.at = s.to; s.v = 0; } else busy = true;
+      if (Math.abs(s.to - s.at) < .01 && Math.abs(s.v) < .05) { s.at = s.to; s.v = 0; } else busy ||= !air;
     }
     draw();
     frame = busy ? requestAnimationFrame(tick) : 0;
   };
   const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (air) wake(); }, { rootMargin: '80px' }).observe(footer);
 
-  const locate = e => {
-    const box = svg.getBoundingClientRect(), unit = 44 / box.width;
-    return [(e.clientX - box.left) * unit - 22, (e.clientY - box.top) * unit - 22];
+  const locate = ({ clientX, clientY }) => {
+    const home = svg.getBoundingClientRect(), unit = 44 / home.width;
+    return [(clientX - home.left) * unit - 22, (clientY - home.top) * unit - 22];
   };
   const hover = ([px, py]) => {
+    if (!base) return;
     px -= x.to; py -= y.to;
-    const len = Math.hypot(px, py);
-    if (len > 3) aim = [px / len, py / len];
+    const len = Math.hypot(px, py), a = -base.tilt * Math.PI / 180;
+    if (len > 3) aim = [(px * Math.cos(a) - py * Math.sin(a)) / len, (px * Math.sin(a) + py * Math.cos(a)) / len];
     if (depth.at < .1) dir = aim;
-    depth.to = clamp((reach(aim) - px * aim[0] - py * aim[1]) / 2, 4, 9);
+    depth.to = clamp((reach(aim) - len) / 2, 4, 9);
     wake();
   };
-  const rest = () => { if (!gone) { depth.to = 0; wake(); } };
+  // The weaker the glue, the less its corner stays down.
+  const rest = () => { if (base) { depth.to = [0, 0, 2.6, 4.6][uses]; wake(); } };
 
-  const pace = (stiff, damp) => [x, y, tilt].forEach(s => { s.stiff = stiff; s.damp = damp; });
   const fall = () => {
-    gone = true;
-    depth.to = 20; lift.to = 1;
-    svg.classList.add('gone');
+    if (base) leave();
+    depth.to = 16; lift.to = 1;
     wake();
-    timer = setTimeout(() => {
-      pace(38, 9);
-      x.to += aim[0] < 0 ? 16 : -16; y.to += 75;
-      tilt.to = aim[0] < 0 ? 40 : -40; depth.to = 9;
-      wake();
-    }, 170);
+    fate = setTimeout(letFly, 190);
   };
-  const stickBack = () => {
+  const goHome = () => {
     clearTimeout(timer);
-    if (gone) { x.at = 0; y.at = -14; tilt.at = -12; lift.at = 1; depth.at = 9; springs.forEach(s => (s.v = 0)); }
-    x.stiff = y.stiff = 260; x.damp = y.damp = 26; tilt.stiff = 160; tilt.damp = 15;
-    gone = off = false;
-    springs.forEach(s => (s.to = 0));
-    svg.classList.remove('gone', 'off');
+    clearTimeout(fate);
+    air = null;
+    base = HOME;
+    uses = 0;
+    tilt.at = ((tilt.at + 180) % 360 + 360) % 360 - 180;
+    [x, y].forEach(s => { s.stiff = 260; s.damp = 26; });
+    springs.forEach(s => (s.to = s === flat ? 1 : 0));
+    box.classList.remove('off', 'loose');
+    $$('.glue:not(.first)', under).forEach(mark => { mark.style.opacity = 0; setTimeout(() => mark.remove(), 600); });
     wake();
   };
-  pad.addEventListener('click', stickBack);
+  // It holds three more times. The fourth it only seems to; after that it doesn't stick at all.
+  const stick = () => {
+    uses++;
+    const [px, py] = [x.to, y.to], home = svg.getBoundingClientRect(), size = home.width / 44;
+    const behind = document.elementsFromPoint(home.left + (px + 22) * size, home.top + (py + 22) * size).find(el => !el.closest('.signs'));
+    base = { x: px, y: py, tilt: [-9, 7, 11][i % 3], light: !!behind?.closest('.grain') && behind.tagName !== 'IMG' };
+    tilt.to = base.tilt;
+    lift.to = 0;
+    if (uses < 4) return;
+    const once = uses === 4;
+    uses = 4;
+    if (!once) { base = null; depth.to = 5; fate = setTimeout(letFly, 160); return; }
+    const spot = base;
+    depth.to = 0;
+    base = null;
+    fate = setTimeout(() => { depth.to = 9; wake(); fate = setTimeout(() => { base = spot; fall(); }, 420); }, 480);
+  };
+  pad.addEventListener('click', goHome);
+
+  // What it's dragged by: its place under the pointer, however the page scrolls meanwhile
+  const follow = () => {
+    const at = locate(grab), mx = at[0] - grab.at[0], my = at[1] - grab.at[1], pull = Math.hypot(mx, my);
+    grab.moved = Math.max(grab.moved, pull);
+    if (grab.moved < 4) return;
+    if (base && pull > (base === HOME ? 28 : [0, 24, 16, 10][uses])) leave();
+    if (!base) {
+      x.to = grab.x + mx; y.to = grab.y + my;
+      depth.to = 5; lift.to = 1;
+      tilt.to = clamp((at[0] - grab.px) * 4, -16, 16);
+    } else {
+      x.to = base.x + mx * .15; y.to = base.y + my * .15;
+      depth.to = grab.depth + pull * .6;
+    }
+    grab.px = at[0];
+    wake();
+  };
+  // Held near the top or bottom of the window, it takes the page along (once it has been away from there).
+  const nearEdge = at => (at < 110 ? Math.max(at - 110, -90) : Math.max(Math.min(at - innerHeight + 70, 90), 0));
+  const scrollAlong = () => {
+    const by = nearEdge(grab.clientY);
+    if (!by) grab.free = true;
+    if (!grab.free || !by) return false;
+    scrollBy({ top: by * .2, behavior: 'instant' });
+    return true;
+  };
+  addEventListener('scroll', () => grab && follow(), { passive: true });
 
   grip.addEventListener('pointerenter', e => { clearTimeout(timer); if (!grab) hover(locate(e)); });
   grip.addEventListener('pointerleave', () => { if (!grab) rest(); });
@@ -173,56 +295,57 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     e.preventDefault();
     grip.setPointerCapture(e.pointerId);
     clearTimeout(timer);
+    clearTimeout(fate);
     [x, y].forEach(s => { s.stiff = 700; s.damp = 44; });
+    if (!base) {
+      air = null;
+      tilt.at = ((tilt.at + 180) % 360 + 360) % 360 - 180;
+      [x, y].forEach(point);
+      tilt.to = 0; flat.to = 1; lift.to = 1; depth.to = 5;
+      box.classList.remove('loose');
+      wake();
+    }
     const at = locate(e);
     hover(at);
-    grab = { id: e.pointerId, at, x: x.to, y: y.to, depth: depth.to, px: at[0], moved: 0 };
-    svg.classList.add('held');
+    grab = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, at, x: x.to, y: y.to, depth: depth.to, px: at[0], moved: 0, free: !nearEdge(e.clientY) };
+    box.classList.add('held');
   });
   grip.addEventListener('pointermove', e => {
-    const at = locate(e);
-    if (!grab) return hover(at);
+    if (!grab) return hover(locate(e));
     if (e.pointerId !== grab.id) return;
     if (letGo(e)) return drop(e);
-    const mx = at[0] - grab.at[0], my = at[1] - grab.at[1], pull = Math.hypot(mx, my);
-    grab.moved = Math.max(grab.moved, pull);
-    if (grab.moved < 4) return;
-    if (!off && pull > 28) { off = true; svg.classList.add('off'); }
-    if (off) {
-      x.to = grab.x + mx; y.to = grab.y + my;
-      depth.to = 5; lift.to = 1;
-      tilt.to = clamp((at[0] - grab.px) * 4, -16, 16);
-    } else {
-      x.to = mx * .15; y.to = my * .15;
-      depth.to = grab.depth + pull * .6;
-    }
-    grab.px = at[0];
-    wake();
+    grab.clientX = e.clientX; grab.clientY = e.clientY;
+    follow();
   });
   const drop = e => {
     if (!grab || e.pointerId !== grab.id) return;
     const click = e.type === 'pointerup' && grab.moved < 4;
     grab = null;
-    svg.classList.remove('held');
+    box.classList.remove('held');
     if (click) return fall();
-    if (off) {
-      const box = svg.getBoundingClientRect(), unit = 44 / box.width;
-      x.to = clamp(x.to, -box.left * unit, (document.documentElement.clientWidth - box.right) * unit);
+    if (base) { x.to = base.x; y.to = base.y; }
+    else {
+      const home = svg.getBoundingClientRect(), unit = 44 / home.width, page = document.documentElement;
+      x.to = clamp(x.to, -home.left * unit, (page.clientWidth - home.right) * unit);
+      y.to = clamp(y.to, (84 - home.top) * unit, (page.scrollHeight - scrollY - home.bottom) * unit);
+      if (Math.hypot(x.to, y.to) < 14) return goHome();
+      stick();
     }
-    if (!off || Math.hypot(x.to, y.to) < 14) {
-      off = false;
-      x.to = y.to = tilt.to = 0;
-      svg.classList.remove('off');
-    } else tilt.to = [-9, 7, 11][i % 3];
     lift.to = 0;
+    wake();
     clearTimeout(timer);
     timer = setTimeout(rest, e.pointerType === 'touch' ? 350 : 0);
   };
   // A finger on a sticker holds the sticker, not the page.
   ['touchstart', 'touchmove'].forEach(type => grip.addEventListener(type, e => e.cancelable && e.preventDefault(), { passive: false }));
-  grip.addEventListener('pointerup', drop);
-  grip.addEventListener('pointercancel', drop);
-  grip.addEventListener('lostpointercapture', drop);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => grip.addEventListener(type, drop));
+  // A narrower window brings the ones stuck past its edge back in.
+  addEventListener('resize', () => {
+    if (!base || base === HOME) return;
+    const home = svg.getBoundingClientRect(), unit = 44 / home.width;
+    x.to = base.x = clamp(base.x, -home.left * unit, (document.documentElement.clientWidth - home.right) * unit);
+    wake();
+  });
   draw();
 });
 

@@ -151,14 +151,14 @@ cite{font:900 16px var(--display);font-style:normal;letter-spacing:-.03em}
 /* love */
 .love{background:var(--cream);color:var(--blue);padding:54px 0 62px;position:relative;text-align:center}
 .love::before{bottom:calc(100% - 1px);background-image:var(--wave-love)}
-.signs{display:flex;justify-content:center;gap:16px;margin-bottom:34px}.signs svg{width:60px;height:60px;overflow:visible;position:relative;z-index:1;pointer-events:none}.signs svg:is(.off,.gone){z-index:2}.signs svg.held{z-index:3}
+.signs{display:flex;justify-content:center;gap:16px;margin-bottom:34px}.signs span{position:relative;width:60px;height:60px}.signs svg{width:60px;height:60px;overflow:visible;position:relative;z-index:4;pointer-events:none}.signs .under{position:absolute;inset:0;z-index:3}.signs .held>svg:not(.under){z-index:5}
 .signs svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .signs .grip{fill:transparent;pointer-events:all;cursor:grab;touch-action:none}.signs .held .grip{cursor:grabbing}
-.signs .pad{fill:transparent}.signs :is(.off,.gone) .pad{pointer-events:all;cursor:pointer}
-.signs .gone .sticker{opacity:0;transition:opacity .3s .42s}.signs .gone .grip{pointer-events:none}
+.signs .pad{fill:transparent}.signs .off .pad{pointer-events:all;cursor:pointer}
 .signs .flap{filter:drop-shadow(0 1px 1.5px rgba(20,24,120,.45))}
-.signs .edge{fill:#fff;stroke:#fff;opacity:0;transition:opacity .15s}.signs :is(.off,.gone) .edge{opacity:1}
-.signs .off .sticker{filter:drop-shadow(0 1px 1.5px rgba(20,24,120,.35))}.signs .off.held .sticker{filter:drop-shadow(0 7px 7px rgba(20,24,120,.3))}
+.signs .edge{fill:#fff;stroke:#fff;opacity:0;transition:opacity .15s}.signs .off .edge{opacity:1}
+.signs .off .sticker{filter:drop-shadow(0 1px 1.5px rgba(20,24,120,.35))}.signs .off.loose .sticker{filter:drop-shadow(0 3px 4px rgba(20,24,120,.28))}.signs .off.held .sticker{filter:drop-shadow(0 7px 7px rgba(20,24,120,.3))}
+.signs .glue{transition:opacity .5s}.signs .light{color:var(--cream)}
 .signs .haze{fill:currentColor;stroke:currentColor;opacity:.06}.signs .smear{fill:currentColor;stroke:currentColor;opacity:.2}.signs .glue path:not(.haze,.smear){stroke:currentColor;opacity:.55}
 .quotes{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;width:min(1380px,100% - 64px);margin:auto}
 blockquote p{font:800 25px/1.050 var(--display);letter-spacing:-.035em;max-width:250px;margin:0 auto 22px;text-wrap:balance}
