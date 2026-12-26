@@ -109,7 +109,6 @@ cite{font:900 16px var(--display);font-style:normal;letter-spacing:-.03em}
 .ed{--ink:0,0,0;position:absolute;left:calc(136px*var(--k));top:calc(401px*var(--k));width:355px;height:503px;border-radius:22px;transform:scale(var(--e,var(--k)));transform-origin:0 0;box-shadow:0 4px 20px #0000004d;color:rgb(var(--ink));font:500 12px -apple-system,system-ui,sans-serif;text-align:left;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .ed.night{--ink:255,255,255}
 .ed.night button:not(:disabled,.sw){opacity:.82}.ed.night button:not(:disabled,.sw):is(:hover,[aria-pressed=true]){opacity:1}
-.ed.night .hex{color:#ffffffe0;background:#ffffff1f}.ed.night .hex::placeholder{color:#ffffff80}
 .ed.wait{opacity:0;transform:scale(calc(var(--e,var(--k))*.6))}
 .ed.pop{transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .2s}
 .ed button{appearance:none;border:0;background:none;color:inherit;padding:0;display:grid;place-items:center;cursor:pointer;opacity:.55;transition:opacity .12s,transform .12s,background .12s}
@@ -121,7 +120,7 @@ cite{font:900 16px var(--display);font-style:normal;letter-spacing:-.03em}
 .ed .knob.main{width:44px;height:44px;margin:-22px;border-width:4.5px}
 .ed .pad:has(.knob:hover) .knob,.ed .pad.drag .knob{scale:1.1}
 .ed .pad .knob.held{scale:.92}.ed .pad.drag,.ed .pad.drag .knob{cursor:grabbing}
-.ed :is(.modes,.count,.hex){z-index:2}
+.ed :is(.modes,.count){z-index:2}
 .ed .modes{position:absolute;top:24px;left:50%;translate:-50%;display:flex;gap:7.5px}
 .ed .modes button{width:32px;height:32px;border-radius:8px}
 .ed .modes :is(button:hover,[aria-pressed=true]){background:rgba(var(--ink),.12)}.ed .modes [aria-pressed=true]{opacity:.8}
@@ -133,9 +132,6 @@ cite{font:900 16px var(--display);font-style:normal;letter-spacing:-.03em}
 @keyframes star{0%,47%,to{transform:none}17%,20%{transform:scale(.45)}38%{transform:scale(1.08)}}
 .ed .count{position:absolute;bottom:20px;left:50%;translate:-50%;display:flex;gap:16px}.ed .count button{width:24px;height:24px}
 .ed :is(.count,.swatches) button:not(:disabled,.sw):hover{opacity:.85}
-.ed .hex{position:absolute;left:16px;bottom:20px;width:80px;height:24px;border:0;border-radius:8px;padding:0 7px;background:rgba(var(--ink),.06);color:rgba(var(--ink),.6);font:500 12px ui-monospace,Menlo,monospace}
-.ed .hex{-webkit-user-select:text;user-select:text}@media(pointer:coarse){.ed .hex{font-size:16px;padding:0 5px;width:84px}}
-.ed .hex:focus{background:rgba(var(--ink),.12);color:rgba(var(--ink),.85)}.ed .hex::placeholder{color:rgba(var(--ink),.3)}
 .ed .swatches{position:absolute;top:365px;left:11.5px;display:flex;align-items:center}
 .ed .turn{width:36px;height:30px}
 .ed .reel{width:272px;margin:0 -6px;padding:3px 6px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8px,#000 264px,transparent);mask:linear-gradient(90deg,transparent,#000 8px,#000 264px,transparent)}

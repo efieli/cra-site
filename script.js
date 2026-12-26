@@ -555,7 +555,6 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   ed.innerHTML = `
     <div class="pad"><span class="tip">Tap to pick a color for this space</span>
       <div class="modes">${Object.entries(glyphs).map(([id, [name, icon]]) => `<button type="button" data-mode="${id}" aria-label="${name}">${icon}</button>`).join('')}</div>
-      <input class="hex" aria-label="Hex color" placeholder="#Hex" spellcheck="false" autocomplete="off" maxlength="26">
       <div class="count"><button type="button" class="less" aria-label="Remove a color">${line('M4 10h12')}</button><button type="button" class="plus" aria-label="Add a color">${line('M4 10h12M10 4v12')}</button></div>
     </div>
     <div class="swatches"><button type="button" class="turn" data-by="-1" aria-label="Previous colors">${line('M12 4.500 6.500 10l5.500 5.500')}</button>
@@ -565,7 +564,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
       <rect y="17.5" width="224" height="15" rx="7.5" fill="currentColor" opacity=".1"/><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="faint"/><path class="lit" clip-path="url(#lit)"/></g><rect class="thumb" fill="#fff" filter="drop-shadow(0 1px 1.5px #0003)"/></svg>
     <div class="dial" role="slider" tabindex="0" aria-label="Grain" aria-valuemin="0" aria-valuemax="100"><div class="face"><i></i></div><svg viewBox="0 0 70 70">${Array.from({ length: 20 }, (_, i) => `<circle cx="35" cy="3" r="2.500" fill="currentColor" transform="rotate(${i * 18} 35 35)"/>`).join('')}<rect class="hand" x="31" y="-5" width="8" height="16" rx="4" fill="#fff" filter="drop-shadow(0 1px 1px #0003)"/></svg></div>`;
   stage.append(ed);
-  const board = $('.pad', ed), hex = $('.hex', ed), wave = $('.wave', ed), dial = $('.dial', ed), row = $('.row', ed), plus = $('.plus', ed), less = $('.less', ed);
+  const board = $('.pad', ed), wave = $('.wave', ed), dial = $('.dial', ed), row = $('.row', ed), plus = $('.plus', ed), less = $('.less', ed);
   const knobs = [2, 1, 0].map(i => {
     const el = document.createElement('div');
     el.className = i ? 'knob' : 'knob main';
@@ -593,7 +592,6 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
       el.style.top = `${170 + r * Math.sin(a)}px`;
       el.style.background = css(now.colours[i]);
     });
-    if (document.activeElement !== hex) hex.value = now.count ? toHex(now.colours[0]) : '';
   };
   const render = () => {
     const night = isNight(), on = pad.key.length > 0, noise = on ? pad.noise : 0;
@@ -696,7 +694,6 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
       const knob = e.target.closest('.knob');
       grab = { i: knob ? +knob.dataset.i : 0, from: spot(e, board, 340), moved: false, onKnob: !!knob };
       if (e.pointerType !== 'touch') e.preventDefault();
-      hex.blur();
       // A finger on the bare pad may be about to scroll: its tap counts when it lifts.
       if (!knob && e.pointerType !== 'touch') { grab.moved = true; steerTo(0, grab.from); }
       board.classList.add('drag');
@@ -770,16 +767,6 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     change({ wheel, key: [pad.key[0], ...around(place(), pad.key.length + 1, wheel).slice(1)] });
   });
   less.addEventListener('click', () => change({ key: pad.key.length < 2 ? [] : [pad.key[0], ...around(place(), pad.key.length - 1, pad.wheel).slice(1)] }));
-  const enter = () => {
-    const codes = hex.value.split(/[\s,]+/).filter(Boolean).map(t => t.replace('#', ''));
-    if (!codes.length || codes.length > 3 || codes.some(c => !/^([\da-f]{3}|[\da-f]{6})$/i.test(c))) return;
-    const key = codes.map(c => '#' + (c.length === 3 ? c.replace(/./g, '$&$&') : c).toUpperCase());
-    if (key[0] === pad.key[0] && key.length === 1) return;
-    change({ held: null, key: key.length > 1 || pad.key.length < 2 ? key : [key[0], ...around(padHSB(key[0]), pad.key.length, pad.wheel).slice(1)] });
-  };
-  hex.addEventListener('keydown', e => { if (e.key === 'Enter') { enter(); hex.blur(); } });
-  hex.addEventListener('focus', stop);
-  hex.addEventListener('blur', () => change());
   system.addEventListener('change', () => change());
 
   // On a phone the card takes --pop of the width it has (set in style.css)
