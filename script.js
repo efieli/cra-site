@@ -204,7 +204,404 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     clearTimeout(timer);
     timer = setTimeout(rest, e.pointerType === 'touch' ? 350 : 0);
   };
+  // A finger on a sticker holds the sticker, not the page.
+  ['touchstart', 'touchmove'].forEach(type => grip.addEventListener(type, e => e.cancelable && e.preventDefault(), { passive: false }));
   grip.addEventListener('pointerup', drop);
   grip.addEventListener('pointercancel', drop);
   draw();
 });
+
+// Themes: Cra's theme editor over a real window. The sums (the P3 colour wheel, the Oklab gradient, the third colour
+// laid from the top down, the grain) are the ones in Cra's own SpaceColorWheel, SpaceGradient and NoiseTexture.
+(stage => {
+  if (!stage) return;
+  const win = $('.win', stage), paint = $('.paint', stage), grain = $('i', paint);
+  const clamp = (n, lo = 0, hi = 1) => Math.min(Math.max(n, lo), hi);
+  const wrap = d => ((d % 360) + 360) % 360;
+
+  // Colour
+  const parse = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const toHex = rgb => '#' + rgb.map(v => Math.round(clamp(v) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const css = rgb => `rgb(${rgb.map(v => (clamp(v) * 255).toFixed(1)).join(' ')})`;
+  const lin = v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const enc = v => (v = Math.max(v, 0), v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055);
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const luminance = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
+  // On Dark a colour keeps its hue but gives up light until white text reads on it.
+  const DEEP = .11;
+  const deepen = rgb => { const l = rgb.map(lin), y = luminance(l); return y > DEEP ? l.map(v => enc(v * DEEP / y)) : rgb; };
+  const toHSB = ([r, g, b]) => {
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    const h = !d ? 0 : max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: wrap(h * 60), s: max ? d / max : 0, b: max };
+  };
+  const padHSB = hex => {
+    const [r, g, b] = parse(hex).map(lin);
+    return toHSB([.8224621 * r + .177538 * g, .0331941 * r + .9668058 * g, .0170827 * r + .0723974 * g + .9105199 * b].map(enc));
+  };
+  const padHex = ({ h, s, b: v }) => {
+    const [r, g, b] = [5, 3, 1].map(n => { const k = (n + wrap(h) / 60) % 6; return v - v * clamp(s) * clamp(Math.min(k, 4 - k)); }).map(lin);
+    return toHex([1.2249401 * r - .2249404 * g, -.0420569 * r + 1.0420571 * g, -.0196376 * r - .0786361 * g + 1.0982735 * b].map(enc));
+  };
+  const oklab = rgb => {
+    const [r, g, b] = rgb.map(lin);
+    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+  };
+  const fromOklab = ([L, a, b]) => {
+    const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(enc);
+  };
+
+  // The wheel: the first colour's place sets the others'
+  const RIM = 178;
+  const offsets = (wheel, n) => (wheel === 'near' ? [0, 40, -40] : n > 2 ? [0, 150, 210] : [0, 180]).slice(0, n);
+  const isGrey = hex => toHSB(parse(hex)).s < .01;
+  const around = (p, n, wheel) => offsets(wheel, n).map(o => padHex({ ...p, h: p.h + o }));
+  const place = () => (pad.held && padHex(pad.held) === pad.key[0] ? pad.held : padHSB(pad.key[0]));
+  const knobSpots = () => {
+    if (pad.held && pad.key[0] === padHex(pad.held)) return offsets(pad.wheel, pad.key.length).map(o => [pad.held.h + o, (1 - pad.held.s) * RIM]);
+    return pad.key.map(hex => { const p = padHSB(hex); return [p.h, isGrey(hex) ? 0 : (1 - p.s) * RIM]; });
+  };
+
+  const brand = '#F2EAE4 #F29BBB #A6729D #F25E6B #FF8558 #F8D558 #34E895 #6CBAD9 #666789'.split(' ');
+  const seconds = '#EFF1E3 #EFB19B #A6727F #EAAF5A #F0E941 #A4F454 #38E5E7 #7F7EDC #7F6589'.split(' ');
+  const thirds = '#F3E4E7 #EE9BEA #8A73A1 #F25EC3 #FF5597 #FF7567 #7BE762 #5CD8B8 #607D88'.split(' ');
+  const pages = [
+    brand.map(c => [c]), brand.map((c, i) => [c, seconds[i], thirds[i]]),
+    ...['#FEFBFA #FFE9F3 #F1D1EC #FFCBD1 #FFE0D3 #FFF9E5 #DEFDEB #DCF3FC #C5C6E5', '#4E3A5A #693558 #8F4042 #B16D40 #D7B35D #CDCCA4 #7AA982 #226149 #26456B',
+      '#FFFFFF #E6E6E6 #CCCCCC #B2B2B2 #808080 #666666 #333333 #1A1A1A #000000'].map(row => row.split(' ').map(c => [c])),
+  ];
+
+  // Grain: Cra's four textures, 96 points square at 2x
+  const N = 192;
+  const tile = pixel => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = N;
+    const ctx = canvas.getContext('2d'), data = ctx.createImageData(N, N);
+    for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i += 4) { data.data[i] = data.data[i + 1] = data.data[i + 2] = clamp(pixel(x, y)) * 255; data.data[i + 3] = 255; }
+    ctx.putImageData(data, 0, 0);
+    return `url(${canvas.toDataURL()})`;
+  };
+  const rand = (lo = 0, hi = 1) => lo + Math.random() * (hi - lo);
+  const at = (field, x, y) => field[((y + N) % N) * N + (x + N) % N];
+  const makers = {
+    grain() {
+      const raw = Array.from({ length: N * N }, () => (rand() + rand()) / 2);
+      return tile((x, y) => .86 * at(raw, x, y) + .035 * (at(raw, x + 1, y) + at(raw, x - 1, y) + at(raw, x, y + 1) + at(raw, x, y - 1)));
+    },
+    sand() {
+      const speck = () => (rand() < .68 ? rand(.78, 1) : rand(.25, .6)), field = Array(N * N);
+      const blot = (x, y, size) => { const v = speck(); for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) field[((y + j) % N) * N + (x + i) % N] = v; };
+      for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2) blot(x, y, 2);
+      for (let n = 0; n < N * N / 40; n++) blot(Math.floor(rand(0, N)), Math.floor(rand(0, N)), 3);
+      return tile((x, y) => at(field, x, y));
+    },
+    denim() {
+      const threads = Array.from({ length: N }, () => rand(-.02, .02));
+      return tile((x, y) => ((x - y + N) % 6 < 4 ? .9 : .74) + threads[(x + y) % N] + rand(-.05, .05));
+    },
+    tweed() {
+      const layer = cells => {
+        const grid = Array.from({ length: cells * cells }, () => rand(-1, 1)), g = (i, j) => grid[(j % cells) * cells + i % cells], ease = t => t * t * (3 - 2 * t);
+        return (x, y) => {
+          const fx = x * cells / N, fy = y * cells / N, i = Math.floor(fx), j = Math.floor(fy), sx = ease(fx - i);
+          const top = g(i, j) + (g(i + 1, j) - g(i, j)) * sx, low = g(i, j + 1) + (g(i + 1, j + 1) - g(i, j + 1)) * sx;
+          return top + (low - top) * ease(fy - j);
+        };
+      };
+      const broad = layer(12), small = layer(48);
+      return tile((x, y) => .76 + .07 * broad(x, y) + .06 * small(x, y) + rand(-.05, .05));
+    },
+  };
+  const made = {}, texture = name => (made[name] ??= makers[name]());
+  const textures = ['grain', 'sand', 'denim', 'tweed'];
+  const strength = { grain: [.09, .062], sand: [.11, .12], denim: [.13, .14], tweed: [.09, .1] };
+  const faceScale = { grain: .5, sand: 1, denim: 2, tweed: 1 };
+
+  // The theme, drawn
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const pad = { key: ['#FBABBC', '#F6CAAA', '#FBABEB'], wheel: 'near', held: null, intensity: .934, noise: .3, texture: 'grain', mode: 'light' };
+  let page = 1;
+
+  const layers = night => {
+    const empty = !pad.key.length;
+    const colours = (empty ? (night ? ['#2C273B', '#32263A'] : ['#DBDBF3', '#F4E7E7']) : pad.key).map(parse);
+    const solid = empty ? 1 : .19 + .55 * pad.intensity;
+    // What shows through a see-through theme: Cra's light or dark material over a middling desktop.
+    const under = Array(3).fill((night ? 85 : 238) / 255);
+    const from = oklab(colours[0]), to = oklab(colours[1] ?? colours[0]);
+    const shade = night ? deepen : rgb => rgb;
+    const stops = Array.from({ length: 9 }, (_, i) => shade(mix(under, fromOklab(mix(from, to, i / 8)), solid)));
+    const base = stops.map((rgb, i) => `${css(rgb)} ${i * 9.5}%`);
+    const out = [`linear-gradient(135deg, ${base})`];
+    if (colours[2]) {
+      const rgb = shade(colours[2]).map(v => Math.round(clamp(v) * 255));
+      out.unshift(`linear-gradient(${Array.from({ length: 9 }, (_, i) => {
+        const r = .92 * (i / 8) ** .7;
+        return `rgb(${rgb.join(' ')} / ${(solid * r / (1 - r + solid * r)).toFixed(4)})`;
+      })})`);
+    }
+    return { image: out.join(','), inky: night || luminance(stops[0]) < .46 };
+  };
+
+  // The editor
+  const svg = (size, inner) => `<svg width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true">${inner}</svg>`;
+  const star = (x, y, w, h) => `<path class="star" fill="currentColor" d="M${x} ${y - h}Q${x + w * .13} ${y - h * .13} ${x + w} ${y}Q${x + w * .13} ${y + h * .13} ${x} ${y + h}Q${x - w * .13} ${y + h * .13} ${x - w} ${y}Q${x - w * .13} ${y - h * .13} ${x} ${y - h}z"/>`;
+  const line = d => svg(18, `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const rays = Array.from({ length: 8 }, (_, i) => `<path d="M10 1.4v2.2" transform="rotate(${i * 45} 10 10)" style="transform-box:view-box;transform-origin:0 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`).join('');
+  const glyphs = {
+    auto: ['Match the system', svg(18, '<g></g>' + star(8, 12.4, 6.4, 6.4) + star(15.4, 6.4, 3.3, 3.3) + star(10.6, 2.4, 2.1, 2.1))],
+    light: ['Light', svg(17, `<g class="spin"><circle cx="10" cy="10" r="8.6" fill="none"/><circle cx="10" cy="10" r="4" fill="currentColor"/>${rays}</g>`)],
+    dark: ['Dark', svg(18, '<path fill="currentColor" d="M8.6 3.2a7.2 7.2 0 1 0 8.6 9.4A7.6 7.6 0 0 1 8.6 3.2z"/>' + star(15.6, 7.4, 3, 3) + star(12, 2.8, 1.9, 1.9))],
+  };
+  const ed = document.createElement('div');
+  ed.className = 'ed';
+  ed.setAttribute('role', 'group');
+  ed.setAttribute('aria-label', 'Theme editor');
+  ed.innerHTML = `
+    <button type="button" class="grip" aria-label="Move the theme editor. Arrow keys move it, double-click puts it back"></button>
+    <div class="pad"><span class="tip">Tap to pick a color for this space</span>
+      <div class="modes">${Object.entries(glyphs).map(([id, [name, icon]]) => `<button type="button" data-mode="${id}" aria-label="${name}">${icon}</button>`).join('')}</div>
+      <input class="hex" aria-label="Hex color" placeholder="#Hex" spellcheck="false" autocomplete="off" maxlength="26">
+      <div class="count"><button type="button" class="less" aria-label="Remove a color">${line('M4 10h12')}</button><button type="button" class="plus" aria-label="Add a color">${line('M4 10h12M10 4v12')}</button></div>
+    </div>
+    <div class="swatches"><button type="button" class="turn" data-by="-1" aria-label="Previous colors">${line('M12 4.500 6.500 10l5.500 5.500')}</button>
+      <div class="reel"><div class="row">${pages.map((row, p) => row.map((key, i) => `<button type="button" class="sw" data-at="${p},${i}" aria-label="${key.join(', ')}" style="background:linear-gradient(135deg,${key.length > 1 ? key : [key, key]})"></button>`).join('')).join('')}</div></div>
+      <button type="button" class="turn" data-by="1" aria-label="More colors">${line('M8 4.500 13.500 10 8 15.500')}</button></div>
+    <svg class="wave" viewBox="0 0 224 50" role="slider" tabindex="0" aria-label="Intensity" aria-valuemin="0" aria-valuemax="100"><defs><clipPath id="lit"><rect y="-10" height="70"/></clipPath></defs>
+      <rect y="17.5" width="224" height="15" rx="7.5" fill="currentColor" opacity=".1"/><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="faint"/><path class="lit" clip-path="url(#lit)"/></g><rect class="thumb" fill="#fff" filter="drop-shadow(0 1px 1.5px #0003)"/></svg>
+    <div class="dial" role="slider" tabindex="0" aria-label="Grain" aria-valuemin="0" aria-valuemax="100"><div class="face"><i></i></div><svg viewBox="0 0 70 70">${Array.from({ length: 20 }, (_, i) => `<circle cx="35" cy="3" r="2.500" fill="currentColor" transform="rotate(${i * 18} 35 35)"/>`).join('')}<rect class="hand" x="31" y="-5" width="8" height="16" rx="4" fill="#fff" filter="drop-shadow(0 1px 1px #0003)"/></svg></div>`;
+  stage.append(ed);
+  const board = $('.pad', ed), hex = $('.hex', ed), wave = $('.wave', ed), dial = $('.dial', ed), row = $('.row', ed), plus = $('.plus', ed), less = $('.less', ed);
+  const knobs = [2, 1, 0].map(i => {
+    const el = document.createElement('div');
+    el.className = i ? 'knob' : 'knob main';
+    el.dataset.i = i;
+    if (!i) { el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', 'Color. Arrow keys change its hue and strength'); }
+    board.append(el);
+    return el;
+  }).reverse();
+
+  const render = () => {
+    const night = pad.mode === 'auto' ? system.matches : pad.mode === 'dark';
+    const theme = layers(night), on = pad.key.length > 0, noise = on ? pad.noise : 0, side = theme.inky ? 1 : 0;
+    paint.style.background = theme.image;
+    stage.classList.toggle('inky', theme.inky);
+    grain.style.display = noise ? '' : 'none';
+    grain.style.backgroundImage = texture(pad.texture);
+    grain.style.opacity = noise * strength[pad.texture][side];
+    grain.style.mixBlendMode = !side ? 'multiply' : pad.texture === 'grain' ? 'hard-light' : 'screen';
+    // The card: the theme, faint, over the page blurred behind it.
+    const veil = night ? 'rgb(84 84 85 / .8)' : 'rgb(235 233 225 / .77)';
+    ed.style.background = `linear-gradient(${veil},${veil}),${theme.image}`;
+    ed.classList.toggle('night', night);
+
+    const spots = knobSpots();
+    knobs.forEach((el, i) => {
+      el.style.display = spots[i] ? '' : 'none';
+      if (!spots[i]) return;
+      const a = spots[i][0] * Math.PI / 180;
+      el.style.left = `${170 + spots[i][1] * Math.cos(a)}px`;
+      el.style.top = `${170 + spots[i][1] * Math.sin(a)}px`;
+      el.style.background = pad.key[i];
+    });
+    if (on) { knobs[0].setAttribute('aria-valuenow', Math.round(wrap(spots[0][0]))); knobs[0].setAttribute('aria-valuetext', pad.key[0]); }
+    $('.tip', ed).style.display = on ? 'none' : '';
+    if (document.activeElement !== hex) hex.value = pad.key[0] ?? '';
+    $$('[data-mode]', ed).forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === pad.mode));
+    less.disabled = !on;
+    plus.disabled = !on || pad.key.length > 2 || isGrey(pad.key[0]);
+
+    row.style.translate = `${-265.5 * page}px`;
+    $$('.sw', row).forEach(b => (b.tabIndex = b.dataset.at[0] == page ? 0 : -1));
+    $$('.turn', ed).forEach(b => (b.disabled = !pages[page + +b.dataset.by]));
+
+    const v = pad.intensity, x = 10.5 + 203 * v;
+    let d = '';
+    for (let px = 0; px <= 203; px++) d += `${px ? 'L' : 'M'}${px + 10.5} ${(25 - (on ? 14.25 * v : 7) * Math.sin(px / 203 * Math.PI * 14)).toFixed(2)}`;
+    const [faint, lit, thumb] = ['.faint', '.lit', '.thumb'].map(s => $(s, wave));
+    faint.setAttribute('d', d); lit.setAttribute('d', d);
+    faint.setAttribute('opacity', night ? .25 : .12); lit.setAttribute('opacity', night ? .75 : .36);
+    $('#lit rect', wave).setAttribute('width', x);
+    lit.style.display = thumb.style.display = on ? '' : 'none';
+    const grow = wave.matches('.held, :hover') ? 1.1 : 1, w = (11.5 + 14 * v) * grow, h = (40.5 + 12.7 * v) * grow;
+    for (const [k, n] of Object.entries({ x: x - w / 2, y: 25 - h / 2, width: w, height: h, rx: w / 2 })) thumb.setAttribute(k, n);
+    wave.setAttribute('aria-valuenow', Math.round(v * 100));
+
+    $$('circle', dial).forEach((c, i) => c.setAttribute('opacity', noise && i / 20 <= noise + .001 ? .55 : .18));
+    const hand = $('.hand', dial), face = $('.face i', dial);
+    hand.setAttribute('transform', `rotate(${pad.noise * 360} 35 35)`);
+    hand.style.display = on ? '' : 'none';
+    face.style.display = noise ? '' : 'none';
+    face.parentElement.style.backgroundColor = noise ? '#0000001f' : '';
+    face.style.background = `${texture(pad.texture)} 0 0/${96 * faceScale[pad.texture]}px`;
+    face.style.opacity = .15 + .6 * noise;
+    dial.setAttribute('aria-valuenow', Math.round(pad.noise * 100));
+    dial.setAttribute('aria-valuetext', `${Math.round(pad.noise * 100)}%, ${pad.texture}`);
+    [wave, dial].forEach(el => { el.classList.toggle('off', !on); el.setAttribute('aria-disabled', !on); });
+  };
+  let queued = 0;
+  const change = patch => { Object.assign(pad, patch); queued ||= requestAnimationFrame(() => { queued = 0; render(); }); };
+
+  // Pointers, in the editor's own points whatever its size on screen
+  const spot = (e, el, size) => { const b = el.getBoundingClientRect(), k = size / b.width; return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; };
+  const hold = (el, { start, move, end }) => {
+    let id = null;
+    el.addEventListener('pointerdown', e => {
+      if (e.button || id !== null || start(e) === false) return;
+      id = e.pointerId;
+      el.setPointerCapture(id);
+    });
+    el.addEventListener('pointermove', e => e.pointerId === id && move(e));
+    ['pointerup', 'pointercancel'].forEach(type => el.addEventListener(type, e => { if (e.pointerId === id) { id = null; end?.(e); } }));
+  };
+
+  // Dragged by its handle, or any bare part of the card, up to 200px outside the window
+  const grip = $('.grip', ed), AWAY = 200, moved = { x: 0, y: 0 };
+  const moveTo = (x, y) => {
+    const w = win.getBoundingClientRect(), b = ed.getBoundingClientRect(), wide = document.documentElement.clientWidth;
+    const left = b.left - moved.x, top = b.top - moved.y;
+    moved.x = clamp(x, Math.min(0, Math.max(w.left - AWAY, 8) - left), Math.max(0, Math.min(w.right + AWAY, wide - 8) - b.width - left));
+    moved.y = clamp(y, Math.min(0, w.top - AWAY - top), Math.max(0, w.bottom + AWAY - b.height - top));
+    ed.style.translate = `${moved.x}px ${moved.y}px`;
+  };
+  let lift = null;
+  hold(ed, {
+    start(e) {
+      const onGrip = e.target === grip;
+      if (!onGrip && (e.pointerType === 'touch' || e.target.closest('.pad, button, .wave, .dial'))) return false;
+      e.preventDefault();
+      lift = [e.clientX - moved.x, e.clientY - moved.y];
+      ed.classList.add('moving');
+    },
+    move: e => moveTo(e.clientX - lift[0], e.clientY - lift[1]),
+    end: () => ed.classList.remove('moving'),
+  });
+  ed.addEventListener('dragstart', e => e.preventDefault());
+  grip.addEventListener('dblclick', () => moveTo(0, 0));
+  grip.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
+  grip.addEventListener('keydown', e => {
+    const by = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
+    if (by) { e.preventDefault(); moveTo(moved.x + by[0], moved.y + by[1]); }
+  });
+
+  const steer = (i, h, s) => {
+    const p = pad.key.length ? place() : { b: .95 }, n = Math.max(pad.key.length, 1);
+    const b = pad.key.length && isGrey(pad.key[0]) ? Math.max(p.b, .2) : p.b;
+    const held = { h: h - offsets(pad.wheel, n)[i], s: clamp(s, .1), b };
+    change({ held, key: around(held, n, pad.wheel) });
+  };
+  const steerTo = (i, [x, y]) => steer(i, Math.atan2(y - 170, x - 170) * 180 / Math.PI, 1 - Math.hypot(x - 170, y - 170) / RIM);
+  let grab = null;
+  hold(board, {
+    start(e) {
+      if (e.target.closest('button, input')) return false;
+      const knob = e.target.closest('.knob');
+      grab = { i: knob ? +knob.dataset.i : 0, from: spot(e, board, 340), moved: false, onKnob: !!knob };
+      if (e.pointerType !== 'touch') e.preventDefault();
+      hex.blur();
+      // A finger on the bare pad may be about to scroll: its tap counts when it lifts.
+      if (!knob && e.pointerType !== 'touch') { grab.moved = true; steerTo(0, grab.from); }
+      board.classList.add('drag');
+      knobs[grab.i].classList.add('held');
+    },
+    move(e) {
+      const p = spot(e, board, 340);
+      if (!grab.moved && Math.hypot(p[0] - grab.from[0], p[1] - grab.from[1]) < 3) return;
+      grab.moved = true;
+      steerTo(grab.i, p);
+    },
+    end(e) {
+      if (e.type === 'pointerup' && !grab.moved && !grab.onKnob) steerTo(0, spot(e, board, 340));
+      board.classList.remove('drag');
+      knobs.forEach(k => k.classList.remove('held'));
+    },
+  });
+  knobs[0].addEventListener('keydown', e => {
+    const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, .04], ArrowDown: [0, -.04] }[e.key];
+    if (!step || !pad.key.length) return;
+    e.preventDefault();
+    const p = place();
+    steer(0, p.h + step[0], p.s + step[1]);
+  });
+
+  const slide = e => change({ intensity: clamp((spot(e, wave, 224)[0] - 10.5) / 203) });
+  hold(wave, {
+    start(e) { wave.classList.add('held'); slide(e); },
+    move: slide,
+    end() { wave.classList.remove('held'); change(); },
+  });
+  ['pointerenter', 'pointerleave'].forEach(type => wave.addEventListener(type, () => change()));
+
+  let onFace = false;
+  const turn = e => {
+    if (onFace) return;
+    const [x, y] = spot(e, dial, 70), a = wrap(Math.atan2(y - 35, x - 35) * 180 / Math.PI + 90);
+    change({ noise: Math.round(a / 18) / 20 });
+  };
+  const nextTexture = () => {
+    if (!pad.noise) return change({ noise: .8, texture: 'grain' });
+    const i = textures.indexOf(pad.texture);
+    change(i === 3 ? { noise: 0 } : { texture: textures[i + 1] });
+  };
+  const inFace = e => { const [x, y] = spot(e, dial, 70); return Math.hypot(x - 35, y - 35) <= 20.5; };
+  hold(dial, {
+    start(e) { onFace = inFace(e); turn(e); },
+    move: turn,
+    end(e) { if (onFace && e.type === 'pointerup' && inFace(e)) nextTexture(); },
+  });
+  const keys = (el, prop, step) => el.addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (by && pad.key.length) { e.preventDefault(); change({ [prop]: Math.round(clamp(pad[prop] + by * step) * 100) / 100 }); }
+  });
+  keys(wave, 'intensity', .05);
+  keys(dial, 'noise', .05);
+  dial.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && pad.key.length) { e.preventDefault(); nextTexture(); } });
+  [...knobs, wave, dial].forEach(el => el.addEventListener('touchmove', e => e.cancelable && el !== wave && e.preventDefault(), { passive: false }));
+
+  $$('[data-mode]', ed).forEach(b => b.addEventListener('click', () => change({ mode: b.dataset.mode })));
+  row.addEventListener('click', e => {
+    const b = e.target.closest('.sw');
+    if (!b) return;
+    const [p, i] = b.dataset.at.split(',');
+    change({ key: [...pages[p][i]], wheel: p === '1' ? 'near' : 'across', held: null });
+  });
+  $$('.turn', ed).forEach(b => b.addEventListener('click', () => { page = clamp(page + +b.dataset.by, 0, pages.length - 1); change(); }));
+  plus.addEventListener('click', () => {
+    const wheel = pad.key.length === 1 ? 'across' : pad.wheel;
+    change({ wheel, key: [pad.key[0], ...around(place(), pad.key.length + 1, wheel).slice(1)] });
+  });
+  less.addEventListener('click', () => change({ key: pad.key.length < 2 ? [] : [pad.key[0], ...around(place(), pad.key.length - 1, pad.wheel).slice(1)] }));
+  const enter = () => {
+    const codes = hex.value.split(/[\s,]+/).filter(Boolean).map(t => t.replace('#', ''));
+    if (!codes.length || codes.length > 3 || codes.some(c => !/^([\da-f]{3}|[\da-f]{6})$/i.test(c))) return;
+    const key = codes.map(c => '#' + (c.length === 3 ? c.replace(/./g, '$&$&') : c).toUpperCase());
+    if (key[0] === pad.key[0] && key.length === 1) return;
+    change({ held: null, key: key.length > 1 || pad.key.length < 2 ? key : [key[0], ...around(padHSB(key[0]), pad.key.length, pad.wheel).slice(1)] });
+  };
+  hex.addEventListener('keydown', e => { if (e.key === 'Enter') { enter(); hex.blur(); } });
+  hex.addEventListener('blur', () => change());
+  system.addEventListener('change', () => change());
+
+  new ResizeObserver(([entry]) => {
+    const wide = matchMedia('(min-width: 641px)').matches;
+    const k = wide ? entry.contentRect.width / 1400 : Math.min(1, entry.contentRect.width / 355);
+    stage.style.setProperty('--k', k);
+    stage.style.setProperty('--e', Math.max(k, .7));
+    if (moved.x || moved.y) moveTo(moved.x, moved.y);
+  }).observe(stage);
+
+  render();
+  // It opens as in Cra, springing out from the sidebar.
+  if (!calm) {
+    ed.classList.add('wait');
+    new IntersectionObserver(([entry], io) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      ed.classList.add('pop');
+      ed.classList.remove('wait');
+      setTimeout(() => ed.classList.remove('pop'), 700);
+    }, { threshold: .3 }).observe(win);
+  }
+})($('.tryit'));
