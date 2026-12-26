@@ -13,6 +13,7 @@ python3 -m http.server 4173
 - Cra name, mark and app icons: the [Cra project](https://github.com/crabrowser/cra) (MIT).
 - Quotes: real posts, each linked to its source, as collected on [crabrowser.app](https://crabrowser.app/love). Some are excerpts.
 - Fonts: Figtree, Inter and Space Mono (SIL Open Font License).
-- Illustrations and window mockups: drawn for this page.
+- Screenshots: taken in the real app, with a made-up demo profile. The web pages in them were tidied with Cra's own Boosts.
+  Flower and lake photos: [Unsplash](https://unsplash.com). Van Gogh, Hokusai and Monet: [The Met](https://www.metmuseum.org/art/collection), public domain.
 
 Not affiliated with The Browser Company.
