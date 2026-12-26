@@ -1,6 +1,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A mouse let go outside the window never says so: it just comes back with no button down.
+const letGo = e => e.pointerType === 'mouse' && !e.buttons;
 
 // Header: scalloped edge once the page moves, plus the small-screen menu.
 const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 20);
@@ -10,11 +12,22 @@ onScroll();
 const menu = $('.menu');
 const links = $('#links');
 const setMenu = open => {
+  // The panel, its wavy edge and the page below travel this far, together
+  document.body.style.setProperty('--drop', `${open ? links.scrollHeight : 0}px`);
+  menu.closest('.top').classList.toggle('opened', open);
   links.classList.toggle('open', open);
   menu.setAttribute('aria-expanded', open);
 };
 menu.addEventListener('click', () => setMenu(!links.classList.contains('open')));
-links.addEventListener('click', () => setMenu(false));
+links.addEventListener('click', e => {
+  const open = links.classList.contains('open'), hash = e.target.closest('a')?.hash, spot = hash && $(hash);
+  setMenu(false);
+  // The page is on its way back up: aim for where the section will be.
+  if (!open || !spot) return;
+  e.preventDefault();
+  history.pushState(null, '', hash);
+  scrollTo({ top: spot.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle($('#main')).marginTop) - 80 });
+});
 addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
 
 // Ticker: fill half the track past the widest screens, then mirror it for a seamless loop.
@@ -170,6 +183,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     const at = locate(e);
     if (!grab) return hover(at);
     if (e.pointerId !== grab.id) return;
+    if (letGo(e)) return drop(e);
     const mx = at[0] - grab.at[0], my = at[1] - grab.at[1], pull = Math.hypot(mx, my);
     grab.moved = Math.max(grab.moved, pull);
     if (grab.moved < 4) return;
@@ -208,6 +222,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   ['touchstart', 'touchmove'].forEach(type => grip.addEventListener(type, e => e.cancelable && e.preventDefault(), { passive: false }));
   grip.addEventListener('pointerup', drop);
   grip.addEventListener('pointercancel', drop);
+  grip.addEventListener('lostpointercapture', drop);
   draw();
 });
 
@@ -324,9 +339,31 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   const pad = { key: ['#FBABBC', '#F6CAAA', '#FBABEB'], wheel: 'near', held: null, intensity: .934, noise: .3, texture: 'grain', mode: 'light' };
   let page = 1;
 
-  const layers = night => {
-    const empty = !pad.key.length;
-    const colours = (empty ? (night ? ['#2C273B', '#32263A'] : ['#DBDBF3', '#F4E7E7']) : pad.key).map(parse);
+  // What is on show: three colours and their places on the wheel, and how much of the third one is in. Between two
+  // themes it is a blend: colours cross in Oklab, knobs travel round the wheel the short way.
+  const settled = () => {
+    const key = pad.key.map(parse), spots = knobSpots(), fill = list => [0, 1, 2].map(i => list[i] ?? list[0]);
+    return { colours: fill(key), spots: fill(spots), third: key.length > 2 ? 1 : 0, count: key.length };
+  };
+  const blend = (a, b, t) => ({
+    colours: a.colours.map((c, i) => fromOklab(mix(oklab(c), oklab(b.colours[i]), t))),
+    spots: a.spots.map(([h, r], i) => {
+      const [h2, r2] = b.spots[i], from = r < 1 ? h2 : h, to = r2 < 1 ? from : h2;
+      return [from + (wrap(to - from + 180) - 180) * t, r + (r2 - r) * t];
+    }),
+    third: a.third + (b.third - a.third) * t,
+    count: Math.max(a.count, b.count),
+  });
+  let trip = null;
+  const look = () => {
+    if (!trip) return settled();
+    const t = clamp((performance.now() - trip.start) / trip.ms);
+    return blend(trip.from, trip.to, (1 - Math.cos(Math.PI * t)) / 2);
+  };
+
+  const layers = (night, now) => {
+    const empty = !now.count;
+    const colours = empty ? (night ? ['#2C273B', '#32263A'] : ['#DBDBF3', '#F4E7E7']).map(parse) : now.colours;
     const solid = empty ? 1 : .19 + .55 * pad.intensity;
     // What shows through a see-through theme: Cra's light or dark material over a middling desktop.
     const under = Array(3).fill((night ? 85 : 238) / 255);
@@ -335,11 +372,11 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     const stops = Array.from({ length: 9 }, (_, i) => shade(mix(under, fromOklab(mix(from, to, i / 8)), solid)));
     const base = stops.map((rgb, i) => `${css(rgb)} ${i * 9.5}%`);
     const out = [`linear-gradient(135deg, ${base})`];
-    if (colours[2]) {
+    if (!empty && now.third) {
       const rgb = shade(colours[2]).map(v => Math.round(clamp(v) * 255));
       out.unshift(`linear-gradient(${Array.from({ length: 9 }, (_, i) => {
         const r = .92 * (i / 8) ** .7;
-        return `rgb(${rgb.join(' ')} / ${(solid * r / (1 - r + solid * r)).toFixed(4)})`;
+        return `rgb(${rgb.join(' ')} / ${(now.third * solid * r / (1 - r + solid * r)).toFixed(4)})`;
       })})`);
     }
     return { image: out.join(','), inky: night || luminance(stops[0]) < .46 };
@@ -360,7 +397,6 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   ed.setAttribute('role', 'group');
   ed.setAttribute('aria-label', 'Theme editor');
   ed.innerHTML = `
-    <button type="button" class="grip" aria-label="Move the theme editor. Arrow keys move it, double-click puts it back"></button>
     <div class="pad"><span class="tip">Tap to pick a color for this space</span>
       <div class="modes">${Object.entries(glyphs).map(([id, [name, icon]]) => `<button type="button" data-mode="${id}" aria-label="${name}">${icon}</button>`).join('')}</div>
       <input class="hex" aria-label="Hex color" placeholder="#Hex" spellcheck="false" autocomplete="off" maxlength="26">
@@ -383,32 +419,34 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     return el;
   }).reverse();
 
-  const render = () => {
-    const night = pad.mode === 'auto' ? system.matches : pad.mode === 'dark';
-    const theme = layers(night), on = pad.key.length > 0, noise = on ? pad.noise : 0, side = theme.inky ? 1 : 0;
+  const isNight = () => (pad.mode === 'auto' ? system.matches : pad.mode === 'dark');
+  const paintColours = () => {
+    const night = isNight(), now = look(), theme = layers(night, now), noise = now.count ? pad.noise : 0, side = theme.inky ? 1 : 0;
     paint.style.background = theme.image;
     stage.classList.toggle('inky', theme.inky);
-    grain.style.display = noise ? '' : 'none';
-    grain.style.backgroundImage = texture(pad.texture);
     grain.style.opacity = noise * strength[pad.texture][side];
     grain.style.mixBlendMode = !side ? 'multiply' : pad.texture === 'grain' ? 'hard-light' : 'screen';
     // The card: the theme, faint, over the page blurred behind it.
     const veil = night ? 'rgb(84 84 85 / .8)' : 'rgb(235 233 225 / .77)';
     ed.style.background = `linear-gradient(${veil},${veil}),${theme.image}`;
-    ed.classList.toggle('night', night);
-
-    const spots = knobSpots();
     knobs.forEach((el, i) => {
-      el.style.display = spots[i] ? '' : 'none';
-      if (!spots[i]) return;
-      const a = spots[i][0] * Math.PI / 180;
-      el.style.left = `${170 + spots[i][1] * Math.cos(a)}px`;
-      el.style.top = `${170 + spots[i][1] * Math.sin(a)}px`;
-      el.style.background = pad.key[i];
+      el.style.display = i < now.count ? '' : 'none';
+      if (i >= now.count) return;
+      const [h, r] = now.spots[i], a = h * Math.PI / 180;
+      el.style.left = `${170 + r * Math.cos(a)}px`;
+      el.style.top = `${170 + r * Math.sin(a)}px`;
+      el.style.background = css(now.colours[i]);
     });
-    if (on) { knobs[0].setAttribute('aria-valuenow', Math.round(wrap(spots[0][0]))); knobs[0].setAttribute('aria-valuetext', pad.key[0]); }
+    if (document.activeElement !== hex) hex.value = now.count ? toHex(now.colours[0]) : '';
+  };
+  const render = () => {
+    const night = isNight(), on = pad.key.length > 0, noise = on ? pad.noise : 0;
+    grain.style.display = noise ? '' : 'none';
+    grain.style.backgroundImage = texture(pad.texture);
+    ed.classList.toggle('night', night);
+    paintColours();
+    if (on) { knobs[0].setAttribute('aria-valuenow', Math.round(wrap(knobSpots()[0][0]))); knobs[0].setAttribute('aria-valuetext', pad.key[0]); }
     $('.tip', ed).style.display = on ? 'none' : '';
-    if (document.activeElement !== hex) hex.value = pad.key[0] ?? '';
     $$('[data-mode]', ed).forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === pad.mode));
     less.disabled = !on;
     plus.disabled = !on || pad.key.length > 2 || isGrey(pad.key[0]);
@@ -442,49 +480,51 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     [wave, dial].forEach(el => { el.classList.toggle('off', !on); el.setAttribute('aria-disabled', !on); });
   };
   let queued = 0;
-  const change = patch => { Object.assign(pad, patch); queued ||= requestAnimationFrame(() => { queued = 0; render(); }); };
+  const change = patch => { if (patch?.key) { stop(); trip = null; } Object.assign(pad, patch); queued ||= requestAnimationFrame(() => { queued = 0; render(); }); };
+
+  // From the theme on show to another one
+  const goTo = (patch, ms) => {
+    const from = look();
+    Object.assign(pad, patch);
+    trip = calm || !from.count ? null : { from, to: settled(), start: performance.now(), ms };
+    render();
+    const mine = trip, step = () => {
+      if (!mine || trip !== mine) return;
+      if (performance.now() - mine.start >= mine.ms) trip = null;
+      paintColours();
+      if (trip) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Left alone, it goes through every swatch in view: a second to change, three to look. Picking a colour ends the show.
+  const CHANGE = 1000, STAY = 3000, first = { page, key: pad.key };
+  let show = !calm, inView = false, turnAt = 0, timer = 0;
+  const wait = ms => { clearTimeout(timer); if (show && inView) timer = setTimeout(next, ms); };
+  const next = () => {
+    if (ed.matches(':active')) return wait(STAY);
+    const list = page === first.page ? [first.key, ...pages[page]] : pages[page];
+    turnAt = (turnAt + 1) % list.length;
+    goTo({ key: [...list[turnAt]], wheel: page === 1 ? 'near' : 'across', held: null }, CHANGE);
+    wait(CHANGE + STAY);
+  };
+  const stop = () => { show = false; clearTimeout(timer); };
 
   // Pointers, in the editor's own points whatever its size on screen
   const spot = (e, el, size) => { const b = el.getBoundingClientRect(), k = size / b.width; return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; };
   const hold = (el, { start, move, end }) => {
     let id = null;
+    const finish = e => { if (e.pointerId === id) { id = null; end?.(e); } };
     el.addEventListener('pointerdown', e => {
-      if (e.button || id !== null || start(e) === false) return;
+      if (e.button || (id !== null && id !== e.pointerId) || start(e) === false) return;
       id = e.pointerId;
       el.setPointerCapture(id);
     });
-    el.addEventListener('pointermove', e => e.pointerId === id && move(e));
-    ['pointerup', 'pointercancel'].forEach(type => el.addEventListener(type, e => { if (e.pointerId === id) { id = null; end?.(e); } }));
+    el.addEventListener('pointermove', e => e.pointerId === id && (letGo(e) ? finish(e) : move(e)));
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => el.addEventListener(type, finish));
   };
 
-  // Dragged by its handle, or any bare part of the card, up to 200px outside the window
-  const grip = $('.grip', ed), AWAY = 200, moved = { x: 0, y: 0 };
-  const moveTo = (x, y) => {
-    const w = win.getBoundingClientRect(), b = ed.getBoundingClientRect(), wide = document.documentElement.clientWidth;
-    const left = b.left - moved.x, top = b.top - moved.y;
-    moved.x = clamp(x, Math.min(0, Math.max(w.left - AWAY, 8) - left), Math.max(0, Math.min(w.right + AWAY, wide - 8) - b.width - left));
-    moved.y = clamp(y, Math.min(0, w.top - AWAY - top), Math.max(0, w.bottom + AWAY - b.height - top));
-    ed.style.translate = `${moved.x}px ${moved.y}px`;
-  };
-  let lift = null;
-  hold(ed, {
-    start(e) {
-      const onGrip = e.target === grip;
-      if (!onGrip && (e.pointerType === 'touch' || e.target.closest('.pad, button, .wave, .dial'))) return false;
-      e.preventDefault();
-      lift = [e.clientX - moved.x, e.clientY - moved.y];
-      ed.classList.add('moving');
-    },
-    move: e => moveTo(e.clientX - lift[0], e.clientY - lift[1]),
-    end: () => ed.classList.remove('moving'),
-  });
   ed.addEventListener('dragstart', e => e.preventDefault());
-  grip.addEventListener('dblclick', () => moveTo(0, 0));
-  grip.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
-  grip.addEventListener('keydown', e => {
-    const by = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
-    if (by) { e.preventDefault(); moveTo(moved.x + by[0], moved.y + by[1]); }
-  });
 
   const steer = (i, h, s) => {
     const p = pad.key.length ? place() : { b: .95 }, n = Math.max(pad.key.length, 1);
@@ -565,9 +605,10 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     const b = e.target.closest('.sw');
     if (!b) return;
     const [p, i] = b.dataset.at.split(',');
-    change({ key: [...pages[p][i]], wheel: p === '1' ? 'near' : 'across', held: null });
+    stop();
+    goTo({ key: [...pages[p][i]], wheel: p === '1' ? 'near' : 'across', held: null }, CHANGE / 2);
   });
-  $$('.turn', ed).forEach(b => b.addEventListener('click', () => { page = clamp(page + +b.dataset.by, 0, pages.length - 1); change(); }));
+  $$('.turn', ed).forEach(b => b.addEventListener('click', () => { page = clamp(page + +b.dataset.by, 0, pages.length - 1); turnAt = -1; change(); }));
   plus.addEventListener('click', () => {
     const wheel = pad.key.length === 1 ? 'across' : pad.wheel;
     change({ wheel, key: [pad.key[0], ...around(place(), pad.key.length + 1, wheel).slice(1)] });
@@ -581,18 +622,26 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     change({ held: null, key: key.length > 1 || pad.key.length < 2 ? key : [key[0], ...around(padHSB(key[0]), pad.key.length, pad.wheel).slice(1)] });
   };
   hex.addEventListener('keydown', e => { if (e.key === 'Enter') { enter(); hex.blur(); } });
+  hex.addEventListener('focus', stop);
   hex.addEventListener('blur', () => change());
   system.addEventListener('change', () => change());
 
-  new ResizeObserver(([entry]) => {
-    const wide = matchMedia('(min-width: 641px)').matches;
-    const k = wide ? entry.contentRect.width / 1400 : Math.min(1, entry.contentRect.width / 355);
+  // On a phone the card takes --pop of the width it has (set in style.css)
+  const fit = () => {
+    const across = stage.clientWidth, wide = matchMedia('(min-width: 641px)').matches;
+    const k = wide ? across / 1400 : across * (parseFloat(getComputedStyle(stage).getPropertyValue('--pop')) || .7651) / 355;
     stage.style.setProperty('--k', k);
-    stage.style.setProperty('--e', Math.max(k, .7));
-    if (moved.x || moved.y) moveTo(moved.x, moved.y);
-  }).observe(stage);
+    stage.style.setProperty('--e', wide ? Math.max(k, .7) : k);
+  };
+  new ResizeObserver(fit).observe(stage);
 
   render();
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    wait(STAY);
+  }, { threshold: .3 }).observe(stage);
+  // Add ?ajustar to the address to set the phone crops by hand.
+  if (location.search === '?ajustar') import('./ajustar.js').then(tool => tool.default());
   // It opens as in Cra, springing out from the sidebar.
   if (!calm) {
     ed.classList.add('wait');
@@ -602,6 +651,6 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
       ed.classList.add('pop');
       ed.classList.remove('wait');
       setTimeout(() => ed.classList.remove('pop'), 700);
-    }, { threshold: .3 }).observe(win);
+    }, { threshold: .3 }).observe(stage);
   }
 })($('.tryit'));
