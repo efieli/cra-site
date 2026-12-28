@@ -7,7 +7,6 @@ const letGo = e => e.pointerType === 'mouse' && !e.buttons;
 // Header: scalloped edge once the page moves, plus the small-screen menu.
 const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 20);
 addEventListener('scroll', onScroll, { passive: true });
-onScroll();
 
 const menu = $('.menu');
 const links = $('#links');
@@ -30,6 +29,20 @@ links.addEventListener('click', e => {
 });
 addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
 
+// From one page to the next, the menu carries on from where it was: as the page opens it is still as the last one left it
+// (the script under the header sees to that), and once that has been painted it goes to its place on this one.
+const settle = () => {
+  document.body.classList.remove('arriving');
+  setMenu(false);
+  // Bound for a section further down, the page is about to jump there: the menu waits for it
+  const spot = document.getElementById(location.hash.slice(1));
+  if (spot?.getBoundingClientRect().top > 200) setTimeout(onScroll, 500); else onScroll();
+};
+if (document.body.classList.contains('arriving')) requestAnimationFrame(() => requestAnimationFrame(settle)); else onScroll();
+addEventListener('pagehide', () => {
+  try { sessionStorage.menu = JSON.stringify([document.body.classList.contains('scrolled'), menu.offsetParent ? links.offsetHeight : 0]); } catch {}
+});
+
 // Ticker: fill half the track past the widest screens, then mirror it for a seamless loop.
 const track = $('.track');
 if (!calm) {
@@ -42,19 +55,10 @@ if (!calm) {
   }
 }
 
-// "Arc users" swaps the headline for another of their quotes, round and round. Each one is on the page below, with its source.
-(button => {
-  const say = $('h1 .say'), marks = $$('h1 .q'), heard = $('.heard');
-  if (!button || !say) return;
-  const quotes = [
-    say.textContent,
-    'Cra feels like Arc, but better!',
-    'Cra is definitely the best Arc clone. I’ve tried them all.',
-    'It’s the closest thing to Arc out there.',
-    'I’ve tried over a dozen Arc-like browsers, and Cra is the best.',
-    'Cra is the only one that has Little Arc figured out.',
-  ];
-  let now = 0, frame = 0;
+// Changes a title letter by letter: the old ones go one by one in no order, and the new ones come the same way.
+// Gives back a function that takes the next text; place(spell) can do something of its own as the lines change over.
+const scramble = (say, place = spell => spell()) => {
+  let frame = 0;
 
   // Every letter keeps its place in the line while it is hidden, so nothing moves as they come and go
   const spell = (text, hidden) => say.replaceChildren(...[...text].map(letter => {
@@ -82,62 +86,159 @@ if (!calm) {
     };
     frame = requestAnimationFrame(step);
   };
-  // The quotation marks glide from where they are to the ends of the new quote
-  const swap = text => {
-    const spots = () => marks.map(mark => { const { left, top } = mark.getBoundingClientRect(); return [left, top]; });
-    const from = spots();
-    marks.forEach(mark => mark.getAnimations().forEach(a => a.cancel()));
-    spell(text, true);
-    spots().forEach(([x, y], i) => marks[i].animate(
-      [{ transform: `translate(${from[i][0] - x}px,${from[i][1] - y}px)` }, { transform: 'none' }],
-      { duration: 700, easing: 'cubic-bezier(.65,0,.2,1)' }));
-  };
-
-  button.addEventListener('click', () => {
-    const text = quotes[now = (now + 1) % quotes.length];
-    heard.textContent = text;
+  return text => {
     if (calm) { say.textContent = text; return; }
     cancelAnimationFrame(frame);
     if (!say.children.length) spell(say.textContent);
     scatter([...say.children].filter(el => !el.style.visibility), 'hidden', 380, () => {
-      swap(text);
+      place(() => spell(text, true));
       scatter([...say.children], '', 620, () => { say.textContent = text; });
     });
+  };
+};
+
+// "Arc users" swaps the headline for another of their quotes, round and round. Each one is on the page below, with its source.
+(button => {
+  const say = $('h1 .say'), marks = $$('h1 .q'), heard = $('.heard');
+  if (!button || !say) return;
+  const quotes = [
+    say.textContent,
+    'Cra feels like Arc, but better!',
+    'Cra is definitely the best Arc clone. I’ve tried them all.',
+    'It’s the closest thing to Arc out there.',
+    'I’ve tried over a dozen Arc-like browsers, and Cra is the best.',
+    'Cra is the only one that has Little Arc figured out.',
+  ];
+  let now = 0;
+
+  // The quotation marks glide from where they are to the ends of the new quote
+  const swap = scramble(say, spell => {
+    const spots = () => marks.map(mark => { const { left, top } = mark.getBoundingClientRect(); return [left, top]; });
+    const from = spots();
+    marks.forEach(mark => mark.getAnimations().forEach(a => a.cancel()));
+    spell();
+    spots().forEach(([x, y], i) => marks[i].animate(
+      [{ transform: `translate(${from[i][0] - x}px,${from[i][1] - y}px)` }, { transform: 'none' }],
+      { duration: 700, easing: 'cubic-bezier(.65,0,.2,1)' }));
+  });
+
+  button.addEventListener('click', () => {
+    const text = quotes[now = (now + 1) % quotes.length];
+    heard.textContent = text;
+    swap(text);
   });
 })($('.byline button'));
 
-// The iPhone stamp: drag it anywhere; a second after you let go it springs back.
-(stamp => {
-  if (!stamp) return;
-  let grab = null, timer = 0;
-  stamp.addEventListener('pointerdown', e => {
-    if (e.button || grab) return;
-    e.preventDefault();
-    clearTimeout(timer);
-    // Caught on its way back, it stops where it is
-    const [x = 0, y = 0] = getComputedStyle(stamp).translate.split(' ').map(n => parseFloat(n) || 0);
-    grab = { id: e.pointerId, x: e.pageX - x, y: e.pageY - y };
-    stamp.style.translate = `${x}px ${y}px`;
-    stamp.setPointerCapture(e.pointerId);
-    stamp.classList.add('held', 'away');
-  });
-  stamp.addEventListener('pointermove', e => {
-    if (e.pointerId !== grab?.id) return;
-    if (letGo(e)) return drop(e);
-    stamp.style.translate = `${e.pageX - grab.x}px ${e.pageY - grab.y}px`;
-  });
-  const drop = e => {
-    if (e.pointerId !== grab?.id) return;
-    grab = null;
-    stamp.classList.remove('held');
-    timer = setTimeout(() => {
-      stamp.style.translate = '';
-      timer = setTimeout(() => stamp.classList.remove('away'), 700);
-    }, 1000);
+// The oval seals are stickers too: the edge nearest the pointer lifts and follows it, but these stay where they are stuck.
+const peel = root => calm || $$('.peels', root).forEach(svg => {
+  const kept = $('clipPath rect', svg), shade = $('linearGradient', svg), flap = $('.flap', svg), back = $('ellipse', flap), grip = $('.grip', svg);
+  const lean = svg.dataset.tilt * Math.PI / 180, reach = ([dx, dy]) => Math.hypot(77.75 * dx, 61.75 * dy);
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  let dir = [.7071, .7071], aim = dir, depth = 0, to = 0, v = 0, frame = 0, last = 0;
+  // The fold is a line across the sticker; whatever lies past it is mirrored back over the rest
+  const draw = () => {
+    const [dx, dy] = dir, flat = depth < .1, fold = reach(dir) - Math.max(depth, 0) + (flat ? 9 : 0);
+    const fx = 80 + dx * fold, fy = 65 + dy * fold, k = 2 * (fx * dx + fy * dy), end = Math.max(depth, .1);
+    set(kept, { transform: `translate(${fx} ${fy}) rotate(${Math.atan2(dy, dx) * 180 / Math.PI})` });
+    set(back, { transform: `matrix(${1 - 2 * dx * dx} ${-2 * dx * dy} ${-2 * dx * dy} ${1 - 2 * dy * dy} ${k * dx} ${k * dy})` });
+    set(shade, { x1: fx, y1: fy, x2: fx + dx * end, y2: fy + dy * end });
+    flap.style.display = flat ? 'none' : '';
   };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => stamp.addEventListener(type, drop));
-  ['touchstart', 'touchmove'].forEach(type => stamp.addEventListener(type, e => e.cancelable && e.preventDefault(), { passive: false }));
-})($('.stamp'));
+  const tick = now => {
+    let left = Math.min((now - last) / 1000, .05);
+    last = now;
+    const turn = 1 - Math.exp(-14 * left), mix = dir.map((n, i) => n + (aim[i] - n) * turn), len = Math.hypot(...mix);
+    dir = len > .05 ? mix.map(n => n / len) : aim;
+    for (; left > 0; left -= .008) { const dt = Math.min(left, .008); v += ((to - depth) * 210 - v * 20) * dt; depth += v * dt; }
+    const still = Math.abs(to - depth) < .02 && Math.abs(v) < .1;
+    if (still) { depth = to; v = 0; }
+    draw();
+    frame = still && Math.hypot(aim[0] - dir[0], aim[1] - dir[1]) < .004 ? 0 : requestAnimationFrame(tick);
+  };
+  const lift = (aimed, how) => {
+    aim = aimed; to = how;
+    if (depth < .1) dir = aim;
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  };
+  const hover = e => {
+    const box = svg.getBoundingClientRect(), unit = 160 / box.width;
+    const px = (e.clientX - box.left) * unit - 80, py = (e.clientY - box.top) * unit - 65, len = Math.hypot(px, py);
+    const way = len > 6 ? [(px * Math.cos(lean) + py * Math.sin(lean)) / len, (py * Math.cos(lean) - px * Math.sin(lean)) / len] : aim;
+    lift(way, Math.min(Math.max((reach(way) - len) / 2, 14), 32));
+  };
+  grip.addEventListener('pointerenter', hover);
+  grip.addEventListener('pointermove', hover);
+  ['pointerleave', 'pointercancel'].forEach(type => grip.addEventListener(type, () => lift(aim, 0)));
+});
+peel(document);
+
+// The wavy arrows. The wave runs along the shaft from the head to the tail, a turn every 1.25 s, and lies down over the
+// last 30px so that the head stays still, as on the old arc.net.
+const RIPPLE = { wave: 22.7, high: 3.1, turn: 1250, calm: 30 };
+const rippling = (way, long) => {
+  const at = { down: (s, c) => [10 + c, s + 1], up: (s, c) => [10 + c, long + 1 - s], over: (s, c) => [s + 1, 10 + c] }[way];
+  const line = points => 'M' + points.map(([s, c]) => at(s, c).map(n => n.toFixed(2)).join(' ')).join('L');
+  const steps = Math.ceil(long / 1.5), box = way === 'over' ? [long + 3, 20] : [20, long + 3];
+  return {
+    box, head: line([[long - 7.9, -7.9], [long, 0], [long - 7.9, 7.9]]),
+    shaft: now => line(Array.from({ length: steps + 1 }, (_, i) => {
+      const s = long * i / steps;
+      return [s, RIPPLE.high * Math.min(1, (long - s) / RIPPLE.calm) * Math.cos(2 * Math.PI * (now / RIPPLE.turn + s / RIPPLE.wave))];
+    })),
+  };
+};
+const arrow = (way, long) => {
+  const { box, head, shaft } = rippling(way, long);
+  return `<svg class="ripple ${way}" data-ripple="${way} ${long}" width="${box[0]}" height="${box[1]}" viewBox="0 0 ${box.join(' ')}" aria-hidden="true"><path pathLength="1" d="${shaft(0)}"/><path pathLength="1" d="${head}"/></svg>`;
+};
+const ripple = root => calm || $$('[data-ripple]', root).forEach(svg => {
+  const [way, long] = svg.dataset.ripple.split(' '), { shaft } = rippling(way, +long), line = $('path', svg);
+  let frame = 0;
+  const tick = now => { line.setAttribute('d', shaft(now)); frame = svg.isConnected ? requestAnimationFrame(tick) : 0; };
+  // It only moves while it can be seen
+  new IntersectionObserver(([entry]) => { cancelAnimationFrame(frame); frame = entry.isIntersecting ? requestAnimationFrame(tick) : 0; }).observe(svg);
+});
+ripple(document);
+
+// The C in the footer kicks its ball, start to finish, at each click
+$('.fmark')?.addEventListener('click', () => $('.fmark cra-kick').play());
+
+// Clips: each one plays while it is on screen, and has a button to hold it still. With reduced motion they keep the
+// player's own controls and wait to be started.
+const hovers = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const clips = root => calm || $$('.clip video', root).forEach(video => {
+  const button = document.createElement('button');
+  let held = false, seen = false;
+  // With a mouse, a clip plays while the pointer is over its part of the page. Without one, while it is on screen.
+  // One opened on purpose, in a Peek or a split, plays at once.
+  const zone = hovers && !video.closest('.peek,.pane') && (video.closest('.show,figure') || video.closest('section'));
+  const update = () => {
+    if (seen && !held) video.play().catch(() => {}); else video.pause();
+    button.classList.toggle('paused', held);
+    button.setAttribute('aria-label', held ? 'Play clip' : 'Pause clip');
+    button.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="${held ? 'M3 1l10 6-10 6z' : 'M2 1h3.500v12H2zM8.500 1H12v12H8.500z'}"/></svg>`;
+  };
+  button.type = 'button';
+  button.className = 'hold';
+  button.addEventListener('click', () => { held = !held; update(); });
+  video.controls = false;
+  video.after(button);
+  update();
+  // Fetched a little before it comes into view
+  new IntersectionObserver(([entry], io) => {
+    if (!entry.isIntersecting) return;
+    io.disconnect();
+    video.preload = 'auto';
+  }, { rootMargin: '600px' }).observe(video);
+  const see = on => { seen = on; update(); };
+  if (zone) {
+    zone.addEventListener('pointerenter', () => see(true));
+    zone.addEventListener('pointerleave', () => see(false));
+    zone.addEventListener('focusin', e => e.target.matches(':focus-visible') && see(true));
+    zone.addEventListener('focusout', () => see(zone.matches(':hover')));
+  } else new IntersectionObserver(([entry]) => see(entry.isIntersecting), { threshold: .25 }).observe(video.parentElement);
+});
+clips(document);
 
 // Stickers: the edge nearest the cursor lifts and follows it. Drag one off and stick it anywhere on the page, again and
 // again: each time its glue is weaker, until it lets go and flutters down like paper. A click peels it off at once.

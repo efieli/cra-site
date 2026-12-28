@@ -1,6 +1,6 @@
 # Cra site
 
-A one-page site for [Cra](https://crabrowser.app), the free, open-source browser for Mac and iPhone. The layout is a homage to the 2025 arc.net homepage.
+A small site for [Cra](https://crabrowser.app), the free, open-source browser for Mac and iPhone. The layout is a homage to the 2025 arc.net homepage.
 
 **Live:** https://efieli.github.io/cra-site/ (the official Cra site is [crabrowser.app](https://crabrowser.app))
 
@@ -17,6 +17,8 @@ python3 -m http.server 4173
 - Fonts: Figtree, Inter and Space Mono (SIL Open Font License).
 - Footer seal (`assets/selo.svg`): drawn for this page, lettering outlined; Goudy Bookletter 1911 (SIL Open Font License).
 - Screenshots: taken in the real app, with a made-up demo profile. The web pages in them were tidied with Cra's own Boosts.
+  The two welcome screens come from the preview of a new first launch for Cra.
+  The clips in `assets/features` were recorded in Cra for this page, with photos from Unsplash and art from The Met. The others are Cra's own, from [crabrowser.app/features](https://crabrowser.app/features).
   Flower and lake photos: [Unsplash](https://unsplash.com). Van Gogh, Hokusai and Monet: [The Met](https://www.metmuseum.org/art/collection), public domain.
 
 ## License

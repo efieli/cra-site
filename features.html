@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cra features: the best of what it can do</title>
+<meta name="description" content="The command bar, Split View, Little Windows, Peek, Boosts and more: Cra’s best features, each in a line and a short clip.">
+<meta name="theme-color" content="#3139fb">
+<meta property="og:title" content="Cra features: the best of what it can do">
+<meta property="og:description" content="The command bar, Split View, Little Windows, Peek, Boosts and more: Cra’s best features, each in a line and a short clip.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="cra-kick.js" defer></script>
+<script src="cra-smile.js" defer></script>
+<script src="features.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="arcs" viewBox="0 0 64 64">
+    <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
+  </symbol>
+  <symbol id="mark" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
+      <g stroke-width="12"><path stroke="#f6c34a" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="#4fbe7e" d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path stroke="#f0574f" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="#3f6df5" d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g>
+    </g>
+  </symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top grain">
+  <div class="top-in">
+    <nav aria-label="Primary">
+      <a class="home" href="./" aria-label="Cra home"><svg><use href="#mark"/></svg></a>
+      <div class="links" id="links">
+        <a href="https://crabrowser.app/release-notes">What’s New</a>
+        <a href="features.html" aria-current="page">Features</a>
+        <a href="https://crabrowser.app/iphone">iPhone</a>
+        <a href="https://crabrowser.app/move-from-arc">Move from Arc</a>
+        <a href="./#privacy">Privacy</a>
+        <a href="https://crabrowser.app/blog">Blog</a>
+      </div>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <a class="btn small" href="https://crabrowser.app/download">Download Cra for Mac</a>
+  </div>
+</header>
+<script>
+/* The menu starts as the last page left it; script.js settles it from there */
+try {
+  const [scrolled, drop] = JSON.parse(sessionStorage.menu), links = document.getElementById('links');
+  document.body.classList.add('arriving');
+  document.body.classList.toggle('scrolled', scrolled);
+  if (drop) { document.body.style.setProperty('--drop', drop + 'px'); links.classList.add('open'); links.closest('.top').classList.add('opened'); }
+} catch {}
+</script>
+
+<main id="main">
+<section class="hero grain">
+  <h1><span>Everything you loved. <br>And then some.</span></h1>
+  <p class="lead">The best of Cra, recorded in Cra itself.</p>
+  <div class="stage hero-stage"><div class="clip" data-clip="spaces" style="aspect-ratio:1520/968"><video src="assets/features/spaces.mp4" poster="assets/features/spaces.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="Swiping from one space to the next, each with its own tabs and colour"></video></div></div>
+</section>
+
+<section class="ticker" aria-label="Shortcuts to know">
+  <div class="rail"><div class="track">
+    <ul>
+      <li class="key"><kbd>⌘</kbd><kbd>T</kbd>Command Bar</li>
+      <li class="key"><kbd>⌃</kbd><kbd>1–9</kbd>Go to a space</li>
+      <li class="key"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>=</kbd>Split View</li>
+      <li class="key"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd>Little Window</li>
+      <li class="key"><kbd>⇧</kbd><kbd>click</kbd>Peek</li>
+      <li class="key"><kbd>⌘</kbd><kbd>S</kbd>Hide the sidebar</li>
+      <li class="key"><kbd>⌃</kbd><kbd>Tab</kbd>Recent tabs</li>
+      <li class="key"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>Copy the link</li>
+      <li class="key"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>2</kbd>Capture</li>
+    </ul>
+  </div></div>
+</section>
+
+<section class="feature ask" id="yours">
+  <h2>What did you love in Arc?</h2>
+  <p>Pick a few. Each one leads to something Arc never had.</p>
+  <div class="chips" id="ask" role="group" aria-label="What you loved in Arc"></div>
+  <p class="count"><span id="count" aria-live="polite"></span> <button type="button" id="again" hidden>Start over</button></p>
+  <ul class="stage wall picks" id="picks" hidden></ul>
+</section>
+
+<section class="feature" id="command-bar">
+  <h2>One bar for everything.</h2>
+  <p>Tabs, history, actions, the web. Press <kbd>⌘</kbd><kbd>T</kbd> and type.</p>
+  <a class="learn" href="https://crabrowser.app/features#command-bar" data-peek="command-bar" aria-label="Learn more about the Command Bar">Learn more →</a>
+  <div class="stage"><div class="clip" data-clip="command" style="aspect-ratio:1520/968"><video src="assets/features/command-bar.mp4" poster="assets/features/command-bar.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="Typing in the command bar to find a page"></video></div></div>
+</section>
+
+<section class="feature" id="split-view">
+  <h2>Two tabs are better than one.</h2>
+  <p>So are three. <b>Split View</b> fits up to four.</p>
+  <a class="learn" href="https://crabrowser.app/features#split-view" data-peek="split-view" data-split aria-label="Learn more about Split View">Learn more →</a>
+  <div class="stage"><div class="clip" data-clip="split" style="aspect-ratio:1520/968"><video src="assets/features/split-view.mp4" poster="assets/features/split-view.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="Opening a second page beside the first in Split View"></video></div></div>
+</section>
+
+<section class="feature" id="quick-look">
+  <h2>Just a quick look.</h2>
+  <p>For links that don’t deserve a tab.</p>
+  <div class="stage duo">
+    <figure><div class="clip" data-clip="little" style="aspect-ratio:1520/968"><video src="assets/features/little-windows.mp4" poster="assets/features/little-windows.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="A link from another app opening in a Little Window"></video></div><figcaption><b>Little Windows</b>Links from other apps open small.<a class="learn" href="https://crabrowser.app/features#little-windows" data-peek="little-windows" aria-label="Learn more about Little Windows">Learn more →</a></figcaption></figure>
+    <figure><div class="clip" data-clip="peek" style="aspect-ratio:1520/968"><video src="assets/features/peek.mp4" poster="assets/features/peek.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="A link opening in a Peek over the page"></video></div><figcaption><b>Peek</b><kbd>⇧</kbd><kbd>click</kbd> a link to read it over the page.<a class="learn" href="https://crabrowser.app/features#peek" data-peek="peek" aria-label="Learn more about Peek">Learn more →</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature" id="boosts">
+  <h2>Redecorate the internet.</h2>
+  <p><b>Boosts</b> change any site’s colours and fonts. <b>Zap</b> removes what you’d rather not see.</p>
+  <a class="learn" href="https://crabrowser.app/features#boosts" data-peek="boosts" aria-label="Learn more about Boosts">Learn more →</a>
+  <div class="stage"><div class="clip" data-clip="boosts" style="aspect-ratio:1520/968"><video src="assets/features/boosts.mp4" poster="assets/features/boosts.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="Changing the colours of a website with a Boost"></video></div></div>
+</section>
+
+<section class="feature" id="tidy">
+  <h2>It tidies up after you.</h2>
+  <p>Tabs you’re done with put themselves away.</p>
+  <div class="stage duo tidy">
+    <figure><div class="clip" data-clip="tidy" style="aspect-ratio:520/860"><video src="https://crabrowser.app/releases/0.1.31/tidy-tabs.mp4" width="520" height="860" muted loop playsinline controls preload="none" aria-label="Loose tabs sorting themselves into named groups"></video></div><figcaption><b>Tidy Tabs</b>One click sorts them into groups.<a class="learn" href="https://crabrowser.app/features#tidy-tabs" data-peek="tidy-tabs" aria-label="Learn more about Tidy Tabs">Learn more →</a></figcaption></figure>
+    <figure><div class="clip" data-clip="archive" style="aspect-ratio:1520/968"><video src="assets/features/archive.mp4" poster="assets/features/archive.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="Browsing the tabs Cra has archived"></video></div><figcaption><b>Auto-archive</b>Old tabs leave, but <kbd>⌘</kbd><kbd>Y</kbd> finds them.<a class="learn" href="https://crabrowser.app/features#today" data-peek="today" aria-label="Learn more about Auto-archive">Learn more →</a></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature last" id="new">
+  <h2 class="turns"><span>Arc stopped. The ideas didn’t.</span><span aria-hidden="true">Arc should have had these. Cra does.</span></h2>
+  <p>Cra is open source. People ask for these, build them, and keep them running for everyone.</p>
+  <ul class="stage wall three" id="not-in-arc"></ul>
+  <a class="learn" href="https://github.com/crabrowser/cra">Meet the people behind it →</a>
+</section>
+
+<section class="love extras" id="more">
+  <h2>And that’s not all.</h2>
+  <p class="hint">Tap one to Peek.</p>
+  <ul class="facts" id="extras"></ul>
+  <a class="learn" href="https://crabrowser.app/features">Learn more about every feature →</a>
+  <noscript><p>The full list is on <a href="https://crabrowser.app/features">crabrowser.app</a>.</p></noscript>
+</section>
+</main>
+
+<footer class="grain">
+  <div class="final">
+    <h2>Make <em>yourself</em> at home again</h2>
+    <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
+  </div>
+  <div class="foot">
+    <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
+    <nav aria-label="Product"><h3>Product</h3>
+      <a href="https://crabrowser.app/download">Download</a><a href="https://crabrowser.app/iphone">Cra for iPhone</a><a href="https://crabrowser.app/release-notes">Release notes</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+    <nav aria-label="Resources"><h3>Resources</h3>
+      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="https://crabrowser.app/move-from-arc">Move from Arc</a><a href="./#privacy">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
+    <nav aria-label="Project"><h3>Project</h3>
+      <a href="https://crabrowser.app/support">Support Cra</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="./#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
+    <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
+  </div>
+</footer>
+</body>
+</html>
