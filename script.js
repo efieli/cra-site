@@ -42,6 +42,70 @@ if (!calm) {
   }
 }
 
+// "Arc users" swaps the headline for another of their quotes, round and round. Each one is on the page below, with its source.
+(button => {
+  const say = $('h1 .say'), marks = $$('h1 .q'), heard = $('.heard');
+  if (!button || !say) return;
+  const quotes = [
+    say.textContent,
+    'Cra feels like Arc, but better!',
+    'Cra is definitely the best Arc clone. I’ve tried them all.',
+    'It’s the closest thing to Arc out there.',
+    'I’ve tried over a dozen Arc-like browsers, and Cra is the best.',
+    'Cra is the only one that has Little Arc figured out.',
+  ];
+  let now = 0, frame = 0;
+
+  // Every letter keeps its place in the line while it is hidden, so nothing moves as they come and go
+  const spell = (text, hidden) => say.replaceChildren(...[...text].map(letter => {
+    const el = document.createElement('span');
+    el.textContent = letter;
+    if (hidden) el.style.visibility = 'hidden';
+    return el;
+  }));
+  const shuffle = list => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+  const scatter = (letters, visibility, time, then) => {
+    let start = 0, done = 0;
+    shuffle(letters);
+    const step = t => {
+      start ||= t;
+      const upTo = Math.min((t - start) / time, 1) * letters.length;
+      while (done < upTo) letters[done++].style.visibility = visibility;
+      frame = done < letters.length ? requestAnimationFrame(step) : 0;
+      if (!frame) then();
+    };
+    frame = requestAnimationFrame(step);
+  };
+  // The quotation marks glide from where they are to the ends of the new quote
+  const swap = text => {
+    const spots = () => marks.map(mark => { const { left, top } = mark.getBoundingClientRect(); return [left, top]; });
+    const from = spots();
+    marks.forEach(mark => mark.getAnimations().forEach(a => a.cancel()));
+    spell(text, true);
+    spots().forEach(([x, y], i) => marks[i].animate(
+      [{ transform: `translate(${from[i][0] - x}px,${from[i][1] - y}px)` }, { transform: 'none' }],
+      { duration: 700, easing: 'cubic-bezier(.65,0,.2,1)' }));
+  };
+
+  button.addEventListener('click', () => {
+    const text = quotes[now = (now + 1) % quotes.length];
+    heard.textContent = text;
+    if (calm) { say.textContent = text; return; }
+    cancelAnimationFrame(frame);
+    if (!say.children.length) spell(say.textContent);
+    scatter([...say.children].filter(el => !el.style.visibility), 'hidden', 380, () => {
+      swap(text);
+      scatter([...say.children], '', 620, () => { say.textContent = text; });
+    });
+  });
+})($('.byline button'));
+
 // The iPhone stamp: drag it anywhere; a second after you let go it springs back.
 (stamp => {
   if (!stamp) return;
