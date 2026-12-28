@@ -157,30 +157,6 @@ let picks = [];
   show();
 })();
 
-// Peek and Split View work here as they do in Cra. Sizes, springs and times are the app's own, from PeekLayout.swift,
-// SplitPaneLayout.swift and PeekControlLook.swift in github.com/crabrowser/cra.
-const spring = (response, damping) => t => {
-  const w = 2 * Math.PI / response, wd = w * Math.sqrt(1 - damping * damping);
-  return t <= 0 ? 0 : 1 - Math.exp(-damping * w * t) * (Math.cos(wd * t) + damping * w / wd * Math.sin(wd * t));
-};
-const curve = (x1, y1, x2, y2) => u => {
-  if (u <= 0 || u >= 1) return Math.min(Math.max(u, 0), 1);
-  const at = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-  let lo = 0, hi = 1, t = u;
-  for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (at(t, x1, x2) < u) lo = t; else hi = t; }
-  return at(t, y1, y2);
-};
-const openSpring = spring(.245, .865), backSpring = spring(.225, .895), closeCurve = curve(.16, 1, .3, 1), easeOut = curve(0, 0, .58, 1);
-const root = document.documentElement;
-
-const svg = path => `<svg viewBox="0 0 16 16" aria-hidden="true">${path}</svg>`;
-const SPLIT = '<rect x="1.500" y="3" width="13" height="10" rx="1.800"/><path d="M8 3v10"/>', CROSS = '<path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/>';
-const BACK = svg('<path d="M13.500 8h-11M7 3.500L2.500 8 7 12.500"/>'), FORTH = svg('<path d="M2.500 8h11M9 3.500L13.500 8 9 12.500"/>');
-const RELOAD = svg('<path d="M13 8a5 5 0 1 1-1.500-3.600M11.800 1.800v2.900H8.900"/>');
-const CHAIN = svg('<path d="M6.800 9.200a2.600 2.600 0 0 0 3.700 0l2.300-2.300a2.600 2.600 0 0 0-3.700-3.700l-.9.900M9.200 6.800a2.600 2.600 0 0 0-3.700 0L3.200 9.100a2.600 2.600 0 0 0 3.700 3.700l.9-.9"/>');
-const bar = (address, right, middle = '') => `<div class="peek-bar"><button type="button" data-go="-1" aria-label="Back" disabled>${BACK}</button><button type="button" data-go="1" aria-label="Forward" disabled>${FORTH}</button>${middle}
-  <div class="addr">${CHAIN}<span>${address}</span></div><div class="right">${right}</div></div>`;
-
 const SHARE = svg('<path d="M8 10V2M5 4.500L8 1.500l3 3M4.500 7H3v7.500h10V7h-1.500"/>');
 const page = (id, tip) => {
   const [name, line, facts, keys] = FEATURES[id];
@@ -192,222 +168,18 @@ const page = (id, tip) => {
     <div class="peek-tip"><p>${tip}</p></div>
     <div class="peek-foot"><cra-smile></cra-smile></div></div>`;
 };
-// The clip takes its own shape, whatever it is, and plays
-// In a Peek the sticker comes off and goes wherever it is dropped. It leaves the clip, which would cut it, for the page around it.
-const loose = box => {
-  const page = $('.peek-page', box), sticker = $('.badge', box), grip = $('.grip', sticker);
-  let hold = null;
-  const move = e => {
-    const r = page.getBoundingClientRect(), { w, h } = hold;
-    const x = Math.min(Math.max(e.clientX - r.left - hold.x, -w * .15), r.width - w * .85);
-    const y = Math.min(Math.max(e.clientY - r.top - hold.y, -h * .15), r.height - h * .85) + page.scrollTop;
-    Object.assign(sticker.style, { left: `${x / r.width * 100}%`, top: `${Math.min(y, hold.floor - h)}px`, right: 'auto' });
-  };
-  grip.addEventListener('pointerdown', e => {
-    if (e.button) return;
-    e.preventDefault();
-    const s = sticker.getBoundingClientRect();
-    hold = { x: e.clientX - s.left, y: e.clientY - s.top, w: s.width, h: s.height, floor: page.scrollHeight };
-    if (sticker.parentElement !== page) page.append(sticker);
-    move(e);
-    grip.setPointerCapture(e.pointerId);
-    sticker.classList.add('held');
-  });
-  grip.addEventListener('pointermove', e => hold && move(e));
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => grip.addEventListener(type, () => { hold = null; sticker.classList.remove('held'); }));
-};
-const wake = (box, tall) => {
-  const media = $('.clip video,.clip img', box), clip = $('.clip', box), frame = clip.parentElement;
-  const shape = (w, h) => { clip.style.aspectRatio = `${w}/${h}`; frame.style.width = `min(100%,${tall * w / h}vh)`; };
-  shape(...clip.style.aspectRatio.split('/').map(Number));
-  media.addEventListener(media.tagName === 'VIDEO' ? 'loadedmetadata' : 'load', () =>
-    shape(media.videoWidth || media.naturalWidth, media.videoHeight || media.naturalHeight), { once: true });
-  peel(box);
-  loose(box);
-  clips(box);
-};
-
-// Peek: the card grows out of what you clicked, on Cra's spring, and closes by zooming
-// out, whole, to the middle of it. The page behind fades to 30 %
-// and draws back 9px on every side.
-const Peek = (() => {
-  const peek = document.createElement('dialog');
-  peek.className = 'peek';
-  peek.setAttribute('aria-labelledby', 'peek-name');
-  document.body.append(peek);
-  let from = null, closing = false, veiling = null;
-
-  const veil = on => {
-    const w = innerWidth, h = innerHeight, below = document.body.offsetHeight - scrollY - h, go = on ? backSpring : openSpring;
-    veiling?.cancel();
-    root.classList.add('peeking');
-    const look = p => ({
-      opacity: calm ? 1 - .7 * p : 1 - .7 * p, transformOrigin: `${w / 2}px ${scrollY + h / 2}px`,
-      transform: calm ? 'none' : `scale(${1 - 18 / w * p},${1 - 18 / h * p})`, clipPath: `inset(${scrollY}px 0 ${Math.max(0, below)}px round ${10 * p}px)`,
-    });
-    const frames = Array.from({ length: 25 }, (_, i) => { const p = i === 24 ? 1 : go(i / 60); return look(on ? p : 1 - p); });
-    const run = veiling = document.body.animate(frames, { duration: 400, fill: 'forwards' });
-    if (!on) run.onfinish = () => { run.cancel(); root.classList.remove('peeking'); };
-  };
-
-  // One way or the other between the link and the card: `at` says how far along, in width and in height, at each moment
-  const travel = (seconds, at, keep) => {
-    const cardEl = $('.peek-card', peek), side = $('.peek-side', peek), col = side.offsetLeft;
-    const card = { left: cardEl.offsetLeft, top: cardEl.offsetTop, width: cardEl.offsetWidth, height: cardEl.offsetHeight };
-    // Closed before it had finished opening, it leaves from the size it had reached
-    const full = keep ? cardEl.getBoundingClientRect() : card;
-    const r = from?.isConnected && from.getBoundingClientRect();
-    // On the way out the page behind is still drawn back, so the link is measured where it will be once that is undone
-    const back = (at, size) => size / 2 + (at - size / 2) * size / (size - 18), small = { width: card.width * .03, height: card.height * .03 };
-    const src = r && r.width ? keep ? { left: back(r.left + r.width / 2, innerWidth) - small.width / 2, top: back(r.top + r.height / 2, innerHeight) - small.height / 2, ...small } : r : { left: card.left + card.width / 2 - 10, top: card.top + card.height / 2 - 10, width: 20, height: 20 };
-    const n = Math.round(seconds * 120), moves = { card: [], shadow: [], side: [] };
-    for (let i = 0; i <= n; i++) {
-      const [p, q] = i === n ? at(Infinity) : at(i / 120);
-      const w = src.width + (full.width - src.width) * p, h = src.height + (full.height - src.height) * q;
-      const x = src.left + src.width / 2 + (full.left + full.width / 2 - src.left - src.width / 2) * p - w / 2 - card.left;
-      const y = src.top + src.height / 2 + (full.top + full.height / 2 - src.top - src.height / 2) * p - h / 2 - card.top;
-      const s = w / card.width, round = Math.min(8, w / 2, h / 2), dx = col - card.left;
-      moves.card.push({ transform: `translate(${x}px,${y}px) scale(${s})`, clipPath: `inset(0 0 ${Math.max(0, card.height - h / s)}px round ${round / s}px)` });
-      moves.shadow.push({ transform: `translate(${x}px,${y}px)`, width: `${w}px`, height: `${h}px`, right: 'auto', bottom: 'auto' });
-      moves.side.push({ transform: `translate(${x + dx * s - dx}px,${y}px) scale(${s})` });
-    }
-    const time = { duration: seconds * 1000, fill: keep ? 'forwards' : 'none' };
-    side.animate(moves.side, time);
-    $('.peek-shadow', peek).animate(moves.shadow, time);
-    return { run: cardEl.animate(moves.card, time), src, card };
-  };
-  // The picture of the link that the card starts and ends as
-  const picture = () => {
-    const pic = $('.peek-pic', peek), r = from?.isConnected && from.getBoundingClientRect(), wide = $('.peek-card', peek).offsetWidth;
-    pic.innerHTML = '';
-    if (!r?.width) return pic;
-    const copy = from.cloneNode(true);
-    copy.removeAttribute('data-peek');
-    copy.inert = true;
-    Object.assign(copy.style, { width: `${r.width}px`, height: `${r.height}px`, transform: `scale(${wide / r.width})` });
-    pic.append(copy);
-    return pic;
-  };
-
-  const fill = id => {
-    peek.classList.remove('whole');
-    peek.innerHTML = `<div class="peek-shadow"></div><div class="peek-card" tabindex="-1" autofocus>
-      ${bar(`crabrowser.app/features#${id}`, `<button type="button" data-close aria-label="Close">${svg(CROSS)}</button>`, `<button type="button" data-again aria-label="Reload">${RELOAD}</button>`)}
-      ${page(id, 'You’re in a Peek. In Cra, <kbd>⇧</kbd><kbd>click</kbd> any link to open one.')}<div class="peek-pic"></div></div>
-      <div class="peek-side"><button type="button" data-close aria-label="Close" title="Close">${svg(CROSS)}</button>
-        <button type="button" data-expand aria-label="Expand" title="Expand">${svg('<path d="M3 7V3h4M3 3l4 4M13 9v4H9M13 13L9 9"/>')}</button>
-        <button type="button" data-add="${id}" aria-label="Add to Split View" title="Add to Split View">${svg(SPLIT)}</button></div>`;
-    wake(peek, 38);
-    // An arrow to the clip: beside it, or above it where there is no room beside
-    calm || $('.peek-frame', peek).insertAdjacentHTML('beforeend', `<span class="peek-hint see" aria-hidden="true"><span>${hovers ? 'Click' : 'Tap'} the ${$('.clip video', peek) ? 'video' : 'picture'} <br>to see it bigger</span>${arrow('over', 89)}${arrow('down', 46)}</span>`);
-    const show = $('.peek-show', peek), frame = $('.peek-frame', peek);
-    if (!calm) {
-      ripple(frame);
-      new ResizeObserver(() => show.classList.toggle('above', frame.offsetLeft < 140)).observe(show);
-      show.classList.toggle('above', frame.offsetLeft < 140);
-    }
-  };
-  const open = (id, source) => {
-    if (closing) return;
-    const fresh = !peek.open;
-    fill(id);
-    if (!fresh) { $('.peek-card', peek).focus(); return; }
-    from = source;
-    veil(true);
-    peek.showModal();
-    if (calm) return void $('.peek-card', peek).animate([{ opacity: 0 }, {}], 150);
-    picture().animate([{ opacity: 1 }, { opacity: 0 }], { duration: 75, easing: 'cubic-bezier(0,0,.58,1)' });
-    travel(.37, t => t === Infinity ? [1, 1] : [openSpring(t), openSpring(t - .014)]);
-    $('.peek-side', peek).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 75, fill: 'backwards', easing: 'ease-out' });
-  };
-  const gone = () => { closing = false; peek.close(); peek.innerHTML = ''; };
-  const shut = now => {
-    if (!peek.open || closing) return;
-    if (now === true) { veiling?.cancel(); root.classList.remove('peeking'); return gone(); }
-    veil(false);
-    closing = true;
-    if (calm) { $('.peek-card', peek).animate([{}, { opacity: 0 }], 150); return void setTimeout(gone, 140); }
-    // It leaves at once and slows down all the way to the link, melting once it is small
-    const time = .3, melt = { duration: time * 1000, fill: 'forwards' }, fade = [{ opacity: 1 }, { opacity: 1, offset: .4, easing: 'ease-out' }, { opacity: 0 }];
-    $('.peek-side', peek).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, fill: 'forwards' });
-    $('.peek-card', peek).animate(fade, melt);
-    $('.peek-shadow', peek).animate(fade, melt);
-    travel(time, t => { const p = 1 - closeCurve(t / time); return [p, p]; }, true).run.onfinish = gone;
-  };
-  // Expand: the page takes the whole window at once, swells to 101.4 % and settles
-  const expand = () => {
-    peek.classList.add('whole');
-    // Its buttons are gone from the side now, so an arrow shows where the one that closes it went
-    $('.peek-show', peek).insertAdjacentHTML('beforeend', `<span class="peek-hint" data-close aria-hidden="true">Click here to close the Peek${arrow('up', 58)}</span>`);
-    ripple($('.peek-hint[data-close]', peek));
-    calm || $('.peek-card', peek).animate([{ scale: 1, easing: 'ease-out' }, { scale: 1.014, offset: .46, easing: 'ease-in-out' }, { scale: 1 }], 240);
-    $('.peek-bar [data-close]', peek).focus();
-  };
-  peek.addEventListener('click', e => {
-    const hit = s => e.target.closest(s);
-    if (e.target === peek || hit('[data-close]')) shut();
-    else if (hit('[data-expand]')) expand();
-    else if (hit('[data-again]')) { const v = $('video', peek); if (v) v.currentTime = 0; }
-    else if (hit('[data-add]')) { const id = hit('[data-add]').dataset.add; shut(true); Split.open(id, from); }
-  });
-  // Escape closes the clip on top first, then this
-  peek.addEventListener('cancel', e => { e.preventDefault(); $('.solo[open]') || shut(); });
-  return { open };
-})();
-
-// A clip clicked inside a Peek, or a pane, opens in a Peek of its own: the clip alone, as large as the window lets it be.
-const Solo = (() => {
-  const solo = document.createElement('dialog');
-  solo.className = 'peek solo';
-  document.body.append(solo);
-  let from = null, closing = false;
-  const zoom = (r, scale) => { const c = $('.solo-card', solo), o = c.parentElement.getBoundingClientRect();
-    return `translate(${r.left + r.width / 2 - o.left - o.width / 2}px,${r.top + r.height / 2 - o.top - o.height / 2}px) scale(${scale})`; };
-  const open = clip => {
-    const old = $('video', clip), copy = clip.cloneNode(true), r = clip.getBoundingClientRect(), [w, h] = clip.style.aspectRatio.split('/').map(Number);
-    from = clip;
-    $('.hold', copy)?.remove();
-    solo.setAttribute('aria-label', (old || $('img', clip)).getAttribute(old ? 'aria-label' : 'alt'));
-    solo.innerHTML = `<div class="solo-veil"></div><div class="solo-box" style="--ratio:${w / h}"><div class="solo-card" tabindex="-1" autofocus></div>
-      <div class="peek-side"><button type="button" data-close aria-label="Close" title="Close">${svg(CROSS)}</button></div></div>`;
-    $('.solo-card', solo).append(copy);
-    // It goes on from the moment the small one had reached, which waits meanwhile
-    const video = $('video', copy);
-    if (video) {
-      const at = old.currentTime;
-      video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
-      video.preload = 'auto';
-      old.pause();
-    }
-    solo.showModal();
-    clips(solo);
-    $('.solo-veil', solo).animate([{ opacity: 0 }, {}], 200);
-    if (calm) return;
-    const start = r.width / $('.solo-card', solo).offsetWidth;
-    $('.solo-card', solo).animate(Array.from({ length: 45 }, (_, i) => { const p = i === 44 ? 1 : openSpring(i / 120);
-      const o = $('.solo-box', solo).getBoundingClientRect(), far = 1 - p;
-      return { transform: `translate(${(r.left + r.width / 2 - o.left - o.width / 2) * far}px,${(r.top + r.height / 2 - o.top - o.height / 2) * far}px) scale(${start + (1 - start) * p})` }; }), 370);
-    $('.peek-side', solo).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 75, fill: 'backwards' });
-  };
-  const gone = () => {
-    closing = false;
-    solo.close();
-    solo.innerHTML = '';
-    if (from?.isConnected && !$('.hold.paused', from)) $('video', from)?.play().catch(() => {});
-  };
-  const shut = () => {
-    if (!solo.open || closing) return;
-    closing = true;
-    const time = calm ? 140 : 300, set = { duration: time, fill: 'forwards' }, card = $('.solo-card', solo);
-    $('.solo-veil', solo).animate([{}, { opacity: 0 }], set);
-    $('.peek-side', solo).animate([{}, { opacity: 0 }], { duration: 80, fill: 'forwards' });
-    if (!calm) card.animate([{ transform: getComputedStyle(card).transform }, { transform: zoom(from.getBoundingClientRect(), .03) }], { ...set, easing: 'cubic-bezier(.16,1,.3,1)' });
-    card.animate([{ opacity: 1 }, { opacity: 1, offset: .4, easing: 'ease-out' }, { opacity: 0 }], set).onfinish = gone;
-  };
-  solo.addEventListener('click', e => { if (!e.target.closest('.solo-card') || e.target.closest('[data-close]')) shut(); });
-  solo.addEventListener('cancel', e => { e.preventDefault(); shut(); });
-  return { open };
-})();
+const TIP = 'You’re in a Peek. In Cra, <kbd>⇧</kbd><kbd>click</kbd> any link to open one.';
+// Brings to life what a page has of its own, in a Peek or in a pane
+const ready = (box, id) => { if (id === 'command-bar') commandBar(box); };
+const Peek = makePeek({
+  page: id => page(id, TIP),
+  // As they come on the page
+  order: () => [...new Set($$('main [data-peek]').map(link => link.dataset.peek))],
+  name: id => FEATURES[id][0],
+  address: id => `crabrowser.app/features#${id}`,
+  ready,
+  split: (id, from) => Split.open(id, from),
+});
 
 // Split View: the second pane glides in while this page, still running, draws back into the first.
 const Split = (() => {
@@ -485,6 +257,7 @@ const Split = (() => {
     $('[data-go="-1"]', two).disabled = !here;
     $('[data-go="1"]', two).disabled = here === past.length - 1;
     wake(two, 38);
+    ready(two, id);
     // The pane is already up: the page in it goes, leaving it white, and the next one loads in from the top down
     if (two.isConnected && !calm) load();
   };
@@ -555,15 +328,13 @@ const Split = (() => {
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && on && !$('dialog[open]')) end(); });
   addEventListener('resize', () => on && keep(() => place()));
-  return { open, get on() { return on; } };
+  return { open, end, get on() { return on; } };
 })();
 
 // A clip opens what it shows, as the link beside it does; the one at the top of the page shows Spaces
 const shown = clip => $('[data-peek]', clip.closest('.show,figure,section'))?.dataset.peek || 'spaces';
 document.addEventListener('click', e => {
   const link = e.target.closest?.('[data-peek]'), clip = !link && !e.target.closest?.('.hold') && e.target.closest?.('main .clip');
-  const inside = !link && !e.target.closest?.('.hold,.badge') && (e.target.closest?.('.peek-frame .clip') || $('.clip', e.target.closest?.('.see')?.parentElement || document.createElement('i')));
-  if (inside && !$('video', inside)?.controls) return Solo.open(inside);
   // With reduced motion a clip keeps the player's controls, and a click is theirs
   if (!link && (!clip || $('video', clip)?.controls)) return;
   const id = link ? link.dataset.peek : shown(clip), from = link || clip;
