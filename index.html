@@ -12,6 +12,7 @@
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
+<script src="cra-kick.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +31,7 @@
   <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 
-<header class="top grain" id="top">
+<header class="top grain">
   <div class="top-in">
     <nav aria-label="Primary">
       <a class="home" href="#top" aria-label="Cra home"><svg><use href="#mark"/></svg></a>
@@ -129,7 +130,7 @@
   </ul>
 </section>
 
-<section class="love">
+<section class="love" id="love">
   <div class="signs" aria-hidden="true">
     <svg viewBox="-2 -2 44 44"><path d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M21.8 17.6l-0.4 4" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M27.3 19l-0.3 3.6" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M9 21.6c2.2 -1.2 4.2 -0.8 6.4 -0.2l11.4 2.6c4 1.2 2.8 6.4 -1.2 5.8l-8.2 -1.4" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg>
     <svg viewBox="-2 -2 44 44"><path d="M20 35C8 26 4 20 4 14c0-9 12-11 16-3 4-8 16-6 16 3 0 6-4 12-16 21z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 35C8 26 4 20 4 14c0-9 12-11 16-3 4-8 16-6 16 3 0 6-4 12-16 21z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M20 27c-6-5-8-8-8-11 0-4 6-5 8 0 2-5 8-4 8 0 0 3-2 6-8 11z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg>
@@ -150,13 +151,13 @@
     <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
   </div>
   <div class="foot">
-    <a class="fmark" href="https://crabrowser.app/" aria-label="crabrowser.app"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><g stroke="#fffcec" stroke-width="19"><use href="#arcs" width="64" height="64"/></g><g stroke="#3139fb" stroke-width="13"><use href="#arcs" width="64" height="64"/></g></svg></a>
+    <a class="fmark" href="#top" aria-label="Back to top"><cra-kick look="outline"></cra-kick></a>
     <nav aria-label="Product"><h3>Product</h3>
       <a href="https://crabrowser.app/download">Download</a><a href="https://crabrowser.app/iphone">Cra for iPhone</a><a href="https://crabrowser.app/release-notes">Release notes</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
     <nav aria-label="Resources"><h3>Resources</h3>
-      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/arc-alternative">Arc alternative</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="https://crabrowser.app/arc-shutting-down">Arc shutting down</a><a href="https://crabrowser.app/move-from-arc">Move from Arc</a><a href="https://crabrowser.app/build">Build from source</a><a href="https://crabrowser.app/privacy">Privacy</a><a href="https://crabrowser.app/security">Security</a><a href="https://crabrowser.app/design-notes">Design notes</a><a href="https://crabrowser.app/brand">Brand assets</a></nav>
+      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="https://crabrowser.app/move-from-arc">Move from Arc</a><a href="#privacy">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
     <nav aria-label="Project"><h3>Project</h3>
-      <a href="https://crabrowser.app/roadmap">Roadmap</a><a href="https://crabrowser.app/love">What people say</a><a href="https://crabrowser.app/support">Support Cra</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
+      <a href="https://crabrowser.app/support">Support Cra</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
     <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
   </div>
 </footer>

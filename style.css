@@ -25,10 +25,13 @@ a{color:inherit;text-decoration:none}
 
 /* header */
 .top.grain{position:sticky;top:0;z-index:20;color:#fff}
-.top::after{top:calc(100% - 1px);background-image:var(--wave-down);opacity:0}
-.scrolled .top{background-image:none}
+/* The texture has a layer of its own: a background image can't fade, its opacity can. The wavy edge fades with it. */
+.top.grain{--fade:.4s ease;background-image:none}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/grain.png);pointer-events:none;transition:opacity var(--fade)}
+.top::after{top:calc(100% - 1px);background-image:var(--wave-down);opacity:0;transition:opacity var(--fade)}
+.scrolled .top::before{opacity:0}
 .scrolled .top::after{opacity:1}
-.top-in{max-width:1280px;margin:auto;padding:26px 0;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 48px);transition:padding .25s}
+.top-in{max-width:1280px;margin:auto;padding:26px 0;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 48px);transition:padding var(--fade)}
 .scrolled .top-in{padding:16px 0}
 .top nav{display:flex;align-items:center;gap:16px}
 .home svg{width:38px;height:38px;display:block}
@@ -167,7 +170,9 @@ footer{color:var(--cream)}
 .final h2{font:700 25px var(--display);letter-spacing:-.03em;margin-bottom:18px}
 .final::after{bottom:0;background-image:var(--wave-light);opacity:.7}
 .foot{display:flex;gap:44px;padding:34px 32px 40px;font-size:12px;font-weight:600;letter-spacing:.02em}
-.fmark{width:46px;margin-right:0}.fmark svg{width:46px;height:46px}
+/* The C sits where the still mark did, in its 46px box. The room its ball flies through hangs out of the top, over the wave and the block above. */
+.fmark{flex:none;align-self:start;width:46px;height:46px;position:relative}
+.fmark cra-kick{position:absolute;left:.7px;top:-28.5px;width:45.3px}
 .foot h3{font:12px var(--mono);text-transform:uppercase;margin-bottom:14px}
 .foot nav a{display:block;width:max-content;padding:4px 0}
 .foot nav a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -180,13 +185,14 @@ footer{color:var(--cream)}
   html{overflow-anchor:none}
   #main{margin-top:var(--drop);transition:margin-top var(--roll)}
   body{--drop:0px;--roll:.5s cubic-bezier(.4,0,.2,1)}
-  .links{position:absolute;left:0;right:0;top:calc(100% - 1px);height:var(--drop);overflow:hidden;visibility:hidden;background:var(--blue) url(assets/grain.png);flex-direction:column;gap:0;padding:0 24px;transition:height var(--roll),visibility 0s .5s}
-  .scrolled .links{background-image:none}
+  .links{position:absolute;left:0;right:0;top:calc(100% - 1px);height:var(--drop);overflow:hidden;visibility:hidden;isolation:isolate;background:var(--blue);flex-direction:column;gap:0;padding:0 24px;transition:height var(--roll),visibility 0s .5s}
+  .links::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/grain.png);transition:opacity var(--fade)}
+  .scrolled .links::before{opacity:0}
   .links.open{visibility:visible;box-shadow:0 1px var(--blue);transition:height var(--roll)}
   .links a{flex:none;font-size:20px;padding:12px 0}.links a:first-child{padding-top:16px}.links a:last-child{padding-bottom:24px}
   /* top, not translate: a translate runs on its own thread and drifts from the panel's height */
-  .top::after{top:calc(100% - 1px + var(--drop));transition:top var(--roll),opacity 0s .5s}
-  .scrolled .top::after,.top.opened::after{opacity:1;transition:top var(--roll)}
+  .top::after{top:calc(100% - 1px + var(--drop));transition:top var(--roll),opacity var(--fade)}
+  .scrolled .top::after,.top.opened::after{opacity:1}
   .stamp{right:-20px;top:-112px;width:112px}
   .quotes{grid-template-columns:1fr 1fr;gap:44px 24px}
   .foot{flex-wrap:wrap}.seal{margin:0}
@@ -219,7 +225,7 @@ footer{color:var(--cream)}
   .feature .stage{margin-top:34px}
   .privacy{padding-bottom:84px}
   .quotes{grid-template-columns:1fr}
-  .foot{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:32px 14px;padding:32px 20px}.foot nav a{width:auto;max-width:max-content}.fmark,.seal{grid-column:1/-1}.seal{width:100%;max-width:280px;justify-self:center;margin-top:8px}
+  .foot{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:32px 14px;padding:32px 20px}.foot nav a{width:auto;max-width:max-content}.fmark,.seal{grid-column:1/-1}.fmark{height:49px}.seal{width:100%;max-width:280px;justify-self:center;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
