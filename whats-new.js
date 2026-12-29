@@ -132,7 +132,8 @@ void main(){
   // The whole of it once a visit; after that, only the blue opening up
   let again = false;
   try { again = sessionStorage.opened === '1' && performance.getEntriesByType('navigation')[0]?.type !== 'reload'; sessionStorage.opened = '1'; } catch {}
-  const GROW = again ? .25 : 1.5, GROWN = GROW + 1.15, HI = again ? 1e9 : GROWN - .1, MOVE = HI + .3, BYE = HI + 3, END = again ? GROWN - .25 : BYE + .35;
+  const GROW = again ? .25 : 1.5, GROWN = GROW + 1.15, HI = again ? 1e9 : GROWN - .1, MOVE = HI + .3, BYE = MOVE + hello.long - .2, END = again ? GROWN - .25 : BYE + .55;
+  // The C opens, smiles, winks and is a C again before it goes: closer, out of focus and gone, and the page comes in behind it
   let t = 0, then = 0, rate = 1, heard = false, moved = false;
   scrollTo({ top: 0, behavior: 'instant' });
   // The C has the sound of Cra's first launch, made for its every move. It starts .4 s before the C does. A browser that wants a
@@ -166,7 +167,7 @@ void main(){
     t += step;
     clock += step * 1.25;
     const seenBlob = part(t, 0, again ? .3 : 1), g = inOut(1 - (1 - part(t, GROW, GROWN)) ** 1.6), small = Math.min(210, W * .3) * (again ? 1 : out(seenBlob));
-    const hw = mix(small, W / 2 + 60, g), hh = mix(small, H / 2 + 60, g), mark = out(part(t, HI, HI + .5)) * (1 - inOut(part(t, BYE, BYE + .5)));
+    const hw = mix(small, W / 2 + 60, g), hh = mix(small, H / 2 + 60, g), mark = out(part(t, HI, HI + .5)) * (1 - inOut(part(t, BYE, BYE + .6)));
     shade = .55 * mark;
     // Once it is the window, it is the whole of the page's top, which can be taller
     draw(g === 1 ? { shade } : { half: [hw, hh], corner: mix(Math.min(hw, hh), 40, g ** 1.5), wander: (1 - g) ** 2, soft: 1 + 74 * (1 - g), shown: inOut(seenBlob), glow: .85 * (1 - g), shade });
@@ -175,8 +176,8 @@ void main(){
     if (t > BYE) quiet(.5);
     if (t > HI) {
       if (!moved && t > MOVE) { moved = true; hello.start(); }
-      const i = out(part(t, HI, HI + .5)), o = inOut(part(t, BYE, BYE + .5));
-      Object.assign(hello.style, { opacity: mark, filter: `blur(${14 * (1 - i) + 12 * o}px)`, transform: `translateY(${46 * (1 - i) - 34 * o}px)` });
+      const i = out(part(t, HI, HI + .5)), o = inOut(part(t, BYE, BYE + .6));
+      Object.assign(hello.style, { opacity: mark, filter: `blur(${14 * (1 - i) + 9 * o}px)`, transform: `translateY(${46 * (1 - i)}px) scale(${1 + 1.1 * o})` });
     }
     if (t < END) return requestAnimationFrame(play);
     HURRY.forEach(type => removeEventListener(type, hurry));

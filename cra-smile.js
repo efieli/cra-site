@@ -234,6 +234,8 @@ class CraSmile extends HTMLElement{
   disconnectedCallback(){this.#rest();this.#seen=false;this.#sizes.disconnect();this.#sight.disconnect()}
   // With `wait` it stays a C until start(): then it opens, smiles, winks and is a C again, without stopping
   start(){this.#whole=true;this.#t=0;this.#run()}
+  // How many seconds that takes
+  get long(){return END/V.speed}
   play(){if(!this.#frame&&this.isConnected)this.#run()}
   #run(){if(still.matches)return this.#rest();cancelAnimationFrame(this.#frame);this.#last=0;this.#frame=requestAnimationFrame(this.#tick)}
   #rest(){cancelAnimationFrame(this.#frame);this.#frame=0;this.#t=SMILE;this.#show()}
