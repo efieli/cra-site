@@ -44,7 +44,7 @@ const FEATURES = {
     '<g class="a"><circle class="soft" cx="10.5" cy="10.5" r="8"/><path d="M16.5 16.5l4.3 4.3"/></g><path class="b" d="M8.4 8.9a2.2 2.2 0 1 1 3 2.1c-.6.2-.9.6-.9 1.2M10.5 14.7v.01"/>'],
   'site-search': ['Site Search', 'Type “youtube”, press Tab, search YouTube.', ['Works with GitHub, Wikipedia, Reddit and more.', 'The bar takes the colour of the site.'], 'Tab', ['assets/features/site-search.mp4', 1520, 968],
     '<path class="a" d="M2.8 12h11.4M10.3 7.2l3.9 3.9a1.3 1.3 0 0 1 0 1.8l-3.9 3.9"/><path class="b fat" d="M20.3 7v10"/>'],
-  translate: ['Translate', 'Read any page in your language.', ['One button in the toolbar.', 'Translated on your Mac, on macOS 15 and later.'], '', ['releases/0.1.38/translate.mp4', 1520, 968],
+  translate: ['Translate', 'Read any page in your language.', ['One button in the toolbar.', 'Translated on your Mac, on macOS 15 and later.'], '', ['assets/features/translate.mp4', 1520, 968],
     '<path class="a" d="M2.6 18.6l3.5-9.9c.3-.9 1.5-.9 1.8 0l3.5 9.9M4 15.2h6"/><path class="b" d="M13.2 7.8h8.4M17.4 5.2v2.6M19.9 8c-.7 4-3 7.3-6.2 9.5M14.8 11.3c1.1 2.7 3.3 4.9 6.2 6.3"/>'],
   library: ['Library', 'Everything you saved, one swipe away.', ['Media, downloads, easels, boosts and archived tabs.', 'Swipe past your first space to open it.'], '⇧ ⌘ L', ['assets/features/library.mp4', 1520, 968],
     '<rect class="soft" x="2" y="4" width="4.2" height="16" rx="2.1"/><rect class="soft" x="9" y="4" width="4.2" height="16" rx="2.1"/><g class="a"><rect class="soft" x="16.6" y="4.2" width="4.2" height="15.6" rx="2.1" transform="rotate(-10)"/></g>'],
