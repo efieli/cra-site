@@ -224,20 +224,23 @@ build();
 // for a moment and smiles again. With reduced motion it is a still smile.
 const still=matchMedia("(prefers-reduced-motion: reduce)"),SMILE=W0+X-.02;
 class CraSmile extends HTMLElement{
-  #canvas=document.createElement("canvas");#t=SMILE;#last=0;#frame=0;#seen=false;#sizes;#sight;
+  #canvas=document.createElement("canvas");#t=SMILE;#last=0;#frame=0;#seen=false;#whole=false;#sizes;#sight;
   constructor(){super();const root=this.attachShadow({mode:"open"}),css=document.createElement("style");
     css.textContent=`:host{display:inline-block;width:80px;line-height:0}canvas{display:block;width:100%;height:auto;aspect-ratio:${VIEW[2]}/${VIEW[3]}}`;
     this.#canvas.setAttribute("aria-hidden","true");root.append(css,this.#canvas);
     this.addEventListener("pointerenter",()=>this.play());this.addEventListener("click",()=>this.play())}
-  connectedCallback(){this.#sizes=new ResizeObserver(()=>this.#show());this.#sizes.observe(this.#canvas);
-    this.#sight=new IntersectionObserver(([e])=>{const seen=e.intersectionRatio>=.6;if(seen==this.#seen)return;this.#seen=seen;if(seen){this.#t=0;this.#run()}else this.#rest()},{threshold:[0,.6]});this.#sight.observe(this)}
+  connectedCallback(){if(this.hasAttribute("wait"))this.#t=0;this.#sizes=new ResizeObserver(()=>this.#show());this.#sizes.observe(this.#canvas);
+    this.#sight=new IntersectionObserver(([e])=>{const seen=e.intersectionRatio>=.6;if(seen==this.#seen)return;this.#seen=seen;if(this.hasAttribute("wait"))return;if(seen){this.#t=0;this.#run()}else this.#rest()},{threshold:[0,.6]});this.#sight.observe(this)}
   disconnectedCallback(){this.#rest();this.#seen=false;this.#sizes.disconnect();this.#sight.disconnect()}
+  // With `wait` it stays a C until start(): then it opens, smiles, winks and is a C again, without stopping
+  start(){this.#whole=true;this.#t=0;this.#run()}
   play(){if(!this.#frame&&this.isConnected)this.#run()}
   #run(){if(still.matches)return this.#rest();cancelAnimationFrame(this.#frame);this.#last=0;this.#frame=requestAnimationFrame(this.#tick)}
   #rest(){cancelAnimationFrame(this.#frame);this.#frame=0;this.#t=SMILE;this.#show()}
   // The time goes round: from the smile to the C at the end, which is the C at the start, and back to the smile
   #tick=now=>{const was=this.#t;this.#t+=this.#last?Math.min(.05,(now-this.#last)/1000)*V.speed:0;this.#last=now;
-    if(was<SMILE&&this.#t>=SMILE)return this.#rest();if(this.#t>=END)this.#t=0;
+    if(this.#whole){if(this.#t>=END){this.#whole=false;this.#t=0;this.#frame=0;return this.#show()}}
+    else if(was<SMILE&&this.#t>=SMILE)return this.#rest();if(this.#t>=END)this.#t=0;
     this.#show();this.#frame=requestAnimationFrame(this.#tick)};
   #show(){const c=this.#canvas,w=Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1));if(!w)return;const h=Math.round(w*VIEW[3]/VIEW[2]);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
     draw(c,this.#t,getComputedStyle(this).color)}

@@ -132,11 +132,31 @@ void main(){
   // The whole of it once a visit; after that, only the blue opening up
   let again = false;
   try { again = sessionStorage.opened === '1' && performance.getEntriesByType('navigation')[0]?.type !== 'reload'; sessionStorage.opened = '1'; } catch {}
-  const GROW = again ? .25 : 1.5, GROWN = GROW + 1.15, HI = again ? 1e9 : GROWN - .1, WINK = HI + 1.75, BYE = HI + 3, END = again ? GROWN - .25 : BYE + .35;
-  let t = 0, then = 0, rate = 1, greeted = false, winked = false;
+  const GROW = again ? .25 : 1.5, GROWN = GROW + 1.15, HI = again ? 1e9 : GROWN - .1, MOVE = HI + .3, BYE = HI + 3, END = again ? GROWN - .25 : BYE + .35;
+  let t = 0, then = 0, rate = 1, heard = false, moved = false;
   scrollTo({ top: 0, behavior: 'instant' });
+  // The C has the sound of Cra's first launch, made for its every move. It starts .4 s before the C does. A browser that wants a
+  // click on the page first keeps it quiet, and then the opening is silent: it never comes in late.
+  let sound = null;
+  if (!again && window.AudioContext) try {
+    const audio = new AudioContext(), volume = audio.createGain();
+    volume.gain.value = .45;
+    volume.connect(audio.destination);
+    sound = {
+      play: () => {
+        if (!sound.data || audio.state !== 'running') return;
+        const source = audio.createBufferSource();
+        source.buffer = sound.data;
+        source.connect(volume);
+        source.start();
+      },
+      fade: seconds => { volume.gain.setTargetAtTime(0, audio.currentTime, seconds / 4); setTimeout(() => audio.close().catch(() => {}), seconds * 1000 + 300); },
+    };
+    fetch('assets/smile-opening.m4a').then(answer => answer.arrayBuffer()).then(file => audio.decodeAudioData(file)).then(data => { sound.data = data; }).catch(() => {});
+  } catch {}
+  const quiet = seconds => { sound?.fade(seconds); sound = null; };
   // Anything one does means: get on with it
-  const hurry = e => { if (e.type !== 'keydown' || !e.metaKey && !e.ctrlKey) rate = 5; };
+  const hurry = e => { if (e.type !== 'keydown' || !e.metaKey && !e.ctrlKey) { rate = 5; quiet(.2); } };
   const HURRY = ['pointerdown', 'wheel', 'touchmove', 'keydown'];
   HURRY.forEach(type => addEventListener(type, hurry, { passive: true }));
   hello.style.opacity = 0;
@@ -151,9 +171,10 @@ void main(){
     // Once it is the window, it is the whole of the page's top, which can be taller
     draw(g === 1 ? { shade } : { half: [hw, hh], corner: mix(Math.min(hw, hh), 40, g ** 1.5), wander: (1 - g) ** 2, soft: 1 + 74 * (1 - g), shown: inOut(seenBlob), glow: .85 * (1 - g), shade });
     dim.style.opacity = again ? 0 : .55 * inOut(part(t, 0, .7));
+    if (!heard && t > MOVE - .4) { heard = true; sound?.play(); }
+    if (t > BYE) quiet(.5);
     if (t > HI) {
-      if (!greeted) { greeted = true; hello.classList.add('here'); hello.play(); }
-      if (!winked && t > WINK) { winked = true; hello.play(); }
+      if (!moved && t > MOVE) { moved = true; hello.start(); }
       const i = out(part(t, HI, HI + .5)), o = inOut(part(t, BYE, BYE + .5));
       Object.assign(hello.style, { opacity: mark, filter: `blur(${14 * (1 - i) + 12 * o}px)`, transform: `translateY(${46 * (1 - i) - 34 * o}px)` });
     }
