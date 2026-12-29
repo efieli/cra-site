@@ -200,13 +200,11 @@ const page = (id, tip) => {
 };
 const TIP = 'You’re in a Peek. In Cra, <kbd>⇧</kbd><kbd>click</kbd> any link to open one.';
 // Brings to life what a page has of its own, in a Peek or in a pane
-const ready = (box, id) => { if (id === 'command-bar') commandBar(box); };
 const Peek = makePeek({
   page: id => page(id, TIP),
   // As they come on the page
   order: () => [...new Set($$('main [data-peek]').map(link => link.dataset.peek))],
   address: id => `crabrowser.app/features#${id}`,
-  ready,
   split: (id, from) => Split.open(id, from),
 });
 
@@ -286,7 +284,6 @@ const Split = (() => {
     $('[data-go="-1"]', two).disabled = !here;
     $('[data-go="1"]', two).disabled = here === past.length - 1;
     wake(two, 38);
-    ready(two, id);
     // The pane is already up: the page in it goes, leaving it white, and the next one loads in from the top down
     if (two.isConnected && !calm) load();
   };

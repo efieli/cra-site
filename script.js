@@ -332,6 +332,93 @@ ripple(document);
 // The C in the footer kicks its ball, start to finish, at each click
 $('.fmark')?.addEventListener('click', () => $('.fmark cra-kick').play());
 
+// A clip with a camera (zoom.js, zooms-data.js) goes in on what happens, on a painting. The others play as they are.
+const planOf = video => !calm && window.Zoom && ZOOMS.find(clip => clip.src === video?.getAttribute('src'));
+const camera = (video, later) => {
+  const plan = planOf(video), box = video.parentElement;
+  // The large clips of a page are clear as they are, and stay so when opened on their own
+  if (box.matches('main .stage>.clip,main [data-clip=news]')) box.dataset.plain = '';
+  if (!plan) return null;
+  if ('plain' in box.dataset) {
+    // It can still be cut, or go faster or slower
+    if (plan.from || plan.to < plan.dur || (plan.rate || 1) !== 1) video.pace = Zoom.attach(video, { ...plan, hold: 0 }, later, true);
+    return null;
+  }
+  box.classList.add('filmed');
+  return video.cam = Zoom.attach(video, plan, later);
+};
+const reel = video => video.cam || video.pace || {
+  play: () => video.play().catch(() => {}), pause: () => video.pause(), time: () => video.currentTime, seek: t => { video.currentTime = t; },
+};
+// Let go of, a clip runs back to its beginning, fast at first and slow at the end, and the camera with it. A video cannot
+// play backwards, so small pictures of it are kept as it plays, ninety at most, and are gone once it is back.
+const rewinder = (video, film) => {
+  const kept = [], cover = document.createElement('canvas'), pen = cover.getContext('2d');
+  let rate = 0, frame = 0, wait = 0;
+  cover.className = 'back';
+  const keep = () => {
+    if (video.readyState < 2) return;
+    rate ||= Math.min(10, 90 / video.duration);
+    const at = Math.round(video.currentTime * rate);
+    if (at in kept) return;
+    const small = kept[at] = document.createElement('canvas');
+    small.width = 640;
+    small.height = Math.round(640 * video.videoHeight / video.videoWidth);
+    small.getContext('2d').drawImage(video, 0, 0, small.width, small.height);
+  };
+  const watch = () => {
+    if (!video.paused) keep();
+    wait = video.paused ? 0 : requestAnimationFrame(watch);
+  };
+  video.addEventListener('play', () => { wait ||= requestAnimationFrame(watch); });
+  // The video itself is there, on the same picture, before what covers it goes
+  const uncover = () => {
+    const off = () => { if (!frame) cover.remove(); };
+    if (!video.seeking) return off();
+    video.addEventListener('seeked', off, { once: true });
+    setTimeout(off, 600);
+  };
+  const show = t => {
+    let at = Math.round(t * rate);
+    while (at > 0 && !(at in kept)) at--;
+    const small = kept[at] || kept.find(Boolean);
+    if (cover.width !== small.width || cover.height !== small.height) { cover.width = small.width; cover.height = small.height; }
+    pen.drawImage(small, 0, 0);
+    film.wind?.(t);
+    cover.style.cssText = video.style.cssText;
+  };
+  return {
+    // Taken up again on the way back, it goes on from there
+    stop() {
+      if (!frame) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      film.wind?.(null);
+      film.seek(this.at);
+      uncover();
+    },
+    run() {
+      const from = film.time(), start = film.start || 0, long = Math.min(1300, 500 + (from - start) * 110), born = performance.now();
+      film.pause();
+      keep();
+      if (!kept.some(Boolean)) return film.seek(0);
+      this.at = from;
+      show(from);
+      video.after(cover);
+      video.currentTime = start;
+      const tick = now => {
+        const left = 1 - Math.min(1, Math.max(0, now - born) / long);
+        this.at = start + (from - start) * left ** 3;
+        // Opened on its own meanwhile, it is the large one that counts
+        if (left > 0 && this.at > start + .01 && !video.parentElement.matches('.away')) { show(this.at); frame = requestAnimationFrame(tick); return; }
+        this.at = start;
+        this.stop();
+        kept.length = 0;
+      };
+      frame = requestAnimationFrame(tick);
+    },
+  };
+};
 // Clips: each one plays while it is on screen, and has a button to hold it still. With reduced motion they keep the
 // player's own controls and wait to be started.
 const hovers = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -341,11 +428,17 @@ const steady = root => $$('.clip', root).forEach(clip => clip.addEventListener('
 const clips = root => steady(root) || calm || $$('.clip video', root).forEach(video => {
   const button = document.createElement('button');
   let held = false, seen = false;
+  camera(video, true);
+  const film = reel(video);
   // With a mouse, a clip plays while the pointer is over its part of the page. Without one, while it is on screen.
   // One opened on purpose, in a Peek or a split, plays at once.
   const zone = hovers && !video.closest('.peek,.pane') && (video.closest('.show,figure') || video.closest('section'));
+  const back = zone ? rewinder(video, film) : null;
   const update = () => {
-    if (seen && !held) video.play().catch(() => {}); else video.pause();
+    back?.stop();
+    if (seen && !held) film.play();
+    else if (back && !held && film.time() > (film.start || 0) + .1) back.run();
+    else film.pause();
     button.classList.toggle('paused', held);
     button.setAttribute('aria-label', held ? 'Play clip' : 'Pause clip');
     button.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="${held ? 'M3 1l10 6-10 6z' : 'M2 1h3.500v12H2zM8.500 1H12v12H8.500z'}"/></svg>`;
@@ -356,11 +449,13 @@ const clips = root => steady(root) || calm || $$('.clip video', root).forEach(vi
   video.controls = false;
   video.after(button);
   update();
-  // Fetched a little before it comes into view
-  new IntersectionObserver(([entry], io) => {
+  // Fetched a little before it comes into view, or at once if it was opened on purpose
+  const fetched = () => { video.preload = 'auto'; film.near?.(); };
+  if (video.closest('.peek,.pane')) fetched();
+  else new IntersectionObserver(([entry], io) => {
     if (!entry.isIntersecting) return;
     io.disconnect();
-    video.preload = 'auto';
+    fetched();
   }, { rootMargin: '600px' }).observe(video);
   const see = on => { seen = on; update(); };
   if (zone) {

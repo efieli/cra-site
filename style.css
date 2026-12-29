@@ -182,7 +182,7 @@ blockquote a:hover{background:var(--blue);color:var(--cream)}
 .lead{font-size:17px;line-height:1.5;margin-top:22px}
 .clip{position:relative;overflow:hidden;border-radius:14px;background:#dcdcfa;box-shadow:0 22px 60px #1a1a4033}
 .clip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.clip :is(video,img){-webkit-touch-callout:none;-webkit-user-drag:none}
-.clip video{position:absolute;left:calc(var(--x,0)*1%);top:calc(var(--y,0)*1%);width:calc(var(--z,1)*100%);height:auto;display:block}
+.clip :is(video,.back){position:absolute;left:calc(var(--x,0)*1%);top:calc(var(--y,0)*1%);width:calc(var(--z,1)*100%);height:auto;display:block}
 .hero-stage .clip{box-shadow:none}
 .hold{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:#14143c99;color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}
 .hold svg{width:14px;height:14px}
@@ -352,7 +352,15 @@ main:has(#extras) .clip{cursor:pointer}
 :is(.peek,.pane) .clip{box-shadow:0 10px 34px #0a0a5a66}
 :is(.peek,.pane) .clip video{width:100%}
 /* A clip on its own: as large as fits, with the Peek's button beside it */
-.peek-frame .clip{cursor:var(--bigger)}
+.peek-frame .clip{cursor:auto}
+/* On a painting: it fills the whole top of the Peek, as a desktop does, with the window of Cra on it (peek.js) */
+.peek-show.desk,.peek.whole .peek-show.desk{padding:0;background:none}
+.desk .peek-frame{width:auto;max-width:none;margin:0}
+:is(.peek,.pane) .desk .clip{width:100%;height:max(260px,min(var(--tall) + 24px,100cqw*.62));border-radius:0;box-shadow:none}
+.peek-page{container-type:inline-size}
+@container (max-width:760px){:is(.peek,.pane) .desk .clip{height:max(270px,min(var(--tall) + 24px,80cqw))}}
+.desk .badge{top:16px;right:20px}.whole .desk .badge{top:78px}
+.desk .peek-hint{color:var(--blue);transition:opacity .25s}.desk.dusk .peek-hint{color:var(--cream)}
 .solo-stage{position:absolute;inset:0;display:grid;place-items:center}
 /* As it leaves its place and comes back to it, cut by the same wave as there (peek.js) */
 @property --floor{syntax:"<length>";inherits:false;initial-value:0px}
@@ -375,14 +383,6 @@ main:has(#extras) .clip{cursor:pointer}
 .peek-hint path+path{animation-duration:.2s;animation-delay:.9s}
 @keyframes hint{from{opacity:0;translate:0 6px}}
 @keyframes hint-draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
-/* The one to the clip, in a Peek */
-.peek-hint.see{top:22%;right:calc(100% + 12px);flex-direction:column;gap:8px;font-size:16px;text-align:right;cursor:var(--bigger);animation-delay:.6s}
-.see .down{display:none}
-.see path{animation-delay:.75s}.see path+path{animation-delay:1.25s}
-/* No room beside it, as on a phone: above it, by the seal */
-.peek-show.above{padding-top:84px}.whole .above .see{display:none}
-.above .see .over{display:none}.above .see .down{display:block}
-.above .peek-hint.see{top:auto;right:98px;bottom:calc(100% + 5px);flex-direction:row;align-items:center;gap:10px;font-size:15px}
 /* Where it would run into the clip, the clip makes room */
 @media (max-width:1200px),(max-aspect-ratio:3/2){.peek.whole .peek-show{padding-top:104px}}
 @media (prefers-reduced-motion:reduce){.peek-hint,.peek-hint *{animation:none}}
@@ -503,6 +503,8 @@ footer{color:var(--cream)}
   .privacy,.last{padding-bottom:84px}
   .duo{grid-template-columns:1fr;gap:40px}
   .clip{border-radius:8px}[data-clip]{aspect-ratio:var(--r,1.57)!important}
+  /* One with a camera shows its whole window, and goes in by itself */
+  .filmed[data-clip]{aspect-ratio:1520/968!important}
   [data-clip=spaces]{--r:1;--z:1.7}
   [data-clip=command]{--r:1.1;--z:1.5;--x:-26;--y:-4}
   [data-clip=boosts]{--r:1.1;--z:1.8;--x:-80;--y:-26}

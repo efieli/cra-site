@@ -52,8 +52,13 @@ const loose = box => {
 const wake = (box, tall) => {
   const clip = $('.peek-frame .clip', box);
   if (!clip) return;
-  const media = $('video,img', clip), frame = clip.parentElement;
-  const shape = (w, h) => { clip.style.aspectRatio = `${w}/${h}`; frame.style.width = `min(100%,${tall * w / h}vh)`; };
+  const media = $('video,img', clip), frame = clip.parentElement, plan = planOf(media);
+  // With a painting, the whole of the blue is the painting, as the desktop of a computer, and the window of Cra lies on it
+  if (plan) {
+    frame.parentElement.classList.add('desk', ...(plan.bg.tone === 'dark' ? ['dusk'] : []));
+    frame.parentElement.style.setProperty('--tall', `${tall}vh`);
+  }
+  const shape = (w, h) => { clip.style.aspectRatio = `${w}/${h}`; if (!plan) frame.style.width = `min(100%,${tall * w / h}vh)`; };
   shape(...clip.style.aspectRatio.split('/').map(Number));
   media.addEventListener(media.tagName === 'VIDEO' ? 'loadedmetadata' : 'load', () =>
     shape(media.videoWidth || media.naturalWidth, media.videoHeight || media.naturalHeight), { once: true });
@@ -61,17 +66,6 @@ const wake = (box, tall) => {
   loose(box);
   clips(box);
 };
-// An arrow to the clip: beside it, or above it where there is no room beside
-const point = box => {
-  const show = $('.peek-show', box), frame = $('.peek-frame', box);
-  if (calm || !$('.clip', frame)) return;
-  frame.insertAdjacentHTML('beforeend', `<span class="peek-hint see" aria-hidden="true"><span>${hovers ? 'Click' : 'Hold'} to <br>see it bigger</span>${arrow('over', 89)}${arrow('down', 46)}</span>`);
-  ripple(frame);
-  const fit = () => show.classList.toggle('above', frame.offsetLeft < 140);
-  new ResizeObserver(fit).observe(show);
-  fit();
-};
-
 // The browser's own way back, a mouse's back button too, undoes what was opened, one step at a time, and its way forward does it
 // again. Each step says how. What is closed on the page itself takes its steps out of the browser's list with `drop`.
 const Trail = (() => {
@@ -241,7 +235,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
     $('.addr span', peek).textContent = address(id);
     if (split) $('[data-add]', peek).dataset.add = id;
   };
-  const dress = (box, id) => { wake(box, 51.3); point(box); ready?.(box, id); };
+  const dress = (box, id) => { wake(box, 51.3); ready?.(box, id); };
   const fill = id => {
     peek.classList.remove('whole');
     peek.innerHTML = `<div class="peek-shadow"></div><div class="peek-card" tabindex="-1" autofocus>
@@ -269,7 +263,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
     old.classList.add('going');
     old.inert = true;
     $$('[id]', old).forEach(el => el.removeAttribute('id'));
-    $$('video', old).forEach(video => video.pause());
+    $$('video', old).forEach(video => reel(video).pause());
     label(id);
     dress(next, id);
     if (inside) $('.peek-card', peek).focus();
@@ -334,7 +328,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
     const hit = s => e.target.closest(s);
     if (e.target === peek || hit('[data-close]')) shut();
     else if (hit('[data-expand]')) expand();
-    else if (hit('[data-again]')) { const v = $('.peek-page:not(.going) video', peek); if (v) v.currentTime = 0; }
+    else if (hit('[data-again]')) { const v = $('.peek-page:not(.going) video', peek); if (v) reel(v).seek(0); }
     else if (hit('[data-add]')) { const id = hit('[data-add]').dataset.add; shut(true); split(id, from); }
   });
   // Escape closes the clip on top first, then this
@@ -425,6 +419,8 @@ const tuck = clip => {
     away.cancel();
   };
 };
+// What moves as one picture: the clip itself where a camera goes over it, the video or the picture in it otherwise
+const framed = clip => $('video', clip)?.cam ? clip : $('video,img', clip);
 const painted = () => Promise.race([new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))), new Promise(done => setTimeout(done, 80))]);
 
 // A clip clicked inside a Peek, or a pane, opens in a Peek of its own: the clip alone, as large as the window lets it be.
@@ -436,7 +432,7 @@ const Solo = (() => {
   // How the card lies exactly over the clip it came from: its picture on that picture, cut to what shows of it.
   // Nothing, if none of it shows.
   const over = clip => {
-    const o = $('.solo-box', solo).getBoundingClientRect(), r = $('video,img', clip).getBoundingClientRect(), scale = r.width / o.width;
+    const o = $('.solo-box', solo).getBoundingClientRect(), r = framed(clip).getBoundingClientRect(), scale = r.width / o.width;
     let { top, bottom, left, right, c } = shows(clip);
     // Where the wave of the blue cuts it, the stage is cut in the same wave
     const floor = shoreOf(clip, bottom);
@@ -473,7 +469,7 @@ const Solo = (() => {
     const video = $('video', copy);
     if (video) {
       video.preload = 'auto';
-      old.pause();
+      reel(old).pause();
     }
     solo.showModal();
     clips(solo);
@@ -505,7 +501,7 @@ const Solo = (() => {
     solo.innerHTML = '';
     stuck?.();
     stuck = null;
-    if (from?.isConnected && !$('.hold.paused', from)) $('video', from)?.play().catch(() => {});
+    if (from?.isConnected && !$('.hold.paused', from)) { const v = $('video', from); if (v) reel(v).play(); }
   };
   const shut = back => {
     if (!solo.open || closing) return;
@@ -516,7 +512,7 @@ const Solo = (() => {
     $('.peek-side', solo).animate([{}, { opacity: 0 }], { duration: 80, fill: 'forwards' });
     if (!at) return void (card.animate([{}, { opacity: 0 }], set).onfinish = () => gone());
     // The small one waits at the same moment, so nothing changes as the big one lands on it
-    if (big && small) { big.pause(); small.currentTime = big.currentTime; }
+    if (big && small) { reel(big).pause(); reel(small).seek(reel(big).time()); }
     const land = { ...set, easing: 'cubic-bezier(.16,1,.3,1)' };
     from.classList.add('landing');
     card.animate([{}, { boxShadow: '0 0 0 1px #0a0a5a00,0 24px 80px #0a0a5a00' }], { duration: 140, fill: 'forwards' });
@@ -538,11 +534,11 @@ const Solo = (() => {
   return { open };
 })();
 
-// A click on the clip in a Peek or a pane, or on the arrow to it, shows it on its own
+// The small clips among the news of a release open on their own at a click. The one at the top of a Peek is large already.
 document.addEventListener('click', e => {
   // On a phone it is held instead (Loupe)
   if (!hovers) return;
-  const inside = !e.target.closest?.('[data-peek],.hold,.badge') && (e.target.closest?.('.peek-page .clip') || $('.clip', e.target.closest?.('.see')?.parentElement || document.createElement('i')));
+  const inside = !e.target.closest?.('[data-peek],.hold,.badge') && e.target.closest?.('.peek-news .clip');
   // With reduced motion a clip keeps the player's controls, and a click is theirs
   if (inside && !$('video', inside)?.controls) Solo.open(inside);
 });
@@ -556,7 +552,8 @@ document.addEventListener('click', e => {
   const start = ({ clip, x, y, touch }) => {
     const media = $('video,img', clip), still = media.tagName === 'IMG', nw = still ? media.naturalWidth : media.videoWidth, nh = still ? media.naturalHeight : media.videoHeight;
     const s = shows(clip), shore = shoreOf(clip, s.bottom);
-    let r = media.getBoundingClientRect();
+    const cam = media.cam;
+    let r = framed(clip).getBoundingClientRect();
     if (shore) s.bottom = Math.min(shore[1] + 10, s.c.bottom);
     if (!r.width || s.bottom - s.top < 8) return;
     // A picture covers its box from the top; this is all of it, with what the box cuts off
@@ -570,7 +567,7 @@ document.addEventListener('click', e => {
     box.innerHTML = '<div class="solo-veil"></div><div class="solo-stage"></div>';
     canvas.width = wide;
     canvas.height = Math.round(wide * r.height / r.width);
-    Object.assign(canvas.style, { width: `${r.width}px`, height: `${r.height}px`, backgroundImage: media.poster ? `url("${media.poster}")` : '' });
+    Object.assign(canvas.style, { width: `${r.width}px`, height: `${r.height}px`, backgroundImage: media.poster && !cam ? `url("${media.poster}")` : '' });
     const stage = box.lastChild;
     if (shore) { stage.classList.add('waved'); stage.style.setProperty('--shore', `${shore[0]}px`); }
     stage.append(canvas);
@@ -602,7 +599,8 @@ document.addEventListener('click', e => {
       const [left, top] = touch ? [SIDE - extra[0] * fx, TOP - extra[1] * fy] : [fx - qx * r.width * scale, fy - qy * r.height * scale];
       // Taller than its frame, it is cut to it
       const edge = touch ? [extra[1] * fy, 0, extra[1] * (1 - fy), 0].map(n => n / zoom) : [0, 0, 0, 0];
-      if (nw && (still || media.readyState > 1)) pen.drawImage(media, 0, 0, canvas.width, canvas.height);
+      if (cam) cam.shoot(pen, canvas.width, canvas.height);
+      else if (nw && (still || media.readyState > 1)) pen.drawImage(media, 0, 0, canvas.width, canvas.height);
       canvas.style.transform = `translate(${mix(r.left, left)}px,${mix(r.top, top)}px) scale(${scale})`;
       canvas.style.clipPath = `inset(${cut.map((n, i) => `${Math.max(0, mix(n, edge[i]))}px`).join(' ')} round ${mix(round, 16 / scale)}px)`;
       veil.style.opacity = clamp(p, 0, 1);
@@ -618,7 +616,7 @@ document.addEventListener('click', e => {
   const stop = () => { clearTimeout(wait?.timer); wait = null; now?.end(); };
   document.addEventListener('pointerdown', e => {
     stop();
-    const clip = !e.button && e.isPrimary && !e.target.closest?.('.hold,.badge,button,a') && e.target.closest?.('.clip');
+    const clip = !e.button && e.isPrimary && !e.target.closest?.('.hold,.badge,button,a,.peek-frame') && e.target.closest?.('.clip');
     if (!clip || $('video', clip)?.controls) return;
     wait = { clip, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
     wait.timer = setTimeout(() => { const it = wait; wait = null; if (it && clip.isConnected) start(it); }, WAIT[e.pointerType] || 260);
