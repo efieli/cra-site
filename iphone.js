@@ -82,6 +82,10 @@ const unit = phone => phone.getBoundingClientRect().width / 421;
   phone.addEventListener('pointercancel', () => { if (one) { one = null; settle(Math.round(p)); } });
   $('.i-by span', phone).addEventListener('pointerdown', e => { e.stopPropagation(); settle(0); });
   button.addEventListener('click', toggle);
+  // One finger is enough for a tap. Safari's click doesn't say it came from one, so that is noted as it lands
+  let finger = false;
+  phone.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' && e.isPrimary && !e.target.closest('.i-by span'); }, true);
+  phone.addEventListener('click', () => { if (finger) toggle(); finger = false; });
   // Shown once, by two fingertips
   const demo = async () => {
     if (calm || p) return;

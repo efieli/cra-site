@@ -15,7 +15,8 @@
 }
 *{box-sizing:border-box;margin:0}
 /* Pulled past its top or its end, the page shows more of the blue it starts and ends with, not white */
-html{scroll-behavior:smooth;scroll-padding-top:110px;background:var(--blue) url(assets/grain.png)}
+.settled{scroll-behavior:smooth}
+html{scroll-padding-top:110px;background:var(--blue) url(assets/grain.png)}
 html:where(:has(>.sky)){background:#2f3bf0}
 body{font-family:var(--body);color:#111;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip;isolation:isolate}
 a{color:inherit;text-decoration:none}
@@ -548,9 +549,13 @@ footer{color:var(--cream)}
 .rise{position:relative;z-index:2;background:#fff}
 .fall i{display:inline-block;font-style:normal;white-space:pre;transform-origin:0 100%}
 .opening{overflow:hidden;scrollbar-gutter:stable}
+/* Safari paints the strips behind the clock and its own bar with the body's colour: blue here too, with the white on main */
+html:not(.opening,.peeking) .sky{background:#2f3bf0}.sky main{background:#fff}
 .opening :is(.top,.hero,.rise,footer),.opening main::before{visibility:hidden}
 .opening .heavens{background:none}.opening .dim{display:block}
 .opening .hello{visibility:visible}
+/* On a phone those strips are always there, so Cra opens out of the blue itself */
+@media (hover:none){.opening .sky{background:#2f3bf0}.opening .sky main{background:none}.opening .dim{display:none}}
 .unfolding .top{animation:drop-in .7s cubic-bezier(.2,.8,.2,1) backwards}
 .unfolding .fall i{animation:fall .55s calc(var(--i)*35ms) cubic-bezier(.22,.7,.3,1) backwards}
 .unfolding :is(.heads li,.when){animation:come .6s calc(.45s + var(--i,0)*70ms) ease-out backwards}

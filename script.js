@@ -4,6 +4,10 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // A mouse let go outside the window never says so: it just comes back with no button down.
 const letGo = e => e.pointerType === 'mouse' && !e.buttons;
 
+// Scrolling is smooth only once the page is in: before that, Safari loses its place on a reload or on a link to a part of the page
+const smooth = () => setTimeout(() => document.documentElement.classList.add('settled'), 300);
+document.readyState === 'complete' ? smooth() : addEventListener('load', smooth);
+
 // Header: scalloped edge once the page moves, plus the small-screen menu.
 const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 20);
 addEventListener('scroll', onScroll, { passive: true });
