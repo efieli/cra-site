@@ -160,15 +160,36 @@ const makePeek = ({ page, order, address, ready, split }) => {
   document.body.append(peek);
   let from = null, closing = false, veiling = null, deep = 0; // how many steps back lead out of it
 
-  const veil = on => {
-    const w = innerWidth, h = innerHeight, below = document.body.offsetHeight - scrollY - h, go = on ? backSpring : openSpring;
-    veiling?.cancel();
-    root.classList.add('peeking');
-    const look = p => ({
-      opacity: calm ? 1 - .7 * p : 1 - .7 * p, transformOrigin: `${w / 2}px ${scrollY + h / 2}px`,
+  // How far back the page behind is, from 0 to 1
+  let far = 0, scrub = null;
+  const look = p => {
+    const w = innerWidth, h = innerHeight, below = document.body.offsetHeight - scrollY - h;
+    return {
+      opacity: 1 - .7 * p, transformOrigin: `${w / 2}px ${scrollY + h / 2}px`,
       transform: calm ? 'none' : `scale(${1 - 18 / w * p},${1 - 18 / h * p})`, clipPath: `inset(${scrollY}px 0 ${Math.max(0, below)}px round ${10 * p}px)`,
-    });
-    const frames = Array.from({ length: 25 }, (_, i) => { const p = i === 24 ? 1 : go(i / 60); return look(on ? p : 1 - p); });
+    };
+  };
+  // As a finger pulls the card away the page behind comes back with it, as far as the finger has gone; let go, and it leaves again
+  const thin = y => {
+    if (y) {
+      if (!scrub) { scrub = document.body.animate([look(1), look(0)], { duration: 1000, fill: 'both' }); scrub.pause(); veiling?.cancel(); }
+      far = 1 - Math.min(Math.abs(y) / 260, .92);
+      scrub.currentTime = (1 - far) * 1000;
+    } else if (scrub) {
+      veiling = document.body.animate([look(far), look(1)], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+      scrub.cancel();
+      scrub = null;
+      far = 1;
+    }
+  };
+  const veil = on => {
+    const go = on ? backSpring : openSpring;
+    veiling?.cancel();
+    scrub?.cancel();
+    scrub = null;
+    root.classList.add('peeking');
+    if (on) far = 1;
+    const frames = Array.from({ length: 25 }, (_, i) => { const p = i === 24 ? 1 : go(i / 60); return look(on ? p : far * (1 - p)); });
     const run = veiling = document.body.animate(frames, { duration: 400, fill: 'forwards' });
     if (!on) run.onfinish = () => { run.cancel(); root.classList.remove('peeking'); };
   };
@@ -181,7 +202,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
     const full = keep ? cardEl.getBoundingClientRect() : card;
     const r = from?.isConnected && from.getBoundingClientRect();
     // On the way out the page behind is still drawn back, so the link is measured where it will be once that is undone
-    const back = (at, size) => size / 2 + (at - size / 2) * size / (size - 18), small = { width: card.width * .03, height: card.height * .03 };
+    const back = (at, size) => size / 2 + (at - size / 2) * size / (size - 18 * far), small = { width: card.width * .03, height: card.height * .03 };
     const src = r && r.width ? keep ? { left: back(r.left + r.width / 2, innerWidth) - small.width / 2, top: back(r.top + r.height / 2, innerHeight) - small.height / 2, ...small } : r : { left: card.left + card.width / 2 - 10, top: card.top + card.height / 2 - 10, width: 20, height: 20 };
     const n = Math.round(seconds * 120), moves = { card: [], shadow: [], side: [] };
     for (let i = 0; i <= n; i++) {
@@ -344,6 +365,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
       return e.target.closest('.peek-bar') ? () => true : way => way > 0 ? page.scrollTop <= 0 : page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
     },
     parts: () => $$('.peek-card,.peek-shadow,.peek-side', peek),
+    moved: thin,
     let_go: () => shut(),
   });
   return { open, go, turn, renew, expand, shut, get now() { return now; } };
@@ -452,18 +474,22 @@ document.addEventListener('click', e => {
 });
 
 // Press a clip and keep pressing: it comes closer, around the finger, and shows what is under it as the finger goes over it.
-// Let go and it goes back. What is shown is the clip itself, drawn as it plays, so there is nothing to load.
+// Let go and it goes back. Under a finger it would be hidden by it, so on a phone it is framed at the top of the screen instead, as
+// tall as half of it, and the finger, free to go down out of the way, moves it from side to side. What is shown is the clip itself, drawn as it plays, so there is nothing to load.
 (() => {
   const WAIT = { mouse: 380 }, clamp = (n, a, b) => Math.min(Math.max(n, a), b);
   let wait = null, now = null, ended = -1e9;
-  const start = ({ clip, x, y }) => {
+  const start = ({ clip, x, y, touch }) => {
     const media = $('video,img', clip), still = media.tagName === 'IMG', nw = still ? media.naturalWidth : media.videoWidth, nh = still ? media.naturalHeight : media.videoHeight;
     const s = shows(clip);
     let r = media.getBoundingClientRect();
     if (!r.width || s.bottom - s.top < 8) return;
     // A picture covers its box from the top; this is all of it, with what the box cuts off
     if (still && nw) { const k = Math.max(r.width / nw, r.height / nh); r = { left: r.left + (r.width - nw * k) / 2, top: r.top, width: nw * k, height: nh * k }; }
-    const box = document.createElement('div'), canvas = document.createElement('canvas'), zoom = clamp(1.9 * innerWidth / r.width, 1.7, 2.6);
+    const box = document.createElement('div'), canvas = document.createElement('canvas');
+    // On a phone: where the frame is, and how large the clip is in it
+    const W = innerWidth, H = innerHeight, TOP = 10, SIDE = 8, room = W - 2 * SIDE;
+    const zoom = touch ? Math.max(H * .5 * r.width / r.height, room) / r.width : clamp(1.9 * W / r.width, 1.7, 2.6), high = Math.min(r.height * zoom, H * .6);
     const wide = Math.min(nw || 1520, Math.round(r.width * zoom * devicePixelRatio));
     box.className = 'loupe';
     box.innerHTML = '<div class="solo-veil"></div>';
@@ -478,7 +504,8 @@ document.addEventListener('click', e => {
     const cut = [s.top - r.top, r.left + r.width - s.right, r.top + r.height - s.bottom, s.left - r.left].map(n => Math.max(0, n));
     // From where it was pressed, each way to the edge of what shows is each way to the edge of the whole clip
     const reach = (at, from, a, b, part) => at < from ? part * (at - a) / Math.max(1, from - a) : part + (1 - part) * (at - from) / Math.max(1, b - from);
-    const aim = (ax, ay) => { const fx = clamp(ax, s.left, s.right), fy = clamp(ay, s.top, s.bottom); return [fx, fy, reach(fx, x, s.left, s.right, px), reach(fy, y, s.top, s.bottom, py)].map((n, i) => i > 1 ? clamp(n, 0, 1) : n); };
+    const extra = [r.width * zoom - room, r.height * zoom - high], first = [(px * r.width * zoom - room / 2) / extra[0], (py * r.height * zoom - high / 2) / extra[1]].map(n => clamp(n || 0, 0, 1));
+    const aim = touch ? (ax, ay) => [reach(ax, x, 28, W - 28, first[0]), reach(ay, y, s.top, H - 60, first[1])].map(n => clamp(n, 0, 1)) : (ax, ay) => { const fx = clamp(ax, s.left, s.right), fy = clamp(ay, s.top, s.bottom); return [fx, fy, reach(fx, x, s.left, s.right, px), reach(fy, y, s.top, s.bottom, py)].map((n, i) => i > 1 ? clamp(n, 0, 1) : n); };
     const it = now = { to: aim(x, y), at: null, p: 0, off: 0, move(ax, ay) { this.to = aim(ax, ay); }, end() { if (this.off) return; this.off = performance.now(); this.was = this.p; zoomed = false; ended = this.off; now = null; } };
     it.at = [...it.to];
     const born = performance.now(), veil = box.firstChild;
@@ -488,9 +515,12 @@ document.addEventListener('click', e => {
       else it.p = calm ? 1 : openSpring((t - born) / 1000);
       it.at = it.at.map((n, i) => n + (it.to[i] - n) * (calm ? 1 : .28));
       const p = it.p, scale = 1 + (zoom - 1) * p, [fx, fy, qx, qy] = it.at, mix = (a, b) => a + (b - a) * p;
+      const [left, top] = touch ? [SIDE - extra[0] * fx, TOP - extra[1] * fy] : [fx - qx * r.width * scale, fy - qy * r.height * scale];
+      // Taller than its frame, it is cut to it
+      const edge = touch ? [extra[1] * fy, 0, extra[1] * (1 - fy), 0].map(n => n / zoom) : [0, 0, 0, 0];
       if (nw && (still || media.readyState > 1)) pen.drawImage(media, 0, 0, canvas.width, canvas.height);
-      canvas.style.transform = `translate(${mix(r.left, fx - qx * r.width * scale)}px,${mix(r.top, fy - qy * r.height * scale)}px) scale(${scale})`;
-      canvas.style.clipPath = `inset(${cut.map(n => `${n * Math.max(0, 1 - p)}px`).join(' ')} round ${mix(round, 16 / scale)}px)`;
+      canvas.style.transform = `translate(${mix(r.left, left)}px,${mix(r.top, top)}px) scale(${scale})`;
+      canvas.style.clipPath = `inset(${cut.map((n, i) => `${Math.max(0, mix(n, edge[i]))}px`).join(' ')} round ${mix(round, 16 / scale)}px)`;
       veil.style.opacity = clamp(p, 0, 1);
       requestAnimationFrame(frame);
     };
@@ -501,7 +531,7 @@ document.addEventListener('click', e => {
     stop();
     const clip = !e.button && e.isPrimary && !e.target.closest?.('.hold,.badge,button,a') && e.target.closest?.('.clip');
     if (!clip || $('video', clip)?.controls) return;
-    wait = { clip, x: e.clientX, y: e.clientY, id: e.pointerId };
+    wait = { clip, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
     wait.timer = setTimeout(() => { const it = wait; wait = null; if (it && clip.isConnected) start(it); }, WAIT[e.pointerType] || 260);
   });
   document.addEventListener('pointermove', e => {
