@@ -38,6 +38,10 @@ a{color:inherit;text-decoration:none}
 .scrolled .top::after{opacity:1}
 .top-in{max-width:1280px;margin:auto;padding:26px 0;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 48px);transition:padding var(--fade)}
 .scrolled .top-in{padding:16px 0}
+/* What it loses in height it leaves below, so the page stays where it is: moved, it would go back over the point where the menu
+   changes, and change it again, on and on. For the moment that shows, it is the page's own blue. */
+@media(min-width:901px){.top.grain{transition:margin-bottom var(--fade),background-color var(--fade)}.scrolled .top.grain{margin-bottom:20px}
+  body:has(.hero.grain){background:url(assets/grain.png) repeat-x,linear-gradient(var(--blue),var(--blue)) 0 0/100% 110px no-repeat,#fff}}
 .top nav{display:flex;align-items:center;gap:16px}
 .home svg{width:38px;height:38px;display:block}
 .links{display:flex;gap:4px}
@@ -191,7 +195,9 @@ blockquote a:hover{background:var(--blue);color:var(--cream)}
 .hero-stage .hold{bottom:auto;top:12px}
 kbd{display:inline-block;min-width:1.75em;padding:.1em .45em;margin-right:.25em;border:1.5px solid;border-radius:6px;font:600 .8em/1.45 -apple-system,system-ui,sans-serif;text-align:center;color:var(--blue)}
 .key{display:flex;align-items:center;height:66px;padding:0 26px;font:700 16px var(--display);white-space:nowrap}
-.key kbd:last-of-type{margin-right:.8em}.key:has(.star){padding:0}.track:has(.star){animation-duration:81s}.key .star{flex:none;width:11.16px;height:11.18px;margin:0 70px;opacity:0.5}
+.key kbd:last-of-type{margin-right:.8em}
+/* The names of a ticker, and a star between them: the same one, as far from each, on every page */
+.track li:has(.star){display:flex;align-items:center;padding:0}.track li:has(.star) a{padding:0}.track .star{flex:none;width:11.16px;height:11.18px;margin:0 70px;opacity:.5}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:28px;text-align:left}
 figure{margin:0;min-width:0}
 figcaption{margin-top:22px;font-size:16px;line-height:1.5;color:#696969}
@@ -532,7 +538,7 @@ footer{color:var(--cream)}
 
 /* What's new: Cra's opening plays over the page, and its moving blue stays behind the top of it (whats-new.js) */
 .sky{--sky:#2f3bf0;--head:90px}
-.sky .top.grain{background-color:#0000;transition:background-color var(--fade)}
+.sky .top.grain{background-color:#0000;transition:margin-bottom var(--fade),background-color var(--fade)}
 .sky .top::before{opacity:0}
 .sky.scrolled .top.grain,.sky .top.opened{background-color:var(--blue)}
 .sky main{position:relative;isolation:isolate}
@@ -575,7 +581,6 @@ html:not(.opening,.peeking) .sky{background:#2f3bf0}.sky main{background:#fff}
 @keyframes come{from{opacity:0;filter:blur(8px);translate:0 14px}}
 @keyframes come-in{from{opacity:0}}
 @keyframes rise{from{translate:0 100vh}}
-.key svg{width:16px;height:16px;margin-left:52px;margin-right:-26px}
 /* its news */
 .said{font-size:16px;line-height:1.5;color:#696969;text-wrap:pretty}
 .said>b{display:block;font:800 20px/1.2 var(--display);letter-spacing:-.025em;color:var(--blue);margin-bottom:5px}
@@ -632,7 +637,7 @@ html:not(.opening,.peeking) .sky{background:#2f3bf0}.sky main{background:#fff}
   [data-clip=news]{--r:1.1;--z:1.5;--x:-25}
   .groups{grid-template-columns:1fr;width:calc(100% - 32px)}.peek-text .peek-news{grid-template-columns:1fr}
   .hello{width:88px}.older time{display:none}.big{font-size:84px;height:170px}
-  .key svg{margin-left:40px}.key .star{margin:0 48px}
+  .track .star{margin:0 48px}
 }
 
 /* Move from Arc: a window with nothing in it yet, and the boxes beside it (move-from-arc.js). The window is drawn in em:
@@ -710,7 +715,7 @@ html:not(.opening,.peeking) .sky{background:#2f3bf0}.sky main{background:#fff}
 .dawn .hero::before,.get::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:calc(-1*var(--head) - var(--drop,0px));pointer-events:none;
   background:var(--veil,linear-gradient(#0000,#0000)),url(assets/grain.png),radial-gradient(65vw 959px at 73.5% -30px,rgb(188 134 211/0.699) 0%,rgb(188 134 211/0.639) 13.6%,rgb(188 134 211/0.488) 27.3%,rgb(188 134 211/0.311) 40.9%,rgb(188 134 211/0.166) 54.5%,rgb(188 134 211/0.073) 68.2%,rgb(188 134 211/0.027) 81.8%,rgb(188 134 211/0.000) 100%),radial-gradient(79vw 988px at 33.9% -49px,rgb(166 120 255/0.762) 0%,rgb(166 120 255/0.696) 13.6%,rgb(166 120 255/0.532) 27.3%,rgb(166 120 255/0.339) 40.9%,rgb(166 120 255/0.181) 54.5%,rgb(166 120 255/0.080) 68.2%,rgb(166 120 255/0.030) 81.8%,rgb(166 120 255/0.000) 100%),var(--blue)}
 .dawn .hero{background:none}
-.dawn .top.grain{background-color:#0000;transition:background-color var(--fade)}.dawn .top::before{opacity:0}
+.dawn .top.grain{background-color:#0000;transition:margin-bottom var(--fade),background-color var(--fade)}.dawn .top::before{opacity:0}
 .dawn.scrolled .top.grain,.dawn .top.opened{background-color:var(--blue)}
 
 /* Download */

@@ -9,7 +9,8 @@ const smooth = () => setTimeout(() => document.documentElement.classList.add('se
 document.readyState === 'complete' ? smooth() : addEventListener('load', smooth);
 
 // Header: scalloped edge once the page moves, plus the small-screen menu.
-const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 20);
+// Back at the top it waits a little longer than on the way down, so it never hesitates between the two.
+const onScroll = () => document.body.classList.toggle('scrolled', scrollY > (document.body.classList.contains('scrolled') ? 8 : 20));
 addEventListener('scroll', onScroll, { passive: true });
 
 const menu = $('.menu');
@@ -47,7 +48,8 @@ addEventListener('pagehide', () => {
   try { sessionStorage.menu = JSON.stringify([document.body.classList.contains('scrolled'), menu.offsetParent ? links.offsetHeight : 0]); } catch {}
 });
 
-// Ticker: fill half the track past the widest screens, then mirror it for a seamless loop.
+// Ticker: fill half the track past the widest screens, then mirror it for a seamless loop. The pace is the same on every page,
+// however much there is to tell.
 const track = $('.track');
 if (track && !calm) {
   const list = $('ul', track);
@@ -57,6 +59,7 @@ if (track && !calm) {
     $$('a', copy).forEach(a => (a.tabIndex = -1));
     track.append(copy);
   }
+  document.fonts.ready.then(() => { track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / 66)}s`; });
 }
 // It can be pulled either way, with the mouse, a finger or a sideways scroll. Let go, it eases from there into its own pace again. It is the same
 // movement, taken forward or back, so it never comes to an end.
@@ -356,21 +359,27 @@ const rewinder = (video, film) => {
   const kept = [], cover = document.createElement('canvas'), pen = cover.getContext('2d');
   let rate = 0, frame = 0, wait = 0;
   cover.className = 'back';
-  const keep = () => {
-    if (video.readyState < 2) return;
-    rate ||= Math.min(10, 90 / video.duration);
-    const at = Math.round(video.currentTime * rate);
+  const keep = (of = video) => {
+    if (of.readyState < 2) return;
+    rate ||= Math.min(10, 90 / of.duration);
+    const at = Math.round(of.currentTime * rate);
     if (at in kept) return;
     const small = kept[at] = document.createElement('canvas');
     small.width = 640;
-    small.height = Math.round(640 * video.videoHeight / video.videoWidth);
-    small.getContext('2d').drawImage(video, 0, 0, small.width, small.height);
+    small.height = Math.round(640 * of.videoHeight / of.videoWidth);
+    small.getContext('2d').drawImage(of, 0, 0, small.width, small.height);
   };
   const watch = () => {
     if (!video.paused) keep();
     wait = video.paused ? 0 : requestAnimationFrame(watch);
   };
   video.addEventListener('play', () => { wait ||= requestAnimationFrame(watch); });
+  // Seen large, the pictures of the way back come from the large one
+  const along = big => {
+    let on = 0;
+    const look = () => { if (!big.paused) keep(big); on = big.paused || !big.isConnected ? 0 : requestAnimationFrame(look); };
+    big.addEventListener('play', () => { on ||= requestAnimationFrame(look); });
+  };
   // The video itself is there, on the same picture, before what covers it goes
   const uncover = () => {
     const off = () => { if (!frame) cover.remove(); };
@@ -388,6 +397,7 @@ const rewinder = (video, film) => {
     cover.style.cssText = video.style.cssText;
   };
   return {
+    along,
     // Taken up again on the way back, it goes on from there
     stop() {
       if (!frame) return;
@@ -424,10 +434,12 @@ const rewinder = (video, film) => {
 const hovers = matchMedia('(hover: hover) and (pointer: fine)').matches;
 // While a clip is held to be seen closer (peek.js), the finger moves the clip and not the page
 let zoomed = false;
+const pointer = [-1, -1];
+['pointermove', 'pointerdown', 'pointerup'].forEach(type => addEventListener(type, e => { pointer[0] = e.clientX; pointer[1] = e.clientY; }, { passive: true, capture: true }));
 const steady = root => $$('.clip', root).forEach(clip => clip.addEventListener('touchmove', e => zoomed && e.cancelable && e.preventDefault(), { passive: false }));
 const clips = root => steady(root) || calm || $$('.clip video', root).forEach(video => {
   const button = document.createElement('button');
-  let held = false, seen = false;
+  let held = false, seen = false, resting = false;
   camera(video, true);
   const film = reel(video);
   // With a mouse, a clip plays while the pointer is over its part of the page. Without one, while it is on screen.
@@ -459,10 +471,13 @@ const clips = root => steady(root) || calm || $$('.clip video', root).forEach(vi
   }, { rootMargin: '600px' }).observe(video);
   const see = on => { seen = on; update(); };
   if (zone) {
-    zone.addEventListener('pointerenter', () => see(true));
-    zone.addEventListener('pointerleave', () => see(false));
+    zone.addEventListener('pointerenter', () => resting || see(true));
+    zone.addEventListener('pointerleave', () => { resting = false; see(false); });
+    // Closed after being seen large, it goes back to its beginning and stays there until the pointer comes to it again
+    video.rest = () => { resting = zone.contains(document.elementFromPoint(...pointer)); see(false); };
+    video.along = back.along;
     zone.addEventListener('focusin', e => e.target.matches(':focus-visible') && see(true));
-    zone.addEventListener('focusout', () => see(zone.matches(':hover')));
+    zone.addEventListener('focusout', () => see(!resting && zone.matches(':hover')));
   } else new IntersectionObserver(([entry]) => see(entry.isIntersecting), { threshold: .25 }).observe(video.parentElement);
 });
 clips(document);

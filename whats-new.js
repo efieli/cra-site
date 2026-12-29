@@ -190,9 +190,6 @@ const starred = () => { const names = $$('.heads li'); names.forEach((name, i) =
 new ResizeObserver(starred).observe($('.heads'));
 document.fonts.ready.then(starred);
 
-// The ticker goes at the pace of the one on the features page, however much there is to tell
-document.fonts.ready.then(() => { const track = $('.track'); track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / 66)}s`; });
-
 // ---- Earlier releases, each in a Peek
 const told = {}, version = button => button.dataset.release;
 const buttonOf = id => $(`[data-release="${CSS.escape(id)}"]`);

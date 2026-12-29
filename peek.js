@@ -470,6 +470,7 @@ const Solo = (() => {
     if (video) {
       video.preload = 'auto';
       reel(old).pause();
+      old.along?.(video);
     }
     solo.showModal();
     clips(solo);
@@ -501,7 +502,7 @@ const Solo = (() => {
     solo.innerHTML = '';
     stuck?.();
     stuck = null;
-    if (from?.isConnected && !$('.hold.paused', from)) { const v = $('video', from); if (v) reel(v).play(); }
+    if (from?.isConnected && !$('.hold.paused', from)) { const v = $('video', from); if (v?.rest) v.rest(); else if (v) reel(v).play(); }
   };
   const shut = back => {
     if (!solo.open || closing) return;
@@ -609,7 +610,7 @@ document.addEventListener('click', e => {
       if (!over) return requestAnimationFrame(frame);
       // The one in the page is there before this one goes
       clip.classList.remove('away', 'landing');
-      painted().then(() => { box.remove(); back?.(); });
+      painted().then(() => { box.remove(); back?.(); media.rest?.(); });
     };
     frame();
   };

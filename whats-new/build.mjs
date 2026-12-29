@@ -97,7 +97,7 @@ const blocks = {
   top: `<ul class="heads" aria-label="The main news">${heads.map(h => `<li>${esc(h.title)}</li>`).join('')}</ul>
   <p class="when"><time datetime="${top.date}">${day(top.date)}</time></p>`,
   film: lead.media ? clip(lead.media, 'news') : '',
-  ticker: top.highlights.map(h => `<li class="key">${esc(h.title)}<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 0c.9 6 4 9.100 10 10-6 .9-9.100 4-10 10-.9-6-4-9.100-10-10 6-.9 9.100-4 10-10z"/></svg></li>`).join('\n      '),
+  ticker: top.highlights.map(h => `<li class="key">${esc(h.title)}<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>`).join('\n      '),
   lead: `<h2>${esc(lead.title)}.</h2>
   ${prose(lead.body)}${lead.items ? `<ul class="facts said">${lead.items.map(item => `<li>${line(item)}</li>`).join('')}</ul>` : ''}`,
   news: shown.map(h => `<li class="show">${clip(h.media)}<div class="said"><b>${esc(h.title)}</b>${prose(h.body)}${h.items ? list(h.items) : ''}</div></li>`).join('\n    '),

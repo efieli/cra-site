@@ -17,8 +17,8 @@ brew.addEventListener('click', async () => {
   back = setTimeout(() => { brew.innerHTML = line; }, 2400);
 });
 
-// Cra's icons wait behind the one on show. They fan out under the pointer, the nearest comes to the front, and a click
-// keeps it. Without one, the icon that was there comes back.
+// Cra's icons wait behind the one on show. They fan out under the pointer, the first stays in front until the
+// pointer goes off it to a side, then come the others, one by one, and a click keeps the one in front. Without one, the icon that was there comes back.
 {
   const fan = $('#fan'), name = $('output', fan), first = $('.app-icon', fan);
   const ICONS = ['Candy', 'Segments', 'Mono', 'Hologram', 'Neon', 'Landscape', 'Schoolbook', 'Violet', 'Midnight', 'Arcade', 'Fluted Glass', 'Colorful', 'Canary', 'Early Birds', 'Original'];
@@ -38,7 +38,7 @@ brew.addEventListener('click', async () => {
     name.before(over);
     return { el, over, slot: 0, x: 0, y: 0, turn: 0, size: i ? .9 : 1 };
   });
-  let from = 0, was = false, chosen = 0, front = 0, open = false, at = 0, step = 44, frame = 0, last = 0;
+  let from = 0, was = false, held = false, chosen = 0, front = 0, open = false, at = 0, step = 44, frame = 0, last = 0;
   const deal = () => cards.forEach((card, i) => { card.slot = (i - chosen + SIDE + N) % N - SIDE; });
   const tick = now => {
     const ease = calm ? 1 : 1 - Math.exp(-13 * Math.min((now - last) / 1000, .05));
@@ -74,7 +74,9 @@ brew.addEventListener('click', async () => {
   };
   const point = x => {
     const box = fan.getBoundingClientRect();
-    at = Math.min(Math.max((x - box.left - box.width / 2) / step, -SIDE), SIDE);
+    // All of the first icon is its own, wherever the pointer came in. The others share what is left on each side.
+    const off = x - box.left - box.width / 2, own = Math.min(55, step * 1.5), past = Math.abs(off) - own;
+    at = past <= 0 || held ? 0 : Math.sign(off) * Math.min(.51 + past * (SIDE - .51) / (SIDE * step - own), SIDE);
     pick(Math.round(at));
     wake();
   };
@@ -90,7 +92,7 @@ brew.addEventListener('click', async () => {
   const gather = keep => {
     if (!open) return;
     if (keep === true) chosen = front; else show(chosen);
-    open = false; at = 0; fan.classList.remove('open'); wake();
+    open = held = false; at = 0; fan.classList.remove('open'); wake();
   };
   deal();
   show(0);
@@ -99,12 +101,13 @@ brew.addEventListener('click', async () => {
   fan.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') return;
     was = open;
+    held = !open;
     from = e.clientX;
     spread();
     point(e.clientX);
     fan.setPointerCapture(e.pointerId);
   });
-  fan.addEventListener('pointermove', e => { if (open) point(e.clientX); });
+  fan.addEventListener('pointermove', e => { if (Math.abs(e.clientX - from) > 8) held = false; if (open) point(e.clientX); });
   // A finger that only taps leaves them open, for a drag or a second tap to pick from. A tap elsewhere puts them away.
   fan.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') gather(); });
   fan.addEventListener('pointercancel', () => gather());
