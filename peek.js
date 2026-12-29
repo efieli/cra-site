@@ -470,7 +470,6 @@ const Solo = (() => {
     if (video) {
       video.preload = 'auto';
       reel(old).pause();
-      old.along?.(video);
     }
     solo.showModal();
     clips(solo);

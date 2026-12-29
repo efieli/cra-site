@@ -4,7 +4,7 @@
 //   node tools/clips.mjs apply [adjustments.json]      what “Copiar ajustes” copied; with no file, from the clipboard pipe
 //   node tools/clips.mjs again <id> [--track cursor.json]   the same clip, recorded again
 //   node tools/clips.mjs check
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, renameSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,9 +32,18 @@ function track() {
   if (!Array.isArray(t) || t.some((p, i) => p.length !== 3 || p.some(n => typeof n !== 'number') || (i && p[0] < t[i - 1][0]))) fail('The track is a list of [seconds, x, y], in order of time, in the pixels of the clip.');
   return t;
 }
+// A video and a JPEG keep their colours by different sums. Left to itself ffmpeg mixes them up, and the clip changes shade as it starts.
+const EXACT = 'accurate_rnd+full_chroma_int+full_chroma_inp', COLOURS = `scale=1080:-2:in_color_matrix=bt709:in_range=tv:flags=lanczos+${EXACT},format=rgb24,scale=out_color_matrix=bt601:out_range=pc:flags=${EXACT},format=yuvj420p`;
+// The colours are those of a screen (sRGB). Said to be a television's, a Mac shows them lighter. Only the label changes, not the picture.
+const relabel = src => {
+  const at = src.replace(/\.mp4$/, '.relabelled.mp4');
+  execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-i', src, '-c', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=13:matrix_coefficients=1:video_full_range_flag=0',
+    '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-colorspace', 'bt709', '-movflags', '+faststart+write_colr', at]);
+  renameSync(at, src);
+};
 const poster = src => {
   const jpg = src.replace(/\.mp4$/, '.jpg');
-  if (src.startsWith(DIR) && !existsSync(jpg)) { execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-i', src, '-frames:v', '1', '-vf', 'scale=1080:-2', '-q:v', '5', jpg]); console.log(`  poster made: ${jpg}`); }
+  if (src.startsWith(DIR) && !existsSync(jpg)) { execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-i', src, '-frames:v', '1', '-vf', COLOURS, '-color_range', 'pc', '-q:v', '5', jpg]); console.log(`  poster made: ${jpg}`); }
 };
 // the painting used by the fewest clips
 const painting = () => {
@@ -77,11 +86,13 @@ if (command === 'new') {
     const title = options.title || id.replace(/-/g, ' ').replace(/^./, a => a.toUpperCase());
     clips.unshift({ hold: 0, bg: { art: painting(), tone: 'light', veil: VEIL }, id, title, src, ...probe(src), track: track(), zooms: [], new: new Date().toISOString().slice(0, 10) });
     console.log(`+ ${id}, first in the editor`);
+    if (src.startsWith(DIR)) relabel(src);
     poster(src);
   }
   save();
 } else if (command === 'again') {
   const c = clips.find(c => c.id === names[0]) || fail(`No clip called ${names[0]}.`);
+  if (c.src.startsWith(DIR)) relabel(c.src);
   // v: the editor lets go of what was adjusted on the recording of before
   Object.assign(c, probe(c.src), { track: track(), zooms: [], v: (c.v || 0) + 1, new: new Date().toISOString().slice(0, 10) });
   for (const k of ['mine', 'try', 'from', 'to', 'rate']) delete c[k];

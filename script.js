@@ -353,81 +353,28 @@ const camera = (video, later) => {
 const reel = video => video.cam || video.pace || {
   play: () => video.play().catch(() => {}), pause: () => video.pause(), time: () => video.currentTime, seek: t => { video.currentTime = t; },
 };
-// Let go of, a clip runs back to its beginning, fast at first and slow at the end, and the camera with it. A video cannot
-// play backwards, so small pictures of it are kept as it plays, ninety at most, and are gone once it is back.
-const rewinder = (video, film) => {
-  const kept = [], cover = document.createElement('canvas'), pen = cover.getContext('2d');
-  let rate = 0, frame = 0, wait = 0;
-  cover.className = 'back';
-  const keep = (of = video) => {
-    if (of.readyState < 2) return;
-    rate ||= Math.min(10, 90 / of.duration);
-    const at = Math.round(of.currentTime * rate);
-    if (at in kept) return;
-    const small = kept[at] = document.createElement('canvas');
-    small.width = 640;
-    small.height = Math.round(640 * of.videoHeight / of.videoWidth);
-    small.getContext('2d').drawImage(of, 0, 0, small.width, small.height);
+// Let go of, a clip fades from the picture it was on to its beginning, and waits there
+const melt = (video, film) => {
+  const box = video.parentElement, start = film.start || 0;
+  film.pause();
+  $('.melt', box)?.remove();
+  if (video.readyState < 2 || !box.offsetWidth) return film.seek(start);
+  const last = document.createElement('canvas'), pen = last.getContext('2d'), { cam } = video, on = cam ? box : video;
+  last.className = cam ? 'melt' : 'melt back';
+  last.width = Math.round(on.offsetWidth * devicePixelRatio);
+  last.height = Math.round(on.offsetHeight * devicePixelRatio);
+  if (cam) cam.shoot(pen, last.width, last.height); else pen.drawImage(video, 0, 0, last.width, last.height);
+  video.after(last);
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => last.remove();
   };
-  const watch = () => {
-    if (!video.paused) keep();
-    wait = video.paused ? 0 : requestAnimationFrame(watch);
-  };
-  video.addEventListener('play', () => { wait ||= requestAnimationFrame(watch); });
-  // Seen large, the pictures of the way back come from the large one
-  const along = big => {
-    let on = 0;
-    const look = () => { if (!big.paused) keep(big); on = big.paused || !big.isConnected ? 0 : requestAnimationFrame(look); };
-    big.addEventListener('play', () => { on ||= requestAnimationFrame(look); });
-  };
-  // The video itself is there, on the same picture, before what covers it goes
-  const uncover = () => {
-    const off = () => { if (!frame) cover.remove(); };
-    if (!video.seeking) return off();
-    video.addEventListener('seeked', off, { once: true });
-    setTimeout(off, 600);
-  };
-  const show = t => {
-    let at = Math.round(t * rate);
-    while (at > 0 && !(at in kept)) at--;
-    const small = kept[at] || kept.find(Boolean);
-    if (cover.width !== small.width || cover.height !== small.height) { cover.width = small.width; cover.height = small.height; }
-    pen.drawImage(small, 0, 0);
-    film.wind?.(t);
-    cover.style.cssText = video.style.cssText;
-  };
-  return {
-    along,
-    // Taken up again on the way back, it goes on from there
-    stop() {
-      if (!frame) return;
-      cancelAnimationFrame(frame);
-      frame = 0;
-      film.wind?.(null);
-      film.seek(this.at);
-      uncover();
-    },
-    run() {
-      const from = film.time(), start = film.start || 0, long = Math.min(1300, 500 + (from - start) * 110), born = performance.now();
-      film.pause();
-      keep();
-      if (!kept.some(Boolean)) return film.seek(0);
-      this.at = from;
-      show(from);
-      video.after(cover);
-      video.currentTime = start;
-      const tick = now => {
-        const left = 1 - Math.min(1, Math.max(0, now - born) / long);
-        this.at = start + (from - start) * left ** 3;
-        // Opened on its own meanwhile, it is the large one that counts
-        if (left > 0 && this.at > start + .01 && !video.parentElement.matches('.away')) { show(this.at); frame = requestAnimationFrame(tick); return; }
-        this.at = start;
-        this.stop();
-        kept.length = 0;
-      };
-      frame = requestAnimationFrame(tick);
-    },
-  };
+  // The beginning is there before what covers it goes
+  video.addEventListener('seeked', go, { once: true });
+  setTimeout(go, 600);
+  film.seek(start);
 };
 // Clips: each one plays while it is on screen, and has a button to hold it still. With reduced motion they keep the
 // player's own controls and wait to be started.
@@ -445,11 +392,9 @@ const clips = root => steady(root) || calm || $$('.clip video', root).forEach(vi
   // With a mouse, a clip plays while the pointer is over its part of the page. Without one, while it is on screen.
   // One opened on purpose, in a Peek or a split, plays at once.
   const zone = hovers && !video.closest('.peek,.pane') && (video.closest('.show,figure') || video.closest('section'));
-  const back = zone ? rewinder(video, film) : null;
   const update = () => {
-    back?.stop();
     if (seen && !held) film.play();
-    else if (back && !held && film.time() > (film.start || 0) + .1) back.run();
+    else if (zone && !held && film.time() > (film.start || 0) + .1) melt(video, film);
     else film.pause();
     button.classList.toggle('paused', held);
     button.setAttribute('aria-label', held ? 'Play clip' : 'Pause clip');
@@ -475,7 +420,6 @@ const clips = root => steady(root) || calm || $$('.clip video', root).forEach(vi
     zone.addEventListener('pointerleave', () => { resting = false; see(false); });
     // Closed after being seen large, it goes back to its beginning and stays there until the pointer comes to it again
     video.rest = () => { resting = zone.contains(document.elementFromPoint(...pointer)); see(false); };
-    video.along = back.along;
     zone.addEventListener('focusin', e => e.target.matches(':focus-visible') && see(true));
     zone.addEventListener('focusout', () => see(!resting && zone.matches(':hover')));
   } else new IntersectionObserver(([entry]) => see(entry.isIntersecting), { threshold: .25 }).observe(video.parentElement);

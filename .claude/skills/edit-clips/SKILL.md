@@ -72,7 +72,7 @@ These rules come from the clips adjusted by hand. Follow them for a first propos
 ## Recording
 
 - **Use a clean copy of Cra with a made-up profile.** Never a real one: no real tabs, history, downloads, names or accounts. Check every frame before publishing. The repository is public.
-- 1520×968, 30 frames a second, H.264, `yuv420p`, tagged bt709, `+faststart`, no sound. Aim for 0.2–0.8 MB and 6–12 s.
+- 1520×968, 30 frames a second, H.264, `yuv420p`, bt709 matrix, `+faststart`, no sound. Aim for 0.2–0.8 MB and 6–12 s.
 - Pages in the clips: paintings by Hilma af Klint, or works in the public domain, tidied with a Cra Boost. Not Cra's own old site.
 - Warm everything up first (open every page and panel once), so nothing loads on camera.
 - One action at a time, with about 1 s of rest between them. The cursor moves in smooth curves and shows its click.
@@ -81,7 +81,13 @@ These rules come from the clips adjusted by hand. Follow them for a first propos
 
 Go through the frames around every change. Look for a blank page, the page as it was before its Boost, a panel that opens twice, a page that lags behind the sidebar.
 Fix them in the .mp4 with a short fade (8–17 frames) from the last clean frame to the next clean one, keeping the length, so the zooms stay in time.
-When encoding again keep the bt709 tags, or the cream of the pages turns pink.
+When encoding again convert with the bt709 matrix (`scale=out_color_matrix=bt709`), or the cream of the pages turns pink.
+
+### Colour
+
+A clip must have the same colours paused (its poster) and playing. `new` and `again` see to it: they label the .mp4 as sRGB (labelled bt709, a Mac shows it lighter)
+and `new` makes the poster with the right conversion. Do not make posters with a plain `ffmpeg -i clip.mp4 poster.jpg`: its colours are off. To have the poster made again, delete the .jpg,
+then use the filter called `COLOURS` in `tools/clips.mjs`, with the frame you want.
 
 ## What is in `zooms-data.js`
 

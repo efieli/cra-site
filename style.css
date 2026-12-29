@@ -186,7 +186,7 @@ blockquote a:hover{background:var(--blue);color:var(--cream)}
 .lead{font-size:17px;line-height:1.5;margin-top:22px}
 .clip{position:relative;overflow:hidden;border-radius:14px;background:#dcdcfa;box-shadow:0 22px 60px #1a1a4033}
 .clip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.clip :is(video,img){-webkit-touch-callout:none;-webkit-user-drag:none}
-.clip :is(video,.back){position:absolute;left:calc(var(--x,0)*1%);top:calc(var(--y,0)*1%);width:calc(var(--z,1)*100%);height:auto;display:block}
+.clip :is(video,.back){position:absolute;left:calc(var(--x,0)*1%);top:calc(var(--y,0)*1%);width:calc(var(--z,1)*100%);height:auto;display:block}.clip .melt{pointer-events:none}.clip .melt:not(.back){position:absolute;inset:0;width:100%;height:100%}
 .hero-stage .clip{box-shadow:none}
 .hold{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:#14143c99;color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}
 .hold svg{width:14px;height:14px}
@@ -693,6 +693,10 @@ html:not(.opening,.peeking) .sky{background:#2f3bf0}.sky main{background:#fff}
 /* the rest of the page */
 .things{text-align:left;gap:34px 40px}.things li{display:flex;gap:14px}.things b{margin-bottom:4px}
 /* the numbers are stickers, on the paper already (script.js) */
+/* What doesn't come along, under what does */
+.feature>.behind{margin-top:44px;font-size:15px}
+/* The picture goes down to the cream, and its wave cuts it */
+.ashore .shot.full{border-radius:14px 14px 0 0}.ashore .crop{border-radius:var(--rd,8px) var(--rd,8px) 0 0}
 .steps{text-align:center}.steps .signs{margin:0 0 16px;color:var(--blue)}.steps .signs :is(span,svg){width:78px;height:78px}.steps .signs text{font:900 21px var(--display);letter-spacing:-.04em}
 .steps .edge{opacity:1}.steps .sticker,.steps .signs span>svg:only-child{filter:drop-shadow(0 1.500px 2px #14187847)}.signs .glue text{fill:none;stroke:currentColor;stroke-width:.8;opacity:.5}
 #stays{padding-bottom:110px}

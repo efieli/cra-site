@@ -81,10 +81,10 @@ window.Zoom = (() => {
     };
     let path = route(), on = !plain, raf = 0, last = 0;
     // after the end the last picture can stay a while: "still" is the time inside that stay
-    let still = null, held = false, wound = null;   // wound: the moment shown while it goes back
+    let still = null, held = false;
     const stop = new AbortController(), { signal } = stop;
     const total = () => Z() + (clip.hold || 0);
-    const time = () => wound ?? still ?? video.currentTime;
+    const time = () => still ?? video.currentTime;
     const view = (t = time()) => {
       if (!on) return [1, clip.w / 2, clip.h / 2];
       const [s, x, y] = at(path, real(t));
@@ -161,6 +161,11 @@ window.Zoom = (() => {
       pen.save();
       pen.beginPath();
       pen.roundRect?.(mx - w / 2, my - h / 2, w, h, w * curve / 100);
+      // the shadow of the window, as in paint
+      const em = parseFloat(getComputedStyle(video).fontSize) * s * H / stage.clientHeight;
+      Object.assign(pen, { shadowColor: tone === 'dark' ? '#0009' : '#14163a38', shadowBlur: 3.5 * em, shadowOffsetY: 1.2 * em });
+      pen.fill();
+      pen.shadowColor = 'transparent';
       if (pen.roundRect) pen.clip();
       pen.drawImage(video, mx - w / 2, my - h / 2, w, h);
       pen.restore();
@@ -181,7 +186,7 @@ window.Zoom = (() => {
       if (clip.hold) { video.pause(); still = Z(); held = true; go(); } else { video.currentTime = A(); video.play().catch(() => {}); }
     };
     // cut before its own end, it ends there
-    const over = () => { if (wound === null && !video.paused && !video.seeking && Z() < clip.dur - .02 && video.currentTime >= Z() - .02) end(); };
+    const over = () => { if (!video.paused && !video.seeking && Z() < clip.dur - .02 && video.currentTime >= Z() - .02) end(); };
     const go = () => { last = performance.now(); if (!raf) { light(true); raf = requestAnimationFrame(loop); } };
     video.addEventListener('play', () => { still = null; held = false; pace(); go(); }, { signal });
     video.addEventListener('loadedmetadata', pace, { signal });
@@ -194,13 +199,6 @@ window.Zoom = (() => {
     return {
       view, time, total, real, place, pick, seen, shoot,
       get start() { return A(); },
-      // the camera as it was at a moment, whatever the clip shows. null lets go
-      wind(t) {
-        if (t === null) { wound = null; if (!raf) light(false); return; }
-        if (wound === null) { light(true); held = false; still = null; }
-        wound = t;
-        draw();
-      },
       near() { if (!near) { near = true; paint(); } },
       get playing() { return held || !video.paused; },
       play() { if (still !== null) { held = true; go(); } else video.play().catch(() => {}); },
