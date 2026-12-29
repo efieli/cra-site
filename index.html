@@ -21,10 +21,12 @@
   <symbol id="arcs" viewBox="0 0 64 64">
     <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
   </symbol>
+  <!-- Cra's Candy colors, drawn by Provok (assets/icons/LICENSE.txt) -->
+  <linearGradient id="candy-a" gradientUnits="userSpaceOnUse" x1="48.6" y1="48.6" x2="15.4" y2="36.2"><stop stop-color="#9a5cea"/><stop offset="1" stop-color="#725ade"/></linearGradient><linearGradient id="candy-b" gradientUnits="userSpaceOnUse" x1="14.2" y1="42.3" x2="34.9" y2="17.9"><stop stop-color="#ffa296"/><stop offset="1" stop-color="#ff7e72"/></linearGradient><linearGradient id="candy-c" gradientUnits="userSpaceOnUse" x1="21.5" y1="49.2" x2="10.9" y2="34.7"><stop offset=".15" stop-color="#4a3cf2"/><stop offset=".85" stop-color="#9a55f2"/></linearGradient><linearGradient id="candy-d" gradientUnits="userSpaceOnUse" x1="24.2" y1="13.9" x2="46.1" y2="23.6"><stop offset=".22" stop-color="#ff5e6e"/><stop offset=".55" stop-color="#ff7ea4"/><stop offset="1" stop-color="#ff7eba"/></linearGradient>
   <symbol id="mark" viewBox="0 0 64 64">
     <g fill="none" stroke-linecap="round">
       <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
-      <g stroke-width="12"><path stroke="#f6c34a" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="#4fbe7e" d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path stroke="#f0574f" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="#3f6df5" d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g>
+      <g stroke-width="12"><path stroke="url(#candy-a)" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="url(#candy-b)" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="url(#candy-c)" d="M15 37.8A18 18 0 0 0 19.3 44.7"/><path stroke="url(#candy-d)" d="M43.08 17.82A18 18 0 0 0 29.7 14.15"/></g>
     </g>
   </symbol>
   <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
@@ -45,7 +47,7 @@
       </div>
     </nav>
     <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-    <a class="btn small" href="https://crabrowser.app/download">Download Cra for Mac</a>
+    <a class="btn small" href="download.html">Download Cra for Mac</a>
   </div>
 </header>
 <script>
@@ -64,7 +66,7 @@ try {
   <p class="byline"><button type="button" aria-label="Arc users: show another quote"><svg viewBox="0 0 515.7 100" aria-hidden="true"><path fill="currentColor" d="M30.2 80.8H63.1L65.1 88C65.3 89.2 65.6 90.2 65.6 91C65.6 92.7 64.8 94.2 63.7 96.1H93.3C90.9 92.7 89.4 90.2 88.9 88.9L57.7 3.1H35.8C36 3.9 36.1 4.6 36.1 5.3C36.1 5.8 36 6.6 35.6 7.6L4.4 88.9C3.7 90.5 2.3 92.9 0 96.1H29.6C28.5 94.1 27.7 92.5 27.7 90.9C27.7 89.9 27.8 89 28.1 88ZM37.8 60.7 47.2 29.4 56.7 60.7ZM102.1 91.2V59.7C118.6 64.6 127.1 75.1 127.1 90.9C127.1 92.8 126.7 94.3 125.4 96.1H154.8C149.7 92 150.4 83.2 146.3 72.6C141.9 61.1 136.1 54.4 125.9 51.4C133.5 46.8 136.7 39.9 136.7 29.8C136.7 14 124.6 0.6 104.6 0.6C97.4 0.6 91.4 2.7 86.7 2.7C84.7 2.7 82.7 2.2 80.7 1.4V91.2C80.7 92.5 79.6 94.7 77.6 96.1H105C103 94.7 102.1 92.5 102.1 91.2ZM102.1 41.1V20.9C103.9 20.6 105.2 20.5 105.9 20.5C112.1 20.5 116.4 25.1 116.4 30.5C116.4 36.5 111.6 41.2 103.9 41.2C103.2 41.2 102.7 41.1 102.1 41.1ZM193.7 98.7V68.6C187.5 74.4 181.8 76.8 173.8 76.8C157.1 76.8 145.4 65.3 145.4 49.5C145.4 34 157.5 22.3 173.2 22.3C181.1 22.3 187 25.4 193.7 31.4V0.5C191.1 1.4 189 1.7 187.4 1.7C184.1 1.7 178.9 0.6 171.8 0.6C160.2 0.6 150.3 3.7 141.8 10.4C129.4 20.2 122.8 33.6 122.8 49.6C122.8 77.4 144.3 98.6 172.6 98.6C179.5 98.6 184.7 97.3 187.8 97.3C189.7 97.3 191.5 97.6 193.7 98.7ZM232.7 3.1H205.2C207 4.9 208.1 6.2 208.1 8.2V61.6C208.1 85.1 220.7 98.6 241.5 98.6C262.9 98.6 274.7 85.2 274.7 59.1V8.2C274.7 6.3 275.8 5 277.7 3.1H250.1C252.1 4.9 253.1 6.2 253.1 8.2V60.2C253.1 71.3 250.8 76.7 241.1 76.7C233 76.7 229.8 71.9 229.8 61.6V8.2C229.8 6.2 230.9 4.9 232.7 3.1ZM276.9 100C279.5 98.3 281.4 97.9 283.9 97.9C288.4 97.9 292.9 98.6 297 98.6C316.9 98.6 329.5 84.9 329.5 67.3C329.5 57 324.9 48.8 315.6 41C306.6 33.1 299.4 30.5 299.4 25.4C299.4 22.2 302.1 20 306.1 20C309.7 20 313.8 22.3 318.9 26.4V0C316.6 1.2 314.9 1.5 312.9 1.5C309.5 1.5 305.9 0.6 302.2 0.6C287.8 0.6 276.5 11.2 276.5 24.9C276.5 37.5 283.4 44.1 295 51.8C302.4 56.8 307.5 60.4 307.5 67.1C307.5 73.8 302.2 78.4 295.4 78.4C288.7 78.4 283.4 74.9 276.9 67.7ZM384 96.1V72.7C382.6 74.6 381.1 75.6 379.1 75.6H353V59.8H369.5C371.3 59.8 373.1 60.8 374.4 62.8V36.3C372.9 38.3 371.4 39.3 369.5 39.3H353V23.8H379.1C381.1 23.8 382.6 24.9 384 26.8V3.1H328.4C330.3 4.9 331.3 6.2 331.3 8.2V91.2C331.3 93.2 330.3 94.7 328.4 96.1ZM409.5 91.2V59.7C426 64.6 434.5 75.1 434.5 90.9C434.5 92.8 434.1 94.3 432.9 96.1H462.2C457.2 92 457.9 83.2 453.7 72.6C449.4 61.1 443.6 54.4 433.4 51.4C441 46.8 444.2 39.9 444.2 29.8C444.2 14 432.1 0.6 412.1 0.6C404.9 0.6 398.8 2.7 394.2 2.7C392.1 2.7 390.2 2.2 388.1 1.4V91.2C388.1 92.5 387.1 94.7 385.1 96.1H412.5C410.4 94.7 409.5 92.5 409.5 91.2ZM409.5 41.1V20.9C411.3 20.6 412.6 20.5 413.4 20.5C419.6 20.5 423.8 25.1 423.8 30.5C423.8 36.5 419.1 41.2 411.3 41.2C410.7 41.2 410.2 41.1 409.5 41.1ZM463.1 100C465.7 98.3 467.7 97.9 470.1 97.9C474.6 97.9 479.1 98.6 483.2 98.6C503.1 98.6 515.7 84.9 515.7 67.3C515.7 57 511.1 48.8 501.8 41C492.8 33.1 485.6 30.5 485.6 25.4C485.6 22.2 488.3 20 492.3 20C495.9 20 500 22.3 505.2 26.4V0C502.8 1.2 501.2 1.5 499.1 1.5C495.7 1.5 492.1 0.6 488.4 0.6C474 0.6 462.8 11.2 462.8 24.9C462.8 37.5 469.6 44.1 481.2 51.8C488.7 56.8 493.7 60.4 493.7 67.1C493.7 73.8 488.4 78.4 481.6 78.4C474.9 78.4 469.6 74.9 463.1 67.7Z"/></svg></button></p>
   <p class="heard" aria-live="polite"></p>
   <div class="cta">
-    <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
+    <a class="btn" href="download.html"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
     <a class="btn dark" href="https://apps.apple.com/app/id6834101298"><svg><use href="#phone"/></svg>Download Cra for iPhone</a>
     <div class="stamp" role="img" aria-label="Now available on iPhone">
       <svg class="peels" viewBox="0 0 160 130" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-tilt="12">
@@ -76,7 +78,7 @@ try {
         <g fill="#fffcec" font-family="Space Mono,monospace" font-size="12" letter-spacing="1.500" text-anchor="middle"><text><textPath href="#up" startOffset="50%">NOW AVAILABLE</textPath></text><text><textPath href="#down" startOffset="50%">ON IPHONE</textPath></text></g>
         <g transform="rotate(10 80 65)" fill="none" stroke="#fffcec" stroke-width="1.500" stroke-linecap="round"><rect x="65" y="40" width="29" height="51" rx="6" fill="#3139fb"/><path d="M76 45h7M74 86h11"/><g transform="translate(69.500 55.500) scale(.32)" stroke-width="7"><use href="#arcs" width="64" height="64"/></g><path d="M60 52l-7-4M58 62h-8M60 72l-7 4"/></g>
         <path fill="#fffcec" opacity=".5" d="M18.2 54.2Q18.9 57.7 22.4 58.4Q18.9 59.1 18.2 62.6Q17.5 59.1 14 58.4Q17.5 57.7 18.2 54.2ZM21.2 69.2Q21.9 72.7 25.4 73.4Q21.9 74.1 21.2 77.6Q20.5 74.1 17 73.4Q20.5 72.7 21.2 69.2ZM29.4 81.6Q30.1 85.1 33.6 85.8Q30.1 86.5 29.4 90Q28.7 86.5 25.2 85.8Q28.7 85.1 29.4 81.6ZM140.2 54.2Q140.9 57.7 144.4 58.4Q140.9 59.1 140.2 62.6Q139.5 59.1 136 58.4Q139.5 57.7 140.2 54.2ZM137.2 69.2Q137.9 72.7 141.4 73.4Q137.9 74.1 137.2 77.6Q136.5 74.1 133 73.4Q136.5 72.7 137.2 69.2ZM130.4 81.6Q131.1 85.1 134.6 85.8Q131.1 86.5 130.4 90Q129.7 86.5 126.2 85.8Q129.7 85.1 130.4 81.6Z"/>
-        </g><g class="flap" style="display:none"><g clip-path="url(#kept0s)"><ellipse cx="80" cy="65" rx="77.75" ry="61.75" fill="url(#back0s)"/></g></g><ellipse cx="80" cy="65" rx="77.75" ry="61.75" class="grip"/></g>
+        </g><g class="flap" style="display:none"><g clip-path="url(#kept0s)"><ellipse cx="80" cy="65" rx="77.75" ry="61.75" class="back" fill="url(#back0s)"/></g></g><ellipse cx="80" cy="65" rx="77.75" ry="61.75" class="grip"/></g>
       </svg>
     </div>
   </div>
@@ -160,12 +162,12 @@ try {
 <footer class="grain">
   <div class="final">
     <h2>Make <em>yourself</em> at home again</h2>
-    <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
+    <a class="btn" href="download.html"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
   </div>
   <div class="foot">
     <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
     <nav aria-label="Product"><h3>Product</h3>
-      <a href="https://crabrowser.app/download">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+      <a href="download.html">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
     <nav aria-label="Resources"><h3>Resources</h3>
       <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
     <nav aria-label="Project"><h3>Project</h3>

@@ -384,25 +384,79 @@ const shows = clip => {
   return { top, bottom, left: c.left, right: c.right, c };
 };
 
+// Where the wave of the blue cuts what shows of a clip: how far from the left it starts, and how far down it is
+const shoreOf = (clip, bottom) => {
+  const sea = clip.closest('.peek-show')?.getBoundingClientRect();
+  if (sea) return Math.abs(sea.bottom - 9 - bottom) < 1 ? [sea.left, sea.bottom - 10] : null;
+  // At the top of a page it is the wave of the ticker below
+  const band = !clip.closest('.peek,.pane') && $('.ticker')?.getBoundingClientRect();
+  return band && Math.abs(band.top - bottom) < 1 ? [band.left, band.top - 9] : null;
+};
+// And the wave under the menu lies over a clip that has gone below it: the same one, for when the clip is above the page
+const brimOf = clip => {
+  const menu = $('.top'), y = menu.getBoundingClientRect().bottom;
+  if (clip.closest('.peek,.pane') || clip.getBoundingClientRect().top > y + 9 || getComputedStyle(menu, '::after').opacity < .5) return null;
+  const brim = document.createElement('i');
+  brim.className = 'brim';
+  brim.style.top = `${y - 1}px`;
+  return brim;
+};
+
+// The sticker on a clip goes behind it as the clip grows. Once the clip is back it comes out from behind, past the side, or small
+// over the top where the side has no room, and lies over it again. One dropped elsewhere shrinks and pops back.
+const tuck = clip => {
+  const page = clip.closest('.peek-page'), el = $('.badge', page || clip.closest('.show') || clip), BACK = 'translate(-46px,46px) rotate(-24deg) scale(.6)';
+  if (!el || calm) return null;
+  el.getAnimations().forEach(move => move.cancel());
+  const c = clip.getBoundingClientRect(), b = el.getBoundingClientRect(), home = el.parentElement === clip.parentElement;
+  if (b.right < c.left || b.left > c.right || b.top > c.bottom || b.bottom < c.top) return null;
+  const walls = page?.getBoundingClientRect() || { right: innerWidth, top: $('.top').getBoundingClientRect().bottom }, side = c.right - b.left + 4;
+  const past = !home ? null : walls.right - b.right > side ? `translate(${side}px,-4px) rotate(16deg)` : c.top - walls.top > b.height * .4 + 4 ? `translate(0,${c.top - b.top - b.height * .7 - 3}px) rotate(12deg) scale(.4)` : null;
+  const away = el.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: home ? BACK : 'scale(.4)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+  return () => {
+    const frame = el.parentElement;
+    if (past) frame.style.isolation = 'isolate';
+    el.animate(past ? [
+      { transform: BACK, zIndex: -1, easing: 'cubic-bezier(.3,.7,.4,1)' },
+      { transform: past, zIndex: -1, offset: .52, easing: 'step-end' },
+      { transform: past, zIndex: 2, offset: .53, easing: 'cubic-bezier(.4,0,.3,1.25)' },
+      { transform: 'none', zIndex: 2 },
+    ] : [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], past ? 620 : { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }).finished.catch(() => {}).then(() => { frame.style.isolation = ''; });
+    away.cancel();
+  };
+};
+const painted = () => Promise.race([new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))), new Promise(done => setTimeout(done, 80))]);
+
 // A clip clicked inside a Peek, or a pane, opens in a Peek of its own: the clip alone, as large as the window lets it be.
 const Solo = (() => {
   const solo = document.createElement('dialog');
   solo.className = 'peek solo';
   document.body.append(solo);
-  let from = null, closing = false;
+  let from = null, closing = false, stuck = null;
   // How the card lies exactly over the clip it came from: its picture on that picture, cut to what shows of it.
   // Nothing, if none of it shows.
   const over = clip => {
     const o = $('.solo-box', solo).getBoundingClientRect(), r = $('video,img', clip).getBoundingClientRect(), scale = r.width / o.width;
-    const { top, bottom, left, right, c } = shows(clip);
+    let { top, bottom, left, right, c } = shows(clip);
+    // Where the wave of the blue cuts it, the stage is cut in the same wave
+    const floor = shoreOf(clip, bottom);
+    if (floor) bottom = Math.min(floor[1] + 10, c.bottom);
     if (!clip.isConnected || !r.width || bottom - top < 8) return null;
     const round = parseFloat(getComputedStyle(clip).borderTopLeftRadius), up = top > c.top + 1 ? 0 : round, down = bottom < c.bottom - 1 ? 0 : round;
     return {
+      floor,
       x: r.left + r.width / 2 - o.left - o.width / 2, y: r.top + r.height / 2 - o.top - o.height / 2, scale,
       cut: `inset(${[top - r.top, r.right - right, r.bottom - bottom, left - r.left].map(n => `${n / scale}px`).join(' ')} round ${[up, up, down, down].map(n => `${n / scale}px`).join(' ')})`,
     };
   };
-  const WHOLE = 'inset(-110px -110px -110px -110px round 16px 16px 16px 16px)';
+  const WHOLE = 'inset(0px 0px 0px 0px round 16px 16px 16px 16px)';
+  const sink = ({ floor }, set, back) => {
+    if (!floor) return;
+    const stage = $('.solo-stage', solo), way = [{ '--floor': `${floor[1]}px` }, { '--floor': `${innerHeight + 10}px` }];
+    stage.style.setProperty('--shore', `${floor[0]}px`);
+    stage.classList.add('waved');
+    stage.animate(back ? way.reverse() : way, set).onfinish = () => back || stage.classList.remove('waved');
+  };
   const open = (clip, again) => {
     if (solo.open || !clip.isConnected) return;
     if (again !== true) Trail.push({ undo: () => shut(true), redo: () => open(clip, true) });
@@ -412,8 +466,8 @@ const Solo = (() => {
     copy.removeAttribute('data-clip');
     $('.hold', copy)?.remove();
     solo.setAttribute('aria-label', (old || $('img', clip)).getAttribute(old ? 'aria-label' : 'alt'));
-    solo.innerHTML = `<div class="solo-veil"></div><div class="solo-box" style="--ratio:${w / h}"><div class="solo-card" tabindex="-1" autofocus></div>
-      <div class="peek-side"><button type="button" data-close aria-label="Close" title="Close">${svg(CROSS)}</button></div></div>`;
+    solo.innerHTML = `<div class="solo-veil"></div><div class="solo-stage"><div class="solo-box" style="--ratio:${w / h}"><div class="solo-card" tabindex="-1" autofocus></div>
+      <div class="peek-side"><button type="button" data-close aria-label="Close" title="Close">${svg(CROSS)}</button></div></div></div>`;
     $('.solo-card', solo).append(copy);
     // It plays from the start, while the small one waits
     const video = $('video', copy);
@@ -429,14 +483,28 @@ const Solo = (() => {
     if (at) {
       card.animate(Array.from({ length: 45 }, (_, i) => { const p = i === 44 ? 1 : openSpring(i / 120), far = 1 - p;
         return { transform: `translate(${at.x * far}px,${at.y * far}px) scale(${at.scale + (1 - at.scale) * p})` }; }), 370);
-      card.animate([{ clipPath: at.cut }, { clipPath: WHOLE }], { duration: 220, easing: 'ease-out' });
+      copy.animate([{ clipPath: at.cut }, { clipPath: WHOLE }], { duration: 220, easing: 'ease-out' });
+      card.animate([{ boxShadow: '0 0 0 1px #0a0a5a00,0 24px 80px #0a0a5a00' }, {}], 260);
+      sink(at, { duration: 220, easing: 'ease-out' });
+      const brim = brimOf(clip);
+      if (brim) { $('.solo-stage', solo).append(brim); brim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 70, fill: 'forwards' }); }
+      // There is one clip: while it is large, its place is empty
+      clip.classList.add('away');
+      stuck = tuck(clip);
     }
     $('.peek-side', solo).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 75, fill: 'backwards' });
   };
-  const gone = () => {
+  const gone = async landed => {
+    // The small one is there, on the same picture, before the big one goes
+    const small = from && $('video', from);
+    if (landed && small?.seeking) await Promise.race([new Promise(done => small.addEventListener('seeked', done, { once: true })), new Promise(done => setTimeout(done, 300))]);
+    from?.classList.remove('away', 'landing');
+    if (landed) await painted();
     closing = false;
     solo.close();
     solo.innerHTML = '';
+    stuck?.();
+    stuck = null;
     if (from?.isConnected && !$('.hold.paused', from)) $('video', from)?.play().catch(() => {});
   };
   const shut = back => {
@@ -446,10 +514,16 @@ const Solo = (() => {
     const card = $('.solo-card', solo), at = !calm && over(from), set = { duration: at ? 380 : 140, fill: 'forwards' }, big = $('video', solo), small = $('video', from);
     $('.solo-veil', solo).animate([{}, { opacity: 0 }], set);
     $('.peek-side', solo).animate([{}, { opacity: 0 }], { duration: 80, fill: 'forwards' });
-    if (!at) return void (card.animate([{}, { opacity: 0 }], set).onfinish = gone);
+    if (!at) return void (card.animate([{}, { opacity: 0 }], set).onfinish = () => gone());
     // The small one waits at the same moment, so nothing changes as the big one lands on it
     if (big && small) { big.pause(); small.currentTime = big.currentTime; }
-    card.animate([{ transform: getComputedStyle(card).transform, clipPath: WHOLE }, { transform: `translate(${at.x}px,${at.y}px) scale(${at.scale})`, clipPath: at.cut }], { ...set, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = gone;
+    const land = { ...set, easing: 'cubic-bezier(.16,1,.3,1)' };
+    from.classList.add('landing');
+    card.animate([{}, { boxShadow: '0 0 0 1px #0a0a5a00,0 24px 80px #0a0a5a00' }], { duration: 140, fill: 'forwards' });
+    $('.clip', card).animate([{ clipPath: WHOLE }, { clipPath: at.cut }], land);
+    sink(at, land, true);
+    $('.brim', solo)?.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .7 }, { opacity: 1 }], set);
+    card.animate([{ transform: getComputedStyle(card).transform }, { transform: `translate(${at.x}px,${at.y}px) scale(${at.scale})` }], land).onfinish = () => gone(true);
   };
   // A click anywhere closes it, on the clip too, unless the player's own controls are there
   solo.addEventListener('click', e => { if (!e.target.closest('.hold') && !(e.target.closest('.solo-card') && $('video', solo)?.controls)) shut(); });
@@ -481,8 +555,9 @@ document.addEventListener('click', e => {
   let wait = null, now = null, ended = -1e9;
   const start = ({ clip, x, y, touch }) => {
     const media = $('video,img', clip), still = media.tagName === 'IMG', nw = still ? media.naturalWidth : media.videoWidth, nh = still ? media.naturalHeight : media.videoHeight;
-    const s = shows(clip);
+    const s = shows(clip), shore = shoreOf(clip, s.bottom);
     let r = media.getBoundingClientRect();
+    if (shore) s.bottom = Math.min(shore[1] + 10, s.c.bottom);
     if (!r.width || s.bottom - s.top < 8) return;
     // A picture covers its box from the top; this is all of it, with what the box cuts off
     if (still && nw) { const k = Math.max(r.width / nw, r.height / nh); r = { left: r.left + (r.width - nw * k) / 2, top: r.top, width: nw * k, height: nh * k }; }
@@ -492,13 +567,21 @@ document.addEventListener('click', e => {
     const zoom = touch ? Math.max(H * .5 * r.width / r.height, room) / r.width : clamp(1.9 * W / r.width, 1.7, 2.6), high = Math.min(r.height * zoom, H * .6);
     const wide = Math.min(nw || 1520, Math.round(r.width * zoom * devicePixelRatio));
     box.className = 'loupe';
-    box.innerHTML = '<div class="solo-veil"></div>';
+    box.innerHTML = '<div class="solo-veil"></div><div class="solo-stage"></div>';
     canvas.width = wide;
     canvas.height = Math.round(wide * r.height / r.width);
     Object.assign(canvas.style, { width: `${r.width}px`, height: `${r.height}px`, backgroundImage: media.poster ? `url("${media.poster}")` : '' });
-    box.append(canvas);
+    const stage = box.lastChild;
+    if (shore) { stage.classList.add('waved'); stage.style.setProperty('--shore', `${shore[0]}px`); }
+    stage.append(canvas);
+    const brim = brimOf(clip);
+    if (brim) stage.append(brim);
     ($$('dialog[open]').pop() || document.body).append(box);
     zoomed = true;
+    // There is one clip: while it is large, its place is empty
+    const back = tuck(clip);
+    clip.classList.remove('landing');
+    clip.classList.add('away');
     const pen = canvas.getContext('2d'), round = parseFloat(getComputedStyle(clip).borderTopLeftRadius) || 0;
     const px = clamp((x - r.left) / r.width, 0, 1), py = clamp((y - r.top) / r.height, 0, 1);
     const cut = [s.top - r.top, r.left + r.width - s.right, r.top + r.height - s.bottom, s.left - r.left].map(n => Math.max(0, n));
@@ -506,12 +589,13 @@ document.addEventListener('click', e => {
     const reach = (at, from, a, b, part) => at < from ? part * (at - a) / Math.max(1, from - a) : part + (1 - part) * (at - from) / Math.max(1, b - from);
     const extra = [r.width * zoom - room, r.height * zoom - high], first = [(px * r.width * zoom - room / 2) / extra[0], (py * r.height * zoom - high / 2) / extra[1]].map(n => clamp(n || 0, 0, 1));
     const aim = touch ? (ax, ay) => [reach(ax, x, 28, W - 28, first[0]), reach(ay, y, s.top, H - 60, first[1])].map(n => clamp(n, 0, 1)) : (ax, ay) => { const fx = clamp(ax, s.left, s.right), fy = clamp(ay, s.top, s.bottom); return [fx, fy, reach(fx, x, s.left, s.right, px), reach(fy, y, s.top, s.bottom, py)].map((n, i) => i > 1 ? clamp(n, 0, 1) : n); };
-    const it = now = { to: aim(x, y), at: null, p: 0, off: 0, move(ax, ay) { this.to = aim(ax, ay); }, end() { if (this.off) return; this.off = performance.now(); this.was = this.p; zoomed = false; ended = this.off; now = null; } };
+    const it = now = { to: aim(x, y), at: null, p: 0, off: 0, move(ax, ay) { this.to = aim(ax, ay); }, end() { if (this.off) return; this.off = performance.now(); this.was = this.p; zoomed = false; ended = this.off; now = null; clip.classList.add('landing'); } };
     it.at = [...it.to];
     const born = performance.now(), veil = box.firstChild;
+    let over = false;
     const frame = () => {
       const t = performance.now();
-      if (it.off) { const u = calm ? 1 : (t - it.off) / 300; it.p = it.was * (1 - closeCurve(u)); if (u >= 1) return box.remove(); }
+      if (it.off) { const u = calm ? 1 : (t - it.off) / 300; it.p = it.was * (1 - closeCurve(u)); if (u >= 1) over = true; }
       else it.p = calm ? 1 : openSpring((t - born) / 1000);
       it.at = it.at.map((n, i) => n + (it.to[i] - n) * (calm ? 1 : .28));
       const p = it.p, scale = 1 + (zoom - 1) * p, [fx, fy, qx, qy] = it.at, mix = (a, b) => a + (b - a) * p;
@@ -522,7 +606,12 @@ document.addEventListener('click', e => {
       canvas.style.transform = `translate(${mix(r.left, left)}px,${mix(r.top, top)}px) scale(${scale})`;
       canvas.style.clipPath = `inset(${cut.map((n, i) => `${Math.max(0, mix(n, edge[i]))}px`).join(' ')} round ${mix(round, 16 / scale)}px)`;
       veil.style.opacity = clamp(p, 0, 1);
-      requestAnimationFrame(frame);
+      if (shore) stage.style.setProperty('--floor', `${mix(shore[1], H + 10)}px`);
+      if (brim) brim.style.opacity = clamp(1 - p / .12, 0, 1);
+      if (!over) return requestAnimationFrame(frame);
+      // The one in the page is there before this one goes
+      clip.classList.remove('away', 'landing');
+      painted().then(() => { box.remove(); back?.(); });
     };
     frame();
   };

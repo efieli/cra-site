@@ -58,6 +58,60 @@ if (track && !calm) {
     track.append(copy);
   }
 }
+// It can be pulled either way, with the mouse, a finger or a sideways scroll. Let go, it eases from there into its own pace again. It is the same
+// movement, taken forward or back, so it never comes to an end.
+if (track) {
+  const rail = track.parentElement;
+  let hold = null, speed = 0, dragged = -1e9;
+  const shift = by => {
+    const move = track.getAnimations()[0];
+    if (!move) return void (rail.scrollLeft -= by);
+    const long = move.effect.getComputedTiming().duration, at = (move.currentTime || 0) - by / (track.offsetWidth / 2) * long;
+    move.currentTime = (at % long + long) % long;
+  };
+  // Its own pace, in pixels a millisecond
+  const pace = () => { const move = track.getAnimations()[0]; return move ? -track.offsetWidth / 2 / move.effect.getComputedTiming().duration : 0; };
+  const glide = then => {
+    if (hold || Math.abs(speed - pace()) < .002) return rail.classList.remove('gliding');
+    requestAnimationFrame(now => {
+      if (hold) return;
+      const past = Math.min(now - then, 40);
+      shift(speed * past);
+      speed = pace() + (speed - pace()) * Math.exp(-past / 380);
+      glide(now);
+    });
+  };
+  rail.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary || (calm && e.pointerType === 'touch')) return;
+    hold = { x: e.clientX, from: e.clientX, t: e.timeStamp, on: false };
+    speed = 0;
+    rail.classList.remove('gliding');
+    rail.classList.add('held');
+  });
+  addEventListener('pointermove', e => {
+    if (!hold || !e.isPrimary) return;
+    // A press that hardly moves is still a click on the quote under it
+    if (!hold.on && Math.abs(e.clientX - hold.from) < 5) return;
+    if (!hold.on) { hold.on = true; rail.setPointerCapture(e.pointerId); }
+    const by = e.clientX - hold.x, past = Math.max(e.timeStamp - hold.t, 1);
+    shift(by);
+    speed = speed * .6 + by / past * .4;
+    hold.x = e.clientX; hold.t = e.timeStamp;
+  });
+  ['pointerup', 'pointercancel'].forEach(type => addEventListener(type, e => {
+    if (!hold || !e.isPrimary) return;
+    // Held still before it was let go, it stays there
+    if (!hold.on || e.timeStamp - hold.t > 90) speed = 0;
+    speed = Math.min(Math.max(speed, -3), 3);
+    if (hold.on) dragged = performance.now();
+    hold = null;
+    rail.classList.remove('held');
+    if (!calm) { rail.classList.add('gliding'); glide(performance.now()); }
+  }));
+  rail.addEventListener('click', e => { if (performance.now() - dragged < 300) { e.preventDefault(); e.stopPropagation(); } }, true);
+  rail.addEventListener('dragstart', e => e.preventDefault());
+  rail.addEventListener('wheel', e => { if (calm || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); shift(-e.deltaX); }, { passive: false });
+}
 
 // Changes a title letter by letter: the old ones go one by one in no order, and the new ones come the same way.
 // Gives back a function that takes the next text; place(spell) can do something of its own as the lines change over.

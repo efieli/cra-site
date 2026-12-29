@@ -19,20 +19,20 @@ const FEATURES = {
     '<path d="M5.3 19a3.2 3.2 0 0 1-3.2-3.2V8.2A3.2 3.2 0 0 1 5.3 5M18.7 5a3.2 3.2 0 0 1 3.2 3.2v7.6a3.2 3.2 0 0 1-3.2 3.2" opacity=".45"/><g class="a"><rect class="soft" x="6.8" y="2.8" width="10.4" height="18.4" rx="4.6"/><path d="M10.3 10.6v.01M13.7 10.6v.01"/><path class="fine" d="M10.8 13.4c.7.7 1.7.7 2.4 0"/></g>'],
   boosts: ['Boosts', 'Make any site look your way.', ['Change its colours, fonts and size.', 'Zap away the parts you never want to see.'], '', ['assets/features/boosts.mp4', 1520, 968],
     '<g class="a"><path class="soft" d="M14.4 5a2.7 2.7 0 0 1 3.8 0l.8.8a2.7 2.7 0 0 1 0 3.8l-8.2 8.2-5 1.5a.900.9 0 0 1-1.1-1.1l1.5-5z"/><path d="M12.3 7.3l4.4 4.4"/></g><path class="b" d="M5.2 3v3.6M3.4 4.8H7M19.4 16.7v3.6M17.6 18.5h3.6"/>'],
-  'tidy-tabs': ['Tidy Tabs', 'One click sorts loose tabs into groups.', ['Appears once Today holds six tabs.', 'Done by your Mac’s own Apple Intelligence.'], '', ['releases/0.1.31/tidy-tabs.mp4', 520, 860],
+  'tidy-tabs': ['Tidy Tabs', 'One click sorts loose tabs into groups.', ['Appears once Today holds six tabs.', 'Done by your Mac’s own Apple Intelligence.'], '', ['assets/features/tidy-tabs.mp4', 1520, 968],
     '<rect class="a soft" x="2.5" y="2.8" width="13" height="4.2" rx="2.1"/><rect class="b soft" x="8.5" y="9.9" width="13" height="4.2" rx="2.1"/><rect class="c soft" x="2.5" y="17" width="10" height="4.2" rx="2.1"/>'],
   today: ['Auto-archive', 'Old tabs put themselves away.', ['You choose when, from 12 hours to 30 days.', 'Nothing is lost: search it any time.'], '⌘ Y', ['assets/features/archive.mp4', 1520, 968],
     '<rect class="a soft" x="2.4" y="3.8" width="19.2" height="5.6" rx="2.8"/><path d="M4.6 9.7v6.3a4.2 4.2 0 0 0 4.2 4.2h6.4a4.2 4.2 0 0 0 4.2-4.2V9.7"/><path class="b" d="M10.2 13.8h3.6"/>'],
 
-  'live-folders': ['Live folders', 'Your GitHub pull requests, always up to date.', ['Fills itself with open requests and reviews.', 'Uses the account you’re signed in to in that space.'], '', ['releases/0.1.14/live-folders.mp4', 1520, 968],
+  'live-folders': ['Live folders', 'Your GitHub pull requests, always up to date.', ['Fills itself with open requests and reviews.', 'Uses the account you’re signed in to in that space.'], '', ['assets/features/live-folders.mp4', 1520, 968],
     '<path class="a soft" d="M8 10V5.8a2.4 2.4 0 0 1 2.4-2.4h3.2A2.4 2.4 0 0 1 16 5.8V10"/><path class="solid" d="M2.6 11a3.4 3.4 0 0 1 3.4-3.4h1.5c.9 0 1.7.4 2.2 1.1l.3.4c.5.7 1.3 1.1 2.2 1.1H18a3.4 3.4 0 0 1 3.4 3.4v3.2a3.4 3.4 0 0 1-3.4 3.4H6a3.4 3.4 0 0 1-3.4-3.4z"/>'],
-  pip: ['Picture in Picture', 'Leave a video and it follows you.', ['It pops out by itself when you switch tabs.', 'Back to Tab returns to its page.'], '', ['features/pip.mp4', 1120, 970],
+  pip: ['Picture in Picture', 'Leave a video and it follows you.', ['It pops out by itself when you switch tabs.', 'Back to Tab returns to its page.'], '', ['assets/features/pip.mp4', 1520, 968],
     '<rect class="soft" x="2" y="4" width="20" height="16" rx="5.6"/><rect class="a fill" x="11.2" y="11" width="7.6" height="6" rx="2.7"/>'],
-  'now-playing': ['Now playing', 'Your music, at the foot of the sidebar.', ['See every tab that’s playing.', 'Play, skip or change the volume from there.'], '', ['releases/0.1.23/now-playing.mp4', 520, 640],
+  'now-playing': ['Now playing', 'Your music, at the foot of the sidebar.', ['See every tab that’s playing.', 'Play, skip or change the volume from there.'], '', ['assets/features/now-playing.mp4', 1520, 968],
     '<path class="a fat" d="M4.3 10.4v3.2"/><path class="b fat" d="M9.4 6v12"/><path class="c fat" d="M14.6 8.6v6.8"/><path class="d fat" d="M19.7 10.6v2.8"/>'],
   easels: ['Easels', 'A canvas for whatever you find.', ['Pictures, notes, shapes and arrows.', 'Send a capture straight to one.'], '⌃ ⇧ E', ['releases/0.1.35/easel-tools.mp4', 1520, 1382],
     '<rect class="soft" x="2.4" y="3.4" width="19.2" height="17.2" rx="5.8"/><path class="a" d="M6.5 15c2-7 4-7 4.5-3s2.5 4 3.5 0 2-3 3-1.5" pathLength="1"/>'],
-  capture: ['Capture', 'Click any part of a page to keep it.', ['Or drag a region of your own.', 'Then copy it, save it or draw on it.'], '⇧ ⌘ 2', ['releases/0.1.30/capture.mp4', 1520, 968],
+  capture: ['Capture', 'Click any part of a page to keep it.', ['Or drag a region of your own.', 'Then copy it, save it or draw on it.'], '⇧ ⌘ 2', ['assets/features/capture.mp4', 1520, 968],
     '<path class="a" d="M2.8 8.3V7.3A4.5 4.5 0 0 1 7.3 2.8h1"/><path class="b" d="M15.7 2.8h1a4.5 4.5 0 0 1 4.5 4.5v1"/><path class="c" d="M21.2 15.7v1a4.5 4.5 0 0 1-4.5 4.5h-1"/><path class="d" d="M8.3 21.2h-1a4.5 4.5 0 0 1-4.5-4.5v-1"/><circle class="e soft" cx="12" cy="12" r="3.7"/>'],
   reader: ['Reader', 'Just the article. Nothing else.', ['No ads, no menus.', 'Pick the font, size, width and colour.'], '⌥ ⌘ R', ['assets/features/reader.mp4', 1520, 968],
     '<path class="a" d="M4.5 5.3h15"/><path class="b" d="M4.5 9.8h15"/><path class="c" d="M4.5 14.3h15"/><path class="d" d="M4.5 18.8h7.5"/>'],
@@ -46,7 +46,7 @@ const FEATURES = {
     '<path class="a" d="M2.8 12h11.4M10.3 7.2l3.9 3.9a1.3 1.3 0 0 1 0 1.8l-3.9 3.9"/><path class="b fat" d="M20.3 7v10"/>'],
   translate: ['Translate', 'Read any page in your language.', ['One button in the toolbar.', 'Translated on your Mac, on macOS 15 and later.'], '', ['releases/0.1.38/translate.mp4', 1520, 968],
     '<path class="a" d="M2.6 18.6l3.5-9.9c.3-.9 1.5-.9 1.8 0l3.5 9.9M4 15.2h6"/><path class="b" d="M13.2 7.8h8.4M17.4 5.2v2.6M19.9 8c-.7 4-3 7.3-6.2 9.5M14.8 11.3c1.1 2.7 3.3 4.9 6.2 6.3"/>'],
-  library: ['Library', 'Everything you saved, one swipe away.', ['Media, downloads, easels, boosts and archived tabs.', 'Swipe past your first space to open it.'], '⇧ ⌘ L', ['features/library.mp4', 1520, 968],
+  library: ['Library', 'Everything you saved, one swipe away.', ['Media, downloads, easels, boosts and archived tabs.', 'Swipe past your first space to open it.'], '⇧ ⌘ L', ['assets/features/library.mp4', 1520, 968],
     '<rect class="soft" x="2" y="4" width="4.2" height="16" rx="2.1"/><rect class="soft" x="9" y="4" width="4.2" height="16" rx="2.1"/><g class="a"><rect class="soft" x="16.6" y="4.2" width="4.2" height="15.6" rx="2.1" transform="rotate(-10)"/></g>'],
 
   'web-apps': ['Websites as apps', 'Any site, in its own window and your Dock.', ['Type “install app” in the command bar.', 'Links to other sites open back in Cra.'], '', ['releases/0.1.64/web-apps.mp4', 1520, 968],
@@ -55,9 +55,9 @@ const FEATURES = {
     '<g class="a"><path class="soft" d="M10.8 3.5a8.7 8.7 0 1 0 9.7 9.7c.1-.9-.9-1.4-1.6-.900a6 6 0 0 1-7.9-.900 6 6 0 0 1 .7-6.3c.5-.7 0-1.7-.9-1.6z"/><path class="fine" d="M6.3 13.3c.5.7 1.5.7 2 0"/></g><path class="b" d="M18 3v4M16 5h4"/>'],
   'sidebar-right': ['Sidebar on the right', 'The whole layout, in a mirror.', ['Settings ▸ General ▸ Sidebar on the right.', 'Drag its edge to make it wider.'], '', ['assets/features/sidebar-right.mp4', 1520, 968],
     '<rect class="soft" x="2" y="4" width="20" height="16" rx="5.6"/><rect class="a fill" x="14.2" y="7.2" width="4.6" height="9.6" rx="2.2"/>'],
-  'rss-live-folders': ['RSS live folders', 'New posts, waiting in the sidebar.', ['Paste a site and Cra finds its feed.', 'Choose how many posts it keeps.'], '', ['releases/0.1.60/rss-folder.mp4', 1520, 968],
+  'rss-live-folders': ['RSS live folders', 'New posts, waiting in the sidebar.', ['Paste a site and Cra finds its feed.', 'Choose how many posts it keeps.'], '', ['assets/features/rss-folder.mp4', 1520, 968],
     '<circle class="fill" cx="5.7" cy="18.3" r="2.5"/><path class="a" d="M4.2 11a8.8 8.8 0 0 1 8.8 8.8"/><path class="b" d="M4.2 4.2a15.6 15.6 0 0 1 15.6 15.6"/>'],
-  'notify-me': ['Notify Me', 'Know when a page changes.', ['A price, a date, a ticket: say what to watch.', 'Cra checks it in the background.'], '', ['releases/0.1.65/notify-me.mp4', 1520, 968],
+  'notify-me': ['Notify Me', 'Know when a page changes.', ['A price, a date, a ticket: say what to watch.', 'Cra checks it in the background.'], '', ['assets/features/notify-me.mp4', 1520, 968],
     '<g class="a"><path class="soft" d="M12 2.8a6.4 6.4 0 0 0-6.4 6.4v2.5c0 .9-.3 1.7-.8 2.4l-.5.7c-.9 1.2 0 2.9 1.5 2.9h12.4c1.5 0 2.4-1.7 1.5-2.9l-.5-.7c-.5-.7-.8-1.5-.8-2.4V9.2A6.4 6.4 0 0 0 12 2.8z"/><path d="M9.9 10v.01M14.1 10v.01"/><path class="fine" d="M10.7 12.9c.8.7 1.8.7 2.6 0"/><path class="b" d="M10 21c1.1.9 2.9.9 4 0"/></g>'],
   'tab-colors': ['A colour for a tab', 'Find the one you need at a glance.', ['Right-click a tab and pick its colour.', 'Turn it on in Settings ▸ Design ▸ Sidebar.'], '', ['assets/features/tab-colors.mp4', 1520, 968],
     '<rect x="2" y="2.3" width="20" height="4" rx="2" opacity=".45"/><rect class="a fill" x="1" y="9" width="22" height="6" rx="3"/><rect x="2" y="17.7" width="20" height="4" rx="2" opacity=".45"/>'],
@@ -79,7 +79,7 @@ const clipOf = (id, whole) => {
   const media = file.endsWith('.png')
     ? `<img src="${MEDIA(file)}" alt="${name} in Cra’s settings" loading="lazy">`
     : `<video src="${MEDIA(file)}" muted loop playsinline controls preload="none"${file.startsWith('assets/') ? ` poster="${MEDIA(file.replace('.mp4', '.jpg'))}"` : ''} aria-label="${name} in Cra"></video>`;
-  return `<div class="clip" style="aspect-ratio:${whole ? `${w}/${h}` : '1520/968'}${!whole && id === 'now-playing' ? ';--y:-93' : ''}">${media}</div>`;
+  return `<div class="clip" style="aspect-ratio:${whole ? `${w}/${h}` : '1520/968'}">${media}</div>`;
 };
 const row = id => `<li><button type="button" class="more-card" data-peek="${id}">${icon(id)}<span><b>${FEATURES[id][0]}</b>${FEATURES[id][1]}</span></button></li>`;
 // An oval seal on the corner of a clip: a sticker from assets/selos, with the paper it is printed on behind it

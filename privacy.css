@@ -20,6 +20,7 @@
 .pv-text table{width:100%;margin-top:26px;border-collapse:collapse;font-size:15px;line-height:1.5;color:#5f5f68;text-align:left}
 .pv-text :is(th,td){width:50%;padding:13px 24px 13px 4px;border-bottom:1px solid #3139fb26;vertical-align:top}
 .pv-text th{color:#111;font:700 15px var(--display)}
+.hush{margin-top:28px}.hush img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 18px 50px #0b0f5e2e}.hush figcaption{margin-top:12px;font-size:15px;color:#696969}
 /* Cra's one switch, to try here */
 .flip{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;margin-top:22px;padding:16px 18px;border:1.5px solid var(--blue);border-radius:14px;background:none;color:var(--blue);font:700 17px var(--display);letter-spacing:-.01em;text-align:left;cursor:pointer;touch-action:manipulation;transition:background .25s}
 .flip i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:#c9cad8;transition:background .25s}

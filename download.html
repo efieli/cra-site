@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Cra</title>
+<meta name="description" content="Download Cra for Mac: free, open source, for macOS 14 and later. Also for Intel Macs, iPhone and iPad.">
+<meta name="theme-color" content="#3139fb">
+<meta property="og:title" content="Download Cra">
+<meta property="og:description" content="Download Cra for Mac: free, open source, for macOS 14 and later. Also for Intel Macs, iPhone and iPad.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="cra-kick.js" defer></script>
+<script src="download.js" defer></script>
+</head>
+<body class="dawn">
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="arcs" viewBox="0 0 64 64">
+    <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
+  </symbol>
+  <!-- Cra's Candy colors, drawn by Provok (assets/icons/LICENSE.txt) -->
+  <linearGradient id="candy-a" gradientUnits="userSpaceOnUse" x1="48.6" y1="48.6" x2="15.4" y2="36.2"><stop stop-color="#9a5cea"/><stop offset="1" stop-color="#725ade"/></linearGradient><linearGradient id="candy-b" gradientUnits="userSpaceOnUse" x1="14.2" y1="42.3" x2="34.9" y2="17.9"><stop stop-color="#ffa296"/><stop offset="1" stop-color="#ff7e72"/></linearGradient><linearGradient id="candy-c" gradientUnits="userSpaceOnUse" x1="21.5" y1="49.2" x2="10.9" y2="34.7"><stop offset=".15" stop-color="#4a3cf2"/><stop offset=".85" stop-color="#9a55f2"/></linearGradient><linearGradient id="candy-d" gradientUnits="userSpaceOnUse" x1="24.2" y1="13.9" x2="46.1" y2="23.6"><stop offset=".22" stop-color="#ff5e6e"/><stop offset=".55" stop-color="#ff7ea4"/><stop offset="1" stop-color="#ff7eba"/></linearGradient>
+  <symbol id="mark" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
+      <g stroke-width="12"><path stroke="url(#candy-a)" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="url(#candy-b)" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="url(#candy-c)" d="M15 37.8A18 18 0 0 0 19.3 44.7"/><path stroke="url(#candy-d)" d="M43.08 17.82A18 18 0 0 0 29.7 14.15"/></g>
+    </g>
+  </symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top grain">
+  <div class="top-in">
+    <nav aria-label="Primary">
+      <a class="home" href="./" aria-label="Cra home"><svg><use href="#mark"/></svg></a>
+      <div class="links" id="links">
+        <a href="whats-new.html">What’s New</a>
+        <a href="features.html">Features</a>
+        <a href="iphone.html">iPhone</a>
+        <a href="move-from-arc.html">Move from Arc</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://crabrowser.app/blog">Blog</a>
+      </div>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  </div>
+</header>
+<script>
+/* The menu starts as the last page left it; script.js settles it from there */
+try {
+  const [scrolled, drop] = JSON.parse(sessionStorage.menu), links = document.getElementById('links');
+  document.body.classList.add('arriving');
+  document.body.classList.toggle('scrolled', scrolled);
+  if (drop) { document.body.style.setProperty('--drop', drop + 'px'); links.classList.add('open'); links.closest('.top').classList.add('opened'); }
+} catch {}
+</script>
+
+<main id="main">
+<section class="get">
+  <div class="fan" id="fan" role="slider" tabindex="0" aria-label="App icon" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1" aria-valuetext="Candy"><span class="app-icon"><img src="assets/icons/candy.jpg" alt="" width="330" height="330" draggable="false"></span><output aria-hidden="true"></output></div>
+  <h1 class="turns"><span>Not going anywhere.&#10;No, really.</span><span aria-hidden="true">Download it.&#10;Keep it.</span><span aria-hidden="true">Still here tomorrow.&#10;And the day after.</span><span aria-hidden="true">Love at&#10;first tab.</span><span aria-hidden="true">Move in today.&#10;Stay for good.</span><span aria-hidden="true">Go on,&#10;get attached.</span></h1>
+  <p>Cra is free, open source and built by over 120 people. Nobody gets to pack it up.</p>
+  <a class="btn wide" id="get" href="https://github.com/crabrowser/cra/releases/latest/download/Cra.dmg"><svg><use href="#apple"/></svg><span>Download Cra for Mac</span></a>
+  <small id="needs">Apple silicon, macOS 14 and later</small>
+  <h2 class="rule">Also available on</h2>
+  <div class="also">
+    <a href="https://github.com/crabrowser/cra/releases/latest/download/Cra-Intel.dmg"><svg aria-hidden="true"><use href="#mark"/></svg><span><b>Intel Macs</b><span class="dash">Download</span></span></a>
+    <a href="https://apps.apple.com/app/id6834101298"><i><svg aria-hidden="true"><use href="#mark"/></svg></i><span><b>iPhone and iPad</b><span class="dash">Get it in the App Store →</span></span></a>
+  </div>
+  <p class="rule brew"><button class="dash" type="button" id="brew">Or paste <code>brew install --cask cra</code></button></p>
+</section>
+</main>
+
+<footer class="deep">
+  <div class="foot">
+    <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
+    <nav aria-label="Product"><h3>Product</h3>
+      <a href="download.html">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+    <nav aria-label="Resources"><h3>Resources</h3>
+      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
+    <nav aria-label="Project"><h3>Project</h3>
+      <a href="https://crabrowser.app/support">Support Cra</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="./#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
+    <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
+  </div>
+</footer>
+</body>
+</html>

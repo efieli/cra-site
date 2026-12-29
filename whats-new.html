@@ -36,10 +36,12 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash &&
   <symbol id="arcs" viewBox="0 0 64 64">
     <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
   </symbol>
+  <!-- Cra's Candy colors, drawn by Provok (assets/icons/LICENSE.txt) -->
+  <linearGradient id="candy-a" gradientUnits="userSpaceOnUse" x1="48.6" y1="48.6" x2="15.4" y2="36.2"><stop stop-color="#9a5cea"/><stop offset="1" stop-color="#725ade"/></linearGradient><linearGradient id="candy-b" gradientUnits="userSpaceOnUse" x1="14.2" y1="42.3" x2="34.9" y2="17.9"><stop stop-color="#ffa296"/><stop offset="1" stop-color="#ff7e72"/></linearGradient><linearGradient id="candy-c" gradientUnits="userSpaceOnUse" x1="21.5" y1="49.2" x2="10.9" y2="34.7"><stop offset=".15" stop-color="#4a3cf2"/><stop offset=".85" stop-color="#9a55f2"/></linearGradient><linearGradient id="candy-d" gradientUnits="userSpaceOnUse" x1="24.2" y1="13.9" x2="46.1" y2="23.6"><stop offset=".22" stop-color="#ff5e6e"/><stop offset=".55" stop-color="#ff7ea4"/><stop offset="1" stop-color="#ff7eba"/></linearGradient>
   <symbol id="mark" viewBox="0 0 64 64">
     <g fill="none" stroke-linecap="round">
       <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
-      <g stroke-width="12"><path stroke="#f6c34a" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="#4fbe7e" d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path stroke="#f0574f" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="#3f6df5" d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g>
+      <g stroke-width="12"><path stroke="url(#candy-a)" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="url(#candy-b)" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="url(#candy-c)" d="M15 37.8A18 18 0 0 0 19.3 44.7"/><path stroke="url(#candy-d)" d="M43.08 17.82A18 18 0 0 0 29.7 14.15"/></g>
     </g>
   </symbol>
   <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
@@ -60,7 +62,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash &&
       </div>
     </nav>
     <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-    <a class="btn small" href="https://crabrowser.app/download">Download Cra for Mac</a>
+    <a class="btn small" href="download.html">Download Cra for Mac</a>
   </div>
 </header>
 <script>
@@ -86,7 +88,7 @@ try {
   <p class="when"><time datetime="2026-12-28">28 December 2026</time></p>
 <!-- /top -->
   <div class="stage hero-stage"><!-- film -->
-<div class="clip" data-clip="news" style="aspect-ratio:1520/968"><video src="https://crabrowser.app/releases/1.0.7/lock-space.mp4" poster="https://crabrowser.app/releases/1.0.7/lock-space.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="A dialog asks to lock the Studio Space. A click on Lock Space hides its favorites, tabs and page behind a lock, and a click on Unlock in the sidebar brings them all back."></video></div>
+<div class="clip" data-clip="news" style="aspect-ratio:1520/968"><video src="assets/features/lock-space.mp4" poster="assets/features/lock-space.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="A dialog asks to lock the Studio Space. A click on Lock Space hides its favorites, tabs and page behind a lock, and a click on Unlock brings them all back."></video></div>
 <!-- /film --></div>
 </section>
 
@@ -128,8 +130,8 @@ try {
   <h2>Fresh out of the oven.</h2>
   <ul class="stage wall">
     <!-- news -->
-<li class="show"><div class="clip" style="aspect-ratio:1520/968"><video src="https://crabrowser.app/releases/1.0.7/extension-order.mp4" poster="https://crabrowser.app/releases/1.0.7/extension-order.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="In the toolbar, the pointer drags the first of five pinned extensions to the fourth place and the last one to the front, and the others slide aside to make room"></video></div><div class="said"><b>Pinned extensions in your order</b><p>Drag a pinned extension to another place and the others move aside. The keys ⌥← and ⌥→ move it too.</p><p class="by">Thank you, Vivian Tran and golfettina, for <a href="https://github.com/crabrowser/cra/discussions/1836">Discussion #1836</a> and PR <a href="https://github.com/crabrowser/cra/issues/2860">#2860</a>.</p></div></li>
-    <li class="show"><div class="clip" style="aspect-ratio:1520/968"><video src="https://crabrowser.app/releases/1.0.7/artwork-player.mp4" poster="https://crabrowser.app/releases/1.0.7/artwork-player.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="The pointer rests on the player at the bottom of the sidebar, which opens with the song’s cover, its clock and centred buttons. A click on Next plays the next song with its own cover, and the player folds again"></video></div><div class="said"><b>A smoother artwork player</b><p>The artwork player opens as the plain one does, has its buttons in the middle, and stays when a site moves on to its next song.</p><p class="by">Thank you, Aviral katiyar, for <a href="https://github.com/crabrowser/cra/issues/2878">#2878</a>.</p></div></li>
+<li class="show"><div class="clip" style="aspect-ratio:1520/968"><video src="assets/features/extension-order.mp4" poster="assets/features/extension-order.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="In the toolbar, the pointer drags the last of five pinned extensions to the front, and the others slide aside to make room"></video></div><div class="said"><b>Pinned extensions in your order</b><p>Drag a pinned extension to another place and the others move aside. The keys ⌥← and ⌥→ move it too.</p><p class="by">Thank you, Vivian Tran and golfettina, for <a href="https://github.com/crabrowser/cra/discussions/1836">Discussion #1836</a> and PR <a href="https://github.com/crabrowser/cra/issues/2860">#2860</a>.</p></div></li>
+    <li class="show"><div class="clip" style="aspect-ratio:1520/968"><video src="assets/features/artwork-player.mp4" poster="assets/features/artwork-player.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="A click on the player at the bottom of the sidebar opens it with the song’s cover, a painting by Hilma af Klint, its clock and centred buttons. A click on Next plays the next song with its own cover, and the player folds again"></video></div><div class="said"><b>A smoother artwork player</b><p>The artwork player opens as the plain one does, has its buttons in the middle, and stays when a site moves on to its next song.</p><p class="by">Thank you, Aviral katiyar, for <a href="https://github.com/crabrowser/cra/issues/2878">#2878</a>.</p></div></li>
     <li class="show"><div class="clip" style="aspect-ratio:1520/968"><video src="https://crabrowser.app/releases/1.0.7/glass-buttons.mp4" poster="https://crabrowser.app/releases/1.0.7/glass-buttons.jpg" width="1520" height="968" muted loop playsinline controls preload="none" aria-label="A click in Settings turns on Liquid Glass sidebar buttons. Settings closes, and the sidebar’s back and reload buttons, Library, the row of Spaces and the plus sit on glass"></video></div><div class="said"><b>Liquid Glass on the sidebar’s buttons</b><p>Back, forward, reload, Library and the row of Spaces can be Liquid Glass too. It’s off until you turn it on in Settings ▸ Design ▸ Sidebar, with Liquid Glass sidebar controls on.</p><p class="by">Thank you, Clément Knoderer, for <a href="https://github.com/crabrowser/cra/discussions/2900">Discussion #2900</a> and PR <a href="https://github.com/crabrowser/cra/issues/2945">#2945</a>.</p></div></li>
     <li class="show"><div class="clip" style="aspect-ratio:1520/968"><img src="https://crabrowser.app/releases/1.0.7/dialog-colours.webp" width="1520" height="968" loading="lazy" alt="The same dialog, Quit Cra?, in four Spaces: navy in Studio, purple in Personal, green in Weekend and amber in Reading"></div><div class="said"><b>Dialogs in the Space’s colour</b><p>Cra’s dialogs can take the colour of the Space you’re in. It’s off until you turn it on in Settings ▸ Design ▸ Command Bar.</p><p class="by">Thank you, Abrar Zha, for <a href="https://github.com/crabrowser/cra/discussions/1571">Discussion #1571</a>.</p></div></li>
     <li class="show"><div class="clip" style="aspect-ratio:1520/968"><img src="https://crabrowser.app/releases/1.0.7/traffic-rule.webp" width="1520" height="968" loading="lazy" alt="Air Traffic Control in Settings: one rule opens github.com, linear.app and figma.com in the Studio Space, and a second opens airbnb.com and booking.com in Weekend"></div><div class="said"><b>Several addresses in one rule</b><p>One Air Traffic Control rule can now send several addresses to the same Space.</p><p class="by">Thank you, Paolo Insogna, for <a href="https://github.com/crabrowser/cra/issues/2648">#2648</a> and PR <a href="https://github.com/crabrowser/cra/issues/2726">#2726</a>.</p></div></li>
@@ -248,12 +250,12 @@ try {
 <footer class="grain">
   <div class="final">
     <h2>Make <em>yourself</em> at home again</h2>
-    <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
+    <a class="btn" href="download.html"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
   </div>
   <div class="foot">
     <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
     <nav aria-label="Product"><h3>Product</h3>
-      <a href="https://crabrowser.app/download">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+      <a href="download.html">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
     <nav aria-label="Resources"><h3>Resources</h3>
       <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
     <nav aria-label="Project"><h3>Project</h3>

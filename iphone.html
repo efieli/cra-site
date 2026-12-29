@@ -16,17 +16,19 @@
 <script src="cra-kick.js" defer></script>
 <script src="iphone.js" defer></script>
 </head>
-<body>
+<body class="dawn">
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="arcs" viewBox="0 0 64 64">
     <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
   </symbol>
+  <!-- Cra's Candy colors, drawn by Provok (assets/icons/LICENSE.txt) -->
+  <linearGradient id="candy-a" gradientUnits="userSpaceOnUse" x1="48.6" y1="48.6" x2="15.4" y2="36.2"><stop stop-color="#9a5cea"/><stop offset="1" stop-color="#725ade"/></linearGradient><linearGradient id="candy-b" gradientUnits="userSpaceOnUse" x1="14.2" y1="42.3" x2="34.9" y2="17.9"><stop stop-color="#ffa296"/><stop offset="1" stop-color="#ff7e72"/></linearGradient><linearGradient id="candy-c" gradientUnits="userSpaceOnUse" x1="21.5" y1="49.2" x2="10.9" y2="34.7"><stop offset=".15" stop-color="#4a3cf2"/><stop offset=".85" stop-color="#9a55f2"/></linearGradient><linearGradient id="candy-d" gradientUnits="userSpaceOnUse" x1="24.2" y1="13.9" x2="46.1" y2="23.6"><stop offset=".22" stop-color="#ff5e6e"/><stop offset=".55" stop-color="#ff7ea4"/><stop offset="1" stop-color="#ff7eba"/></linearGradient>
   <symbol id="mark" viewBox="0 0 64 64">
     <g fill="none" stroke-linecap="round">
       <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
-      <g stroke-width="12"><path stroke="#f6c34a" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="#4fbe7e" d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path stroke="#f0574f" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="#3f6df5" d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g>
+      <g stroke-width="12"><path stroke="url(#candy-a)" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="url(#candy-b)" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="url(#candy-c)" d="M15 37.8A18 18 0 0 0 19.3 44.7"/><path stroke="url(#candy-d)" d="M43.08 17.82A18 18 0 0 0 29.7 14.15"/></g>
     </g>
   </symbol>
   <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
@@ -47,7 +49,7 @@
       </div>
     </nav>
     <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-    <a class="btn small" href="https://crabrowser.app/download">Download Cra for Mac</a>
+    <a class="btn small" href="download.html">Download Cra for Mac</a>
   </div>
 </header>
 <script>
@@ -61,7 +63,7 @@ try {
 </script>
 
 <main id="main">
-<section class="hero grain togo">
+<section class="hero togo">
   <h1><span>Cra, to go.</span></h1>
   <p class="lead">Everything you love about Cra, minus the desk.</p>
   <div class="cta"><a class="btn dark" href="https://apps.apple.com/app/id6834101298"><svg><use href="#phone"/></svg>Download Cra for iPhone</a></div>
@@ -79,17 +81,17 @@ try {
 <section class="ticker" aria-label="What Cra for iPhone comes with">
   <div class="rail"><div class="track">
     <ul>
-      <li class="key">Pinch to summarize</li>
-      <li class="key">Browse for Me</li>
-      <li class="key">No ads</li>
-      <li class="key">No account</li>
-      <li class="key">Your Mac’s spaces</li>
-      <li class="key">Voice search</li>
-      <li class="key">Passkeys</li>
-      <li class="key">Widgets</li>
-      <li class="key">iPad</li>
-      <li class="key">Face ID for spaces</li>
-      <li class="key">Zero trackers</li>
+      <li class="key">Pinch to summarize<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Browse for Me<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">No ads<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">No account<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Your Mac’s spaces<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Voice search<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Passkeys<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Widgets<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">iPad<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Face ID for spaces<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
+      <li class="key">Zero trackers<svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
     </ul>
   </div></div>
 </section>
@@ -115,7 +117,7 @@ try {
 </section>
 
 <section class="feature" id="both">
-  <h2>Pin it on the bus. Find it on your desk.</h2>
+  <h2>Start on the couch. Finish at your desk.</h2>
   <p>Your spaces travel through your own iCloud. No account, no luggage.</p>
   <div class="stage pair"><div class="mv-win" aria-hidden="true"><div class="mv-in"><i class="mv-colour"></i>
       <div class="mv-side">
@@ -170,7 +172,7 @@ try {
   <div class="foot">
     <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
     <nav aria-label="Product"><h3>Product</h3>
-      <a href="https://crabrowser.app/download">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+      <a href="download.html">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
     <nav aria-label="Resources"><h3>Resources</h3>
       <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
     <nav aria-label="Project"><h3>Project</h3>
