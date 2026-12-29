@@ -14,8 +14,10 @@
   --wave-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='10'%3E%3Cpath d='M0 10V3c4.25 0 4.25 4 8.5 4s4.25-4 8.5-4V10z' fill='%23fffcec'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:110px}
-body{font-family:var(--body);color:#111;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* Pulled past its top or its end, the page shows more of the blue it starts and ends with, not white */
+html{scroll-behavior:smooth;scroll-padding-top:110px;background:var(--blue) url(assets/grain.png)}
+html:where(:has(>.sky)){background:#2f3bf0}
+body{font-family:var(--body);color:#111;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip;isolation:isolate}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid #f6c34a;outline-offset:3px;border-radius:8px}
 .defs{position:absolute}
@@ -176,12 +178,12 @@ blockquote a:hover{background:var(--blue);color:var(--cream)}
 /* features page */
 .lead{font-size:17px;line-height:1.5;margin-top:22px}
 .clip{position:relative;overflow:hidden;border-radius:14px;background:#dcdcfa;box-shadow:0 22px 60px #1a1a4033}
+.clip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.clip :is(video,img){-webkit-touch-callout:none;-webkit-user-drag:none}
 .clip video{position:absolute;left:calc(var(--x,0)*1%);top:calc(var(--y,0)*1%);width:calc(var(--z,1)*100%);height:auto;display:block}
 .hero-stage .clip{box-shadow:none}
 .hold{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:#14143c99;color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}
 .hold svg{width:14px;height:14px}
-/* With a mouse it stays out of sight; the keyboard finds it, and a phone, where nothing hovers, always shows it */
-@media(hover:none){.hold{opacity:.7;pointer-events:auto}}
+/* It stays out of sight; the keyboard finds it */
 .hold:focus-visible,.hold.paused{opacity:1;pointer-events:auto}
 .hero-stage .hold{bottom:auto;top:12px}
 kbd{display:inline-block;min-width:1.75em;padding:.1em .45em;margin-right:.25em;border:1.5px solid;border-radius:6px;font:600 .8em/1.45 -apple-system,system-ui,sans-serif;text-align:center;color:var(--blue)}
@@ -216,7 +218,8 @@ figcaption .learn{display:block;width:max-content;margin-top:8px;font-size:16px}
 .wall{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:44px 28px;text-align:left}
 .wall[hidden]{display:none}
 .wall.three{grid-template-columns:repeat(3,1fr)}
-.feature .picks{margin-top:54px;row-gap:64px}
+.feature .picks{margin-top:44px;row-gap:64px}
+#loved h3{padding-top:54px;font:800 34px/1.1 var(--display);letter-spacing:-.04em;color:var(--blue)}#loved.growing{overflow-y:clip}
 .wall+.learn{margin-top:40px}
 .show{min-width:0}.show .clip{margin-bottom:10px}
 .clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
@@ -334,6 +337,9 @@ button.more-card{width:calc(100% + 24px);padding:12px}button.more-card:hover{bac
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
 ::view-transition-group(pane){filter:drop-shadow(0 .8px 4px #0003)}
 .peek-page{position:relative;flex:1;overflow:hidden auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+/* The same past the top and the end of a Peek */
+.peek-page::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 3px);height:100vh;background:var(--blue) url(assets/grain.png)}
+.peek-foot{box-shadow:0 100vh 0 100vh var(--blue)}
 /* The clip on blue, the words on white, the tip on cream, a wave between each */
 /* The blue ends in the wave itself, so the wave also cuts the foot of the clip, 30px of it, as at the top of the page */
 .peek-show{position:relative;z-index:1;flex:none;margin-bottom:-10px;padding:34px 32px 10px;background:var(--blue) url(assets/grain.png);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x}
@@ -347,6 +353,10 @@ main:has(#extras) .clip{cursor:pointer}
 .peek-frame .clip{cursor:var(--bigger)}
 .solo[open]{display:grid;place-items:center}
 .solo-veil{position:absolute;inset:0;background:#d9d8fbd9}
+/* Held: the clip closer, around the finger (peek.js) */
+.loupe{position:fixed;inset:0;z-index:60;overflow:hidden;touch-action:none;pointer-events:none}
+.loupe canvas{position:absolute;left:0;top:0;transform-origin:0 0;background:#dcdcfa 0 0/100% 100%;will-change:transform}
+@media(hover:none){.solo{touch-action:none}}
 .solo-box{position:relative;width:min(100vw - 120px,(100vh - 24px)*var(--ratio))}
 .solo-card:focus{outline:0}.solo-card .clip{border-radius:16px;box-shadow:0 0 0 1px #0a0a5a14,0 24px 80px #0a0a5a80}
 .solo .clip:not(:has(video[controls])){cursor:var(--smaller)}

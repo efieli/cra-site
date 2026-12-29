@@ -121,22 +121,57 @@ peel($('#not-in-arc'));
 })();
 
 let picks = [];
-// The question. What you pick moves to the top of the page, each beside something Arc never had, chosen by it.
+// The question. What you pick brings something Arc never had, chosen by it.
 (() => {
-  const form = $('#ask'), out = $('#picks'), again = $('#again'), KEY = 'cra-picks';
+  const form = $('#ask'), out = $('#picks'), loved = $('#loved'), again = $('#again'), KEY = 'cra-picks';
+  let growing = null;
   try { picks = JSON.parse(localStorage.getItem(KEY) || '[]').filter(id => ASK.includes(id)); } catch {}
   form.innerHTML = ASK.map(id => `<button type="button" class="chip" data-id="${id}">${icon(id)}${FEATURES[id][0]}</button>`).join('');
-  const show = () => {
-    const used = new Set(), html = picks.map(id => {
-      const pal = [...LOVED[id], ...NOT_IN_ARC].find(other => !used.has(other));
-      used.add(pal);
-      // With more picks than new things, the last ones sit side by side
-      return card(id, seal('like', 'You love')) + (pal ? card(pal, seal('not-in-arc', 'Only in Cra, not in Arc'), `Loved ${FEATURES[id][0]}? `) : '');
+  // Each pick brings one thing, the first picked choosing first; the latest comes first
+  const chosen = () => {
+    const used = new Map();
+    [...picks].reverse().forEach(id => { const pal = [...LOVED[id], ...NOT_IN_ARC].find(other => !used.has(other)); if (pal) used.set(pal, id); });
+    return [...used].reverse();
+  };
+  const show = quick => {
+    const want = chosen(), old = new Map([...out.children].filter(li => !li.inert).map(li => [li.dataset.id, li]));
+    const move = !quick && !calm, high = loved.hidden ? 0 : loved.offsetHeight;
+    const were = new Map([...old].map(([id, li]) => [id, [li.offsetLeft, li.offsetTop]])), fresh = [];
+    growing?.cancel();
+    if (want.length) loved.hidden = false;
+    // Those that stay keep playing; only the new ones are made
+    const list = want.map(([id, from]) => {
+      let li = old.get(id);
+      if (!li) {
+        const box = document.createElement('ul');
+        box.innerHTML = card(id, seal('not-in-arc', 'Only in Cra, not in Arc'), '<span class="because"></span>');
+        li = box.firstChild;
+        li.dataset.id = id;
+        clips(li);
+        peel(li);
+        fresh.push(li);
+      }
+      old.delete(id);
+      $('.because', li).textContent = `Loved ${FEATURES[from][0]}? `;
+      return li;
     });
-    out.innerHTML = html.join('');
-    out.hidden = again.hidden = !picks.length;
-    clips(out);
-    peel(out);
+    // The last ones fold away with their title still over them
+    if (want.length || !move) [...old.values()].forEach(li => li.remove());
+    list.forEach((li, i) => { if (out.children[i] !== li) out.insertBefore(li, out.children[i] || null); });
+    if (move) {
+      const ease = 'cubic-bezier(.2,.8,.2,1)', tall = want.length ? loved.offsetHeight : 0;
+      if (tall !== high) {
+        loved.classList.add('growing');
+        const run = growing = loved.animate([{ height: `${high}px`, opacity: high ? 1 : 0 }, { height: `${tall}px`, opacity: tall ? 1 : 0 }], { duration: 520, easing: ease });
+        run.onfinish = run.oncancel = () => { if (growing !== run) return; growing = null; loved.classList.remove('growing'); if (!picks.length) { loved.hidden = true; out.innerHTML = ''; } };
+      }
+      list.forEach(li => {
+        const was = were.get(li.dataset.id), x = was && was[0] - li.offsetLeft, y = was && was[1] - li.offsetTop;
+        if (x || y) li.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 520, easing: ease });
+      });
+      fresh.forEach((li, i) => li.animate([{ opacity: 0, translate: '0 28px', scale: .96 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 480, delay: 120 + i * 70, easing: ease, fill: 'backwards' }));
+    } else loved.hidden = !want.length;
+    again.hidden = !picks.length;
     $$('.chip', form).forEach(chip => chip.setAttribute('aria-pressed', picks.includes(chip.dataset.id)));
     $('#count').textContent = picks.length ? `${picks.length} picked. See what’s new for you below.` : '';
     try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {}
@@ -149,7 +184,7 @@ let picks = [];
     show();
   });
   again.addEventListener('click', () => { picks = []; show(); $('.chip', form).focus({ preventScroll: true }); });
-  show();
+  show(true);
 })();
 
 const SHARE = svg('<path d="M8 10V2M5 4.500L8 1.500l3 3M4.500 7H3v7.500h10V7h-1.500"/>');

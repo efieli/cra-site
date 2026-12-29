@@ -65,7 +65,7 @@ const wake = (box, tall) => {
 const point = box => {
   const show = $('.peek-show', box), frame = $('.peek-frame', box);
   if (calm || !$('.clip', frame)) return;
-  frame.insertAdjacentHTML('beforeend', `<span class="peek-hint see" aria-hidden="true"><span>${hovers ? 'Click' : 'Tap'} to <br>see it bigger</span>${arrow('over', 89)}${arrow('down', 46)}</span>`);
+  frame.insertAdjacentHTML('beforeend', `<span class="peek-hint see" aria-hidden="true"><span>${hovers ? 'Click' : 'Hold'} to <br>see it bigger</span>${arrow('over', 89)}${arrow('down', 46)}</span>`);
   ripple(frame);
   const fit = () => show.classList.toggle('above', frame.offsetLeft < 140);
   new ResizeObserver(fit).observe(show);
@@ -105,6 +105,48 @@ const Trail = (() => {
     },
   };
 })();
+
+// One finger pulling something up or down until it closes. `grab(event)` says whether it can be pulled at all, and then which
+// way (1 down, -1 up); `parts()` are what moves with the finger, and `let_go()` closes it from where it is.
+const pull = (box, { grab, parts, let_go, moved }) => {
+  let hold = null;
+  const put = (y, back) => parts().forEach(el => {
+    el.style.transition = back ? 'transform .3s cubic-bezier(.2,.9,.3,1)' : '';
+    el.style.transform = y ? `translateY(${y}px)` : back ? 'translateY(0px)' : '';
+  });
+  box.addEventListener('touchstart', e => {
+    if (hold?.on) { put(0, true); moved?.(0); }
+    const can = e.touches.length === 1 && !zoomed && grab(e), { clientX: x, clientY: y } = e.touches[0];
+    hold = can ? { can, x, y, on: false, dy: 0, last: y, at: e.timeStamp, speed: 0 } : null;
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!hold || zoomed) return;
+    const { clientX: x, clientY: y } = e.touches[0], dx = x - hold.x, dy = y - hold.y;
+    if (!hold.on) {
+      if (!dx && !dy) return;
+      // The first move decides whose finger it is: the page's own scroll, or this
+      if (!e.cancelable || Math.abs(dx) > Math.abs(dy) || !hold.can(Math.sign(dy))) { hold = null; return; }
+      hold.on = true;
+    }
+    e.preventDefault();
+    const time = e.timeStamp - hold.at;
+    if (time > 0) { hold.speed = .6 * (y - hold.last) / time + .4 * hold.speed; hold.last = y; hold.at = e.timeStamp; }
+    hold.dy = dy;
+    // It gives a little less the further it goes
+    const far = Math.sign(dy) * 420 * (1 - Math.exp(-Math.abs(dy) / 420));
+    put(far);
+    moved?.(far);
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(type => box.addEventListener(type, e => {
+    const was = hold;
+    hold = null;
+    if (!was?.on) return;
+    const far = Math.abs(was.dy), fast = e.timeStamp - was.at < 80 && was.speed * Math.sign(was.dy) > .5;
+    if (type === 'touchend' && (far > 120 || far > 36 && fast)) return let_go();
+    put(0, true);
+    moved?.(0);
+  }));
+};
 
 // Peek: the card grows out of what you clicked, on Cra's spring, and closes by zooming
 // out, whole, to the middle of it. The page behind fades to 30 %
@@ -262,7 +304,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
   const expand = () => {
     peek.classList.add('whole');
     // Its buttons are gone from the side now, so an arrow shows where the one that closes it went
-    $('.peek-page:not(.going) .peek-show', peek).insertAdjacentHTML('beforeend', `<span class="peek-hint" data-close aria-hidden="true">Click here to close the Peek${arrow('up', 58)}</span>`);
+    $('.peek-page:not(.going) .peek-show', peek).insertAdjacentHTML('beforeend', `<span class="peek-hint" data-close aria-hidden="true">${hovers ? 'Click' : 'Tap'} here to close the Peek${arrow('up', 58)}</span>`);
     ripple($('.peek-hint[data-close]', peek));
     calm || $('.peek-card', peek).animate([{ scale: 1, easing: 'ease-out' }, { scale: 1.014, offset: .46, easing: 'ease-in-out' }, { scale: 1 }], 240);
     $('.peek-bar [data-close]', peek).focus();
@@ -276,7 +318,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
   });
   // Escape closes the clip on top first, then this
   peek.addEventListener('cancel', e => { e.preventDefault(); $('.solo[open]') || shut(); });
-  // Nothing on screen says so: the arrow keys, a swipe of two fingers on a trackpad or of one on a phone go to the next one too
+  // Nothing on screen says so: the arrow keys and a swipe of two fingers on a trackpad go to the next one too
   peek.addEventListener('keydown', e => {
     const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!way || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.target.closest('input,textarea')) return;
@@ -293,18 +335,32 @@ const makePeek = ({ page, order, address, ready, split }) => {
     // One push is one page, however long it glides on
     if (!spent && Math.abs(pushed) > 60) { spent = true; turn(Math.sign(pushed)); }
   }, { passive: false });
-  let touch = null;
-  peek.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch' && e.isPrimary && !e.target.closest('.badge,.cmd,button') ? [e.clientX, e.clientY] : null; });
-  peek.addEventListener('pointerup', e => {
-    if (!touch) return;
-    const x = e.clientX - touch[0], y = e.clientY - touch[1];
-    touch = null;
-    if (Math.abs(x) > 45 && Math.abs(x) > 1.6 * Math.abs(y)) { swiped = performance.now(); turn(x < 0 ? 1 : -1); }
+  // On a phone, a page already at its top that is pulled down, or at its end and pulled up, takes the Peek with it, and lets
+  // go of it: closed. Its bar pulls it from anywhere.
+  pull(peek, {
+    grab: e => {
+      if (closing || e.target.closest('.badge,.cmd,input,.peek-side')) return null;
+      const page = $('.peek-page:not(.going)', peek);
+      return e.target.closest('.peek-bar') ? () => true : way => way > 0 ? page.scrollTop <= 0 : page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
+    },
+    parts: () => $$('.peek-card,.peek-shadow,.peek-side', peek),
+    let_go: () => shut(),
   });
   return { open, go, turn, renew, expand, shut, get now() { return now; } };
 };
-// The end of a swipe is not a tap
-let swiped = -1e9;
+// What shows of a clip, of all that can cover it
+const shows = clip => {
+  const c = clip.getBoundingClientRect();
+  let top = Math.max(c.top, 0), bottom = Math.min(c.bottom, innerHeight);
+  for (let el = clip.parentElement; el && el !== document.body; el = el.parentElement) {
+    if (el.matches('.peek-show')) bottom = Math.min(bottom, el.getBoundingClientRect().bottom - 9);
+    if (getComputedStyle(el).overflowY === 'visible') continue;
+    const box = el.getBoundingClientRect();
+    top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom);
+  }
+  if (!clip.closest('.peek')) top = Math.max(top, $('.top').getBoundingClientRect().bottom);
+  return { top, bottom, left: c.left, right: c.right, c };
+};
 
 // A clip clicked inside a Peek, or a pane, opens in a Peek of its own: the clip alone, as large as the window lets it be.
 const Solo = (() => {
@@ -315,15 +371,8 @@ const Solo = (() => {
   // How the card lies exactly over the clip it came from: its picture on that picture, cut to what shows of it.
   // Nothing, if none of it shows.
   const over = clip => {
-    const o = $('.solo-box', solo).getBoundingClientRect(), r = $('video,img', clip).getBoundingClientRect(), c = clip.getBoundingClientRect(), scale = r.width / o.width;
-    let top = Math.max(c.top, 0), bottom = Math.min(c.bottom, innerHeight), left = c.left, right = c.right;
-    for (let el = clip.parentElement; el && el !== document.body; el = el.parentElement) {
-      if (el.matches('.peek-show')) bottom = Math.min(bottom, el.getBoundingClientRect().bottom - 9);
-      if (getComputedStyle(el).overflowY === 'visible') continue;
-      const box = el.getBoundingClientRect();
-      top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom);
-    }
-    if (!clip.closest('.peek')) top = Math.max(top, $('.top').getBoundingClientRect().bottom);
+    const o = $('.solo-box', solo).getBoundingClientRect(), r = $('video,img', clip).getBoundingClientRect(), scale = r.width / o.width;
+    const { top, bottom, left, right, c } = shows(clip);
     if (!clip.isConnected || !r.width || bottom - top < 8) return null;
     const round = parseFloat(getComputedStyle(clip).borderTopLeftRadius), up = top > c.top + 1 ? 0 : round, down = bottom < c.bottom - 1 ? 0 : round;
     return {
@@ -383,13 +432,87 @@ const Solo = (() => {
   // A click anywhere closes it, on the clip too, unless the player's own controls are there
   solo.addEventListener('click', e => { if (!e.target.closest('.hold') && !(e.target.closest('.solo-card') && $('video', solo)?.controls)) shut(); });
   solo.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+  // On a phone, pulled up or down it closes too
+  pull(solo, {
+    grab: e => !closing && !e.target.closest('button') && (() => true),
+    parts: () => $$('.solo-card,.peek-side', solo),
+    moved: y => { $('.solo-veil', solo).style.opacity = 1 - Math.min(Math.abs(y) / 420, .6); },
+    let_go: () => shut(),
+  });
   return { open };
 })();
 
 // A click on the clip in a Peek or a pane, or on the arrow to it, shows it on its own
 document.addEventListener('click', e => {
-  if (performance.now() - swiped < 400) return;
+  // On a phone it is held instead (Loupe)
+  if (!hovers) return;
   const inside = !e.target.closest?.('[data-peek],.hold,.badge') && (e.target.closest?.('.peek-page .clip') || $('.clip', e.target.closest?.('.see')?.parentElement || document.createElement('i')));
   // With reduced motion a clip keeps the player's controls, and a click is theirs
   if (inside && !$('video', inside)?.controls) Solo.open(inside);
 });
+
+// Press a clip and keep pressing: it comes closer, around the finger, and shows what is under it as the finger goes over it.
+// Let go and it goes back. What is shown is the clip itself, drawn as it plays, so there is nothing to load.
+(() => {
+  const WAIT = { mouse: 380 }, clamp = (n, a, b) => Math.min(Math.max(n, a), b);
+  let wait = null, now = null, ended = -1e9;
+  const start = ({ clip, x, y }) => {
+    const media = $('video,img', clip), still = media.tagName === 'IMG', nw = still ? media.naturalWidth : media.videoWidth, nh = still ? media.naturalHeight : media.videoHeight;
+    const s = shows(clip);
+    let r = media.getBoundingClientRect();
+    if (!r.width || s.bottom - s.top < 8) return;
+    // A picture covers its box from the top; this is all of it, with what the box cuts off
+    if (still && nw) { const k = Math.max(r.width / nw, r.height / nh); r = { left: r.left + (r.width - nw * k) / 2, top: r.top, width: nw * k, height: nh * k }; }
+    const box = document.createElement('div'), canvas = document.createElement('canvas'), zoom = clamp(1.9 * innerWidth / r.width, 1.7, 2.6);
+    const wide = Math.min(nw || 1520, Math.round(r.width * zoom * devicePixelRatio));
+    box.className = 'loupe';
+    box.innerHTML = '<div class="solo-veil"></div>';
+    canvas.width = wide;
+    canvas.height = Math.round(wide * r.height / r.width);
+    Object.assign(canvas.style, { width: `${r.width}px`, height: `${r.height}px`, backgroundImage: media.poster ? `url("${media.poster}")` : '' });
+    box.append(canvas);
+    ($$('dialog[open]').pop() || document.body).append(box);
+    zoomed = true;
+    const pen = canvas.getContext('2d'), round = parseFloat(getComputedStyle(clip).borderTopLeftRadius) || 0;
+    const px = clamp((x - r.left) / r.width, 0, 1), py = clamp((y - r.top) / r.height, 0, 1);
+    const cut = [s.top - r.top, r.left + r.width - s.right, r.top + r.height - s.bottom, s.left - r.left].map(n => Math.max(0, n));
+    // From where it was pressed, each way to the edge of what shows is each way to the edge of the whole clip
+    const reach = (at, from, a, b, part) => at < from ? part * (at - a) / Math.max(1, from - a) : part + (1 - part) * (at - from) / Math.max(1, b - from);
+    const aim = (ax, ay) => { const fx = clamp(ax, s.left, s.right), fy = clamp(ay, s.top, s.bottom); return [fx, fy, reach(fx, x, s.left, s.right, px), reach(fy, y, s.top, s.bottom, py)].map((n, i) => i > 1 ? clamp(n, 0, 1) : n); };
+    const it = now = { to: aim(x, y), at: null, p: 0, off: 0, move(ax, ay) { this.to = aim(ax, ay); }, end() { if (this.off) return; this.off = performance.now(); this.was = this.p; zoomed = false; ended = this.off; now = null; } };
+    it.at = [...it.to];
+    const born = performance.now(), veil = box.firstChild;
+    const frame = () => {
+      const t = performance.now();
+      if (it.off) { const u = calm ? 1 : (t - it.off) / 300; it.p = it.was * (1 - closeCurve(u)); if (u >= 1) return box.remove(); }
+      else it.p = calm ? 1 : openSpring((t - born) / 1000);
+      it.at = it.at.map((n, i) => n + (it.to[i] - n) * (calm ? 1 : .28));
+      const p = it.p, scale = 1 + (zoom - 1) * p, [fx, fy, qx, qy] = it.at, mix = (a, b) => a + (b - a) * p;
+      if (nw && (still || media.readyState > 1)) pen.drawImage(media, 0, 0, canvas.width, canvas.height);
+      canvas.style.transform = `translate(${mix(r.left, fx - qx * r.width * scale)}px,${mix(r.top, fy - qy * r.height * scale)}px) scale(${scale})`;
+      canvas.style.clipPath = `inset(${cut.map(n => `${n * Math.max(0, 1 - p)}px`).join(' ')} round ${mix(round, 16 / scale)}px)`;
+      veil.style.opacity = clamp(p, 0, 1);
+      requestAnimationFrame(frame);
+    };
+    frame();
+  };
+  const stop = () => { clearTimeout(wait?.timer); wait = null; now?.end(); };
+  document.addEventListener('pointerdown', e => {
+    stop();
+    const clip = !e.button && e.isPrimary && !e.target.closest?.('.hold,.badge,button,a') && e.target.closest?.('.clip');
+    if (!clip || $('video', clip)?.controls) return;
+    wait = { clip, x: e.clientX, y: e.clientY, id: e.pointerId };
+    wait.timer = setTimeout(() => { const it = wait; wait = null; if (it && clip.isConnected) start(it); }, WAIT[e.pointerType] || 260);
+  });
+  document.addEventListener('pointermove', e => {
+    if (now) return now.move(e.clientX, e.clientY);
+    // Moved before that, it is a scroll or a pull
+    if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > 9) stop();
+  });
+  ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, stop));
+  addEventListener('blur', stop);
+  // Letting go is not a click, and holding asks for no menu
+  document.addEventListener('click', e => { if (performance.now() - ended < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', e => { if (!hovers && e.target.closest?.('.clip')) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (e.target.closest?.('.clip')) e.preventDefault(); });
+})();

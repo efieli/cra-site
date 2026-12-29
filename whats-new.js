@@ -203,7 +203,7 @@ const Peek = makePeek({
   order,
   address: id => `crabrowser.app/whats-new#${id}`,
   page: id => `<div class="peek-page">${told[id]?.html || `<div class="peek-show"><div class="peek-frame"><div class="big">${id}</div></div></div><div class="peek-text loading"><div class="peek-head"><h2 id="peek-name">${$('b', buttonOf(id)).innerHTML}</h2></div></div>`}
-    <div class="peek-tip"><p><kbd>←</kbd><kbd>→</kbd> flip through every release, back to the first.</p></div><div class="peek-foot"><cra-smile></cra-smile></div></div>`,
+    <div class="peek-tip"><p>${hovers ? '<kbd>←</kbd><kbd>→</kbd> flip through every release, back to the first.' : 'Done? Pull the page down, or up at the end, and it closes.'}</p></div><div class="peek-foot"><cra-smile></cra-smile></div></div>`,
   ready: (box, id) => {
     if (!told[id]?.html) fetchOf(id).then(html => {
       if (html) return Peek.renew(id);

@@ -277,7 +277,10 @@ $('.fmark')?.addEventListener('click', () => $('.fmark cra-kick').play());
 // Clips: each one plays while it is on screen, and has a button to hold it still. With reduced motion they keep the
 // player's own controls and wait to be started.
 const hovers = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const clips = root => calm || $$('.clip video', root).forEach(video => {
+// While a clip is held to be seen closer (peek.js), the finger moves the clip and not the page
+let zoomed = false;
+const steady = root => $$('.clip', root).forEach(clip => clip.addEventListener('touchmove', e => zoomed && e.cancelable && e.preventDefault(), { passive: false }));
+const clips = root => steady(root) || calm || $$('.clip video', root).forEach(video => {
   const button = document.createElement('button');
   let held = false, seen = false;
   // With a mouse, a clip plays while the pointer is over its part of the page. Without one, while it is on screen.
