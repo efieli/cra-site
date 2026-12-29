@@ -10,6 +10,18 @@ Plain HTML, CSS and JavaScript, with no build step:
 python3 -m http.server 4173
 ```
 
+## Clips
+
+The clips of the features page get their zooms, cuts and paintings in the browser, from `zooms-data.js`. Open `zooms.html` ([live](https://efieli.github.io/cra-site/zooms.html)) to edit them.
+
+```bash
+node tools/clips.mjs new              # puts new recordings from assets/features first in the editor
+pbpaste | node tools/clips.mjs apply  # brings what “Copiar ajustes” copied to the site
+node tools/clips.mjs check
+```
+
+How to record and edit a clip, and the logic behind the zooms: [.claude/skills/edit-clips/SKILL.md](.claude/skills/edit-clips/SKILL.md). Claude Code loads it by itself.
+
 ## Credits
 
 - Cra name and mark: the [Cra project](https://github.com/crabrowser/cra) (MIT).

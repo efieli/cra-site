@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Editor de vídeos</title>
+<link rel="icon" href="assets/icon.svg">
+<style>
+  :root { --blue:#2330c9; --ink:#14163a; --soft:#6a6d8f; --line:#e3e4f0; --bg:#f6f6fb; --hot:#ff5a3c; }
+  * { box-sizing:border-box; margin:0 }
+  body { font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; color:var(--ink); background:var(--bg); }
+  button,input { font:inherit; color:inherit }
+  button { cursor:pointer }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:2px }
+  header { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; padding:28px 32px 20px; max-width:1400px; margin:auto }
+  h1 { font-size:28px; letter-spacing:-.02em; margin-right:auto }
+  .b { border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 14px; min-height:38px }
+  .b:hover { border-color:#b9bce0 }
+  .b.on,.b.go { background:var(--blue); border-color:var(--blue); color:#fff }
+  .b:disabled { opacity:.4; cursor:default }
+  #list { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:26px 22px; padding:8px 32px 60px; max-width:1400px; margin:auto }
+  .card { text-align:left; border:0; background:none; padding:0; display:block; width:100% }
+  .screen { position:relative; overflow:hidden; border-radius:12px; background:#e9e9f3; box-shadow:0 1px 2px #14163a14,0 10px 30px #14163a12 }
+  .screen video { display:block }
+  .screen { aspect-ratio:1520/968 }
+  .card:hover .screen { box-shadow:0 0 0 3px var(--blue) }
+  .card b { display:block; margin-top:10px; font-size:16px }
+  .card small { color:var(--soft); font-size:13px }
+  .tag { display:inline-block; font:600 13px/1 inherit; font-style:normal; padding:7px 10px; border-radius:99px; color:#fff } .tag.live { background:#12734a } .tag.wait { background:#b23a12 } .tag.try { background:#2330c9 }
+  .screen>span { position:absolute; left:10px; top:10px; z-index:1 }
+  #edit { z-index:2; position:fixed; inset:0; background:var(--bg); overflow:auto; display:none; padding:20px 32px 40px }
+  body.editing { overflow:hidden } body.editing #edit { display:block }
+  #edit .in { max-width:1120px; margin:auto }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px }
+  .bar h2 { font-size:22px; letter-spacing:-.01em; margin:0 4px 0 6px } #name + #state { flex:none } #mark { margin-left:auto }
+  #view { display:flex; align-items:center; justify-content:center; gap:16px }
+  .side { flex:none; width:52px; height:52px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; background:#fff } .side:hover { background:var(--blue); border-color:var(--blue); color:#fff }
+  #stage { touch-action:none; min-width:0; flex:0 1 calc(56vh * 1.57); font-size:20px }
+  #stage.aim { cursor:crosshair } #stage.hand { cursor:grab } #stage.held { cursor:grabbing } #stage video { -webkit-user-drag:none; user-select:none }
+  #hand { position:absolute; left:12px; bottom:12px; z-index:1; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:12px; background:#fff; color:var(--ink); box-shadow:0 2px 10px #14163a40 } #hand[aria-pressed=true] { background:var(--blue); color:#fff }
+  #ring { position:absolute; width:34px; height:34px; margin:-17px; border:3px solid var(--hot); border-radius:50%; pointer-events:none; left:0; top:0 }
+  #mini { overflow:hidden; position:absolute; right:12px; bottom:12px; width:150px; border:1px solid #fff; border-radius:6px; background:#14163a80; pointer-events:none }
+  #mini i { position:absolute; border:2px solid #fff; border-radius:3px }
+  #trim { position:relative; margin:16px 0 0; height:30px; border-radius:8px; background:repeating-linear-gradient(90deg,#d9dbec 0 1px,#e9e9f3 1px 2.5%); touch-action:none; user-select:none }
+  #trim>i { position:absolute; top:0; bottom:0; border-radius:8px; background:#2330c926; border:2px solid var(--blue); display:grid; place-items:center; font:600 13px/1 inherit; font-style:normal; color:var(--blue); white-space:nowrap; overflow:hidden }
+  #trim button { position:absolute; top:-3px; bottom:-3px; width:16px; margin-left:-8px; border:0; border-radius:6px; background:var(--blue); cursor:ew-resize; touch-action:none }
+  #trim button::after { content:""; position:absolute; left:7px; top:10px; bottom:10px; width:2px; background:#fff; border-radius:1px }
+  #trim b { position:absolute; top:0; bottom:0; width:2px; background:var(--ink); pointer-events:none }
+  .tune { display:flex; align-items:center; gap:10px } .tune input { width:130px; accent-color:var(--blue) }
+  .zone u { position:absolute; right:12px; top:50%; width:20px; height:20px; margin-top:-10px; border-radius:50%; background:#14163a; color:#fff; text-decoration:none; font:600 13px/19px inherit; text-align:center; cursor:pointer; opacity:.75 } .zone u:hover { opacity:1 }
+  #kill { color:#b3261e } #kill:disabled { color:inherit }
+  #time { position:relative; margin:14px 0 6px; height:86px; user-select:none; touch-action:none }
+  .lane { position:absolute; left:0; right:0; border-radius:8px; background:#e9e9f3 }
+  #moves { top:0; height:22px; overflow:hidden; cursor:pointer }
+  #moves i { position:absolute; bottom:0; background:var(--hot); opacity:.75; border-radius:1px }
+  #zones { top:28px; height:54px; cursor:copy }
+  .zone { position:absolute; top:4px; bottom:4px; border-radius:7px; background:#bfc4ff; border:2px solid transparent; cursor:grab; overflow:hidden; font-size:13px; font-weight:600; display:grid; place-items:center; white-space:nowrap }
+  .zone.fix { background:#ffe0a8 } .zone.sel { border-color:var(--blue) }
+  .zone::before,.zone::after { content:""; position:absolute; top:0; bottom:0; width:10px; cursor:ew-resize; background:#14163a22 }
+  .zone::before { left:0 } .zone::after { right:0 }
+  #head { position:absolute; top:-4px; bottom:0; width:2px; margin-left:-1px; background:var(--ink); pointer-events:none }
+  #panel { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; min-height:68px }
+  #panel label { display:flex; align-items:center; gap:10px }
+  #panel input[type=range] { width:200px; min-width:0; flex:0 1 200px; accent-color:var(--blue) }
+  .seg { display:flex } .seg .b { border-radius:0 } .seg .b:first-child { border-radius:10px 0 0 10px } .seg .b:last-child { border-radius:0 10px 10px 0; margin-left:-1px }
+  #paint { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:12px }
+  #arts { display:flex; flex-wrap:wrap; gap:7px }
+  #arts button { width:50px; height:34px; border:0; border-radius:7px; background-size:cover; background-position:center }
+  #arts button[aria-pressed=true] { box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue) }
+  #paint label { display:flex; align-items:center; gap:10px } #paint input { width:130px; accent-color:var(--blue) }
+  .hint { color:var(--soft); font-size:13px; margin-top:12px }
+  #stay { margin-left:auto }
+  output { font-variant-numeric:tabular-nums; min-width:44px }
+  #said { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:10px; padding:10px 16px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:9 }
+  #said.on { opacity:1 }
+  @media (max-width:700px) { #view { gap:6px } .side { width:44px; height:44px } header,#list,#edit { padding-left:16px; padding-right:16px } #mini { width:90px } #panel { padding:12px } #panel label { width:100% } #panel input[type=range] { flex:1 } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Editor de vídeos</h1>
+  <button class="b on" id="all">Zoom ligado</button>
+  <button class="b" id="copy">Copiar ajustes</button>
+</header>
+<main id="list"></main>
+
+<section id="edit" aria-label="Editor de zoom"><div class="in">
+  <div class="bar">
+    <button class="b" id="back">← Todos</button>
+    <h2 id="name"></h2><span id="state"></span>
+    <button class="b go" id="ok" hidden>Aprovar</button>
+    <button class="b" id="mark">Mostrar cursor</button>
+    <button class="b on" id="zoomed">Com zoom</button>
+    <button class="b" id="reset">Voltar ao original</button>
+  </div>
+  <div id="view"><button class="side" id="prev" aria-label="Vídeo anterior" title="Vídeo anterior (⇧ ←)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="screen" id="stage"><video id="big" muted playsinline loop></video><div id="ring" hidden></div><div id="mini"><i></i></div><button id="hand" aria-pressed="true" aria-label="Mover o vídeo com a mão" title="Mover o vídeo com a mão (H)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.500V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15"/></svg></button></div>
+  <button class="side" id="next" aria-label="Próximo vídeo" title="Próximo vídeo (⇧ →)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="trim" title="O vídeo inteiro. Arraste as pontas para cortar"><i></i><button aria-label="Começo do vídeo" data-end="from"></button><button aria-label="Fim do vídeo" data-end="to"></button><b></b></div>
+  <div id="time">
+    <div class="lane" id="moves"></div>
+    <div class="lane" id="zones"></div>
+    <div id="head"></div>
+  </div>
+  <div class="bar" style="margin:8px 0 12px">
+    <button class="b go" id="play">Pausar</button>
+    <output id="clock"></output>
+    <button class="b" id="add">+ Adicionar zoom</button>
+    <button class="b" id="twin" title="⌘D">Duplicar zoom</button>
+    <button class="b" id="kill">Apagar zoom</button>
+    <label class="tune" id="stay">Velocidade <input type="range" id="rate" min="0.25" max="3" step=".05"><output></output></label>
+    <label class="tune">Segurar o final <input type="range" id="hold" min="0" max="3" step=".1"><output></output></label>
+  </div>
+  <div id="panel"></div>
+  <div id="paint"><span>Fundo</span><div id="arts"></div>
+    <div class="seg"><button class="b" id="light">Claro</button><button class="b" id="dark">Escuro</button></div>
+    <label>Véu <input type="range" id="veil" min="0" max="100" step="5"><output></output></label></div>
+  <p class="hint">A faixa azul de cima é o vídeo inteiro: arraste as pontas para cortar. Embaixo, cada bloco é um zoom: arraste para mudar a hora, as pontas para mudar a duração, × ou Delete para apagar, ⌘D para duplicar. Dois cliques num espaço vazio criam um zoom. Com a mão ligada, arraste o vídeo para posicionar; desligada (H), clique no ponto. Espaço toca e pausa, ← e → andam um pouco, ⇧ ← e ⇧ → trocam de vídeo. Tudo fica guardado neste navegador. Para levar ao site, use “Copiar ajustes” na lista e rode <code>node tools/clips.mjs apply</code>.</p>
+</div></section>
+<div id="said" role="status"></div>
+<script src="zooms-data.js"></script>
+<script src="zoom.js"></script>
+<script src="zooms.js"></script>
+</body>
+</html>
