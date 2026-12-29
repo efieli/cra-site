@@ -72,17 +72,51 @@ const point = box => {
   fit();
 };
 
+// The browser's own way back, a mouse's back button too, undoes what was opened, one step at a time, and its way forward does it
+// again. Each step says how. What is closed on the page itself takes its steps out of the browser's list with `drop`.
+const Trail = (() => {
+  const steps = [];
+  let at = 0, dropping = 0, owed = [];
+  if (history.state?.trail) history.replaceState(null, '');
+  const note = n => history.pushState({ trail: n }, '');
+  const settle = () => { clearTimeout(dropping); dropping = 0; owed.forEach(note); owed = []; };
+  addEventListener('popstate', e => {
+    if (dropping) return settle();
+    const to = e.state?.trail || 0;
+    if (to > at && !steps[to - 1]) return;
+    while (at > to) steps[--at]?.undo();
+    while (at < to) steps[at++].redo();
+  });
+  return {
+    push(step) {
+      steps.length = at;
+      steps.push(step);
+      at++;
+      if (dropping) owed.push(at); else note(at);
+    },
+    drop(n) {
+      if (!n) return;
+      at -= n;
+      const late = Math.min(n, owed.length);
+      owed.length -= late;
+      if (n === late) return;
+      history.go(late - n);
+      dropping = setTimeout(settle, 700);
+    },
+  };
+})();
+
 // Peek: the card grows out of what you clicked, on Cra's spring, and closes by zooming
 // out, whole, to the middle of it. The page behind fades to 30 %
 // and draws back 9px on every side.
-// `page(id)` is what it shows, `order()` the ones before and after it, `name(id)` and `address(id)` what they are called;
+// `page(id)` is what it shows, `order()` the ones before and after it, `address(id)` its address;
 // `ready(page, id)` can bring the page to life, and `split(id, from)`, if there is one, gives it a Split View button.
-const makePeek = ({ page, order, name, address, ready, split }) => {
+const makePeek = ({ page, order, address, ready, split }) => {
   const peek = document.createElement('dialog');
   peek.className = 'peek';
   peek.setAttribute('aria-labelledby', 'peek-name');
   document.body.append(peek);
-  let from = null, closing = false, veiling = null;
+  let from = null, closing = false, veiling = null, deep = 0; // how many steps back lead out of it
 
   const veil = on => {
     const w = innerWidth, h = innerHeight, below = document.body.offsetHeight - scrollY - h, go = on ? backSpring : openSpring;
@@ -143,19 +177,13 @@ const makePeek = ({ page, order, name, address, ready, split }) => {
     now = id;
     $('.addr span', peek).textContent = address(id);
     if (split) $('[data-add]', peek).dataset.add = id;
-    $$('.peek-turn', peek).forEach(button => {
-      const to = name(around(+button.dataset.turn));
-      button.dataset.name = to;
-      button.setAttribute('aria-label', `${button.dataset.turn > 0 ? 'Next' : 'Previous'}: ${to}`);
-    });
   };
-  const dress = (box, id) => { wake(box, 38); point(box); ready?.(box, id); };
+  const dress = (box, id) => { wake(box, 51.3); point(box); ready?.(box, id); };
   const fill = id => {
     peek.classList.remove('whole');
     peek.innerHTML = `<div class="peek-shadow"></div><div class="peek-card" tabindex="-1" autofocus>
       ${bar('', `<button type="button" data-close aria-label="Close">${svg(CROSS)}</button>`, `<button type="button" data-again aria-label="Reload">${RELOAD}</button>`)}
       ${page(id)}<div class="peek-pic"></div></div>
-      <button type="button" class="peek-turn" data-turn="-1">${BACK}</button><button type="button" class="peek-turn" data-turn="1">${FORTH}</button>
       <div class="peek-side"><button type="button" data-close aria-label="Close" title="Close">${svg(CROSS)}</button>
         <button type="button" data-expand aria-label="Expand" title="Expand">${svg('<path d="M3 7V3h4M3 3l4 4M13 9v4H9M13 13L9 9"/>')}</button>
         ${split ? `<button type="button" data-add aria-label="Add to Split View" title="Add to Split View">${svg(SPLIT)}</button>` : ''}</div>`;
@@ -164,7 +192,13 @@ const makePeek = ({ page, order, name, address, ready, split }) => {
   };
   // The page beside this one comes in from its side as this one leaves by the other
   const go = (id, way = 1) => {
-    if (!peek.open || closing || id === now) return;
+    const was = now;
+    if (!move(id, way)) return;
+    deep++;
+    Trail.push({ undo: () => { deep--; move(was, -way); }, redo: () => { deep++; move(id, way); } });
+  };
+  const move = (id, way) => {
+    if (!peek.open || closing || id === now) return false;
     $$('.going', peek).forEach(page => page.remove());
     const old = $('.peek-page', peek), inside = old.contains(document.activeElement);
     old.insertAdjacentHTML('afterend', page(id));
@@ -176,10 +210,11 @@ const makePeek = ({ page, order, name, address, ready, split }) => {
     label(id);
     dress(next, id);
     if (inside) $('.peek-card', peek).focus();
-    if (calm) return old.remove();
+    if (calm) { old.remove(); return true; }
     const set = { duration: 420, easing: 'cubic-bezier(.3,.75,.1,1)', fill: 'forwards' };
     next.animate([{ translate: `${way * 100}% 0` }, { translate: '0 0' }], { ...set, fill: 'none' });
     old.animate([{ translate: '0 0' }, { translate: `${way * -100}% 0` }], set).onfinish = () => old.remove();
+    return true;
   };
   const turn = way => go(around(way), way);
   // What it shows has come in late
@@ -192,27 +227,33 @@ const makePeek = ({ page, order, name, address, ready, split }) => {
   };
   const open = (id, source) => {
     if (closing) return;
-    const fresh = !peek.open;
+    if (peek.open) return go(id);
+    raise(id, source);
+    Trail.push({ undo: () => shut(false, true), redo: () => closing || peek.open || raise(id, source) });
+  };
+  const raise = (id, source) => {
+    deep = 1;
     fill(id);
-    if (!fresh) { $('.peek-card', peek).focus(); return; }
     from = source;
     veil(true);
     peek.showModal();
     if (calm) return void $('.peek-card', peek).animate([{ opacity: 0 }, {}], 150);
     picture().animate([{ opacity: 1 }, { opacity: 0 }], { duration: 75, easing: 'cubic-bezier(0,0,.58,1)' });
     travel(.37, t => t === Infinity ? [1, 1] : [openSpring(t), openSpring(t - .014)]);
-    $$('.peek-side,.peek-turn', peek).forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 75, fill: 'backwards', easing: 'ease-out' }));
+    $$('.peek-side', peek).forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 75, fill: 'backwards', easing: 'ease-out' }));
   };
   const gone = () => { closing = false; peek.close(); peek.innerHTML = ''; };
-  const shut = now => {
+  const shut = (now, back) => {
     if (!peek.open || closing) return;
+    if (!back) Trail.drop(deep);
+    deep = 0;
     if (now === true) { veiling?.cancel(); root.classList.remove('peeking'); return gone(); }
     veil(false);
     closing = true;
     if (calm) { $('.peek-card', peek).animate([{}, { opacity: 0 }], 150); return void setTimeout(gone, 140); }
     // It leaves at once and slows down all the way to the link, melting once it is small
     const time = .3, melt = { duration: time * 1000, fill: 'forwards' }, fade = [{ opacity: 1 }, { opacity: 1, offset: .4, easing: 'ease-out' }, { opacity: 0 }];
-    $$('.peek-side,.peek-turn', peek).forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, fill: 'forwards' }));
+    $$('.peek-side', peek).forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, fill: 'forwards' }));
     $('.peek-card', peek).animate(fade, melt);
     $('.peek-shadow', peek).animate(fade, melt);
     travel(time, t => { const p = 1 - closeCurve(t / time); return [p, p]; }, true).run.onfinish = gone;
@@ -229,14 +270,13 @@ const makePeek = ({ page, order, name, address, ready, split }) => {
   peek.addEventListener('click', e => {
     const hit = s => e.target.closest(s);
     if (e.target === peek || hit('[data-close]')) shut();
-    else if (hit('.peek-turn')) turn(+hit('.peek-turn').dataset.turn);
     else if (hit('[data-expand]')) expand();
     else if (hit('[data-again]')) { const v = $('.peek-page:not(.going) video', peek); if (v) v.currentTime = 0; }
     else if (hit('[data-add]')) { const id = hit('[data-add]').dataset.add; shut(true); split(id, from); }
   });
   // Escape closes the clip on top first, then this
   peek.addEventListener('cancel', e => { e.preventDefault(); $('.solo[open]') || shut(); });
-  // The arrow keys, a swipe of two fingers on a trackpad or of one on a phone go to the next one too
+  // Nothing on screen says so: the arrow keys, a swipe of two fingers on a trackpad or of one on a phone go to the next one too
   peek.addEventListener('keydown', e => {
     const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!way || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.target.closest('input,textarea')) return;
@@ -292,7 +332,9 @@ const Solo = (() => {
     };
   };
   const WHOLE = 'inset(-110px -110px -110px -110px round 16px 16px 16px 16px)';
-  const open = clip => {
+  const open = (clip, again) => {
+    if (solo.open || !clip.isConnected) return;
+    if (again !== true) Trail.push({ undo: () => shut(true), redo: () => open(clip, true) });
     const old = $('video', clip), copy = clip.cloneNode(true), [w, h] = clip.style.aspectRatio.split('/').map(Number);
     from = clip;
     // On a phone a clip can be cropped to its middle; here it is whole
@@ -302,11 +344,9 @@ const Solo = (() => {
     solo.innerHTML = `<div class="solo-veil"></div><div class="solo-box" style="--ratio:${w / h}"><div class="solo-card" tabindex="-1" autofocus></div>
       <div class="peek-side"><button type="button" data-close aria-label="Close" title="Close">${svg(CROSS)}</button></div></div>`;
     $('.solo-card', solo).append(copy);
-    // It goes on from the moment the small one had reached, which waits meanwhile
+    // It plays from the start, while the small one waits
     const video = $('video', copy);
     if (video) {
-      const at = old.currentTime;
-      video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
       video.preload = 'auto';
       old.pause();
     }
@@ -328,8 +368,9 @@ const Solo = (() => {
     solo.innerHTML = '';
     if (from?.isConnected && !$('.hold.paused', from)) $('video', from)?.play().catch(() => {});
   };
-  const shut = () => {
+  const shut = back => {
     if (!solo.open || closing) return;
+    if (back !== true) Trail.drop(1);
     closing = true;
     const card = $('.solo-card', solo), at = !calm && over(from), set = { duration: at ? 380 : 140, fill: 'forwards' }, big = $('video', solo), small = $('video', from);
     $('.solo-veil', solo).animate([{}, { opacity: 0 }], set);
@@ -339,7 +380,8 @@ const Solo = (() => {
     if (big && small) { big.pause(); small.currentTime = big.currentTime; }
     card.animate([{ transform: getComputedStyle(card).transform, clipPath: WHOLE }, { transform: `translate(${at.x}px,${at.y}px) scale(${at.scale})`, clipPath: at.cut }], { ...set, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = gone;
   };
-  solo.addEventListener('click', e => { if (!e.target.closest('.solo-card') || e.target.closest('[data-close]')) shut(); });
+  // A click anywhere closes it, on the clip too, unless the player's own controls are there
+  solo.addEventListener('click', e => { if (!e.target.closest('.hold') && !(e.target.closest('.solo-card') && $('video', solo)?.controls)) shut(); });
   solo.addEventListener('cancel', e => { e.preventDefault(); shut(); });
   return { open };
 })();

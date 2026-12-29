@@ -1,6 +1,7 @@
 // Cra's command bar, to try on the page: type and it finds features, sites to search and every action Cra has.
 // What can be done to a web page is done to this one; the rest says that it needs Cra. The names, keys and other words
-// for them are the app's own, from KeyBindings.swift and ActionAliases.swift in github.com/crabrowser/cra.
+// for them are the app's own, from KeyBindings.swift and ActionAliases.swift in github.com/crabrowser/cra; the look and the
+// sizes are those of CommandBarView.swift, CommandBarType.swift, CommandBarTones.swift and CommandBarShadow.swift there.
 // id, name, keys, other words that find it
 const ACTIONS = [
   ["newTab", "New Tab…", "⌘ T", "new tab"],
@@ -129,19 +130,53 @@ const ABOUT = {
   readerMode: 'reader', installApp: 'web-apps', notifyMe: 'notify-me', newProfile: 'profiles', changeProfile: 'profiles', newLittleWindow: 'little-windows',
   OpenTabInLittleWindow: 'little-windows', showArchive: 'today', HistoryPage: 'today', clearToday: 'tidy-tabs', find: 'ask-on-page', toggleSidebar: 'sidebar-right',
 };
+// The signs in front of the actions, by the app's list; every other action has the ⌘
+const SIGNS = {
+  command: '<path d="M6 6h4v4H6zM6 6H4.200A1.800 1.800 0 1 1 6 4.200zM10 6V4.200A1.800 1.800 0 1 1 11.800 6zM10 10h1.800A1.800 1.800 0 1 1 10 11.800zM6 10v1.800A1.800 1.800 0 1 1 4.200 10z"/>',
+  search: '<circle cx="7.200" cy="7.200" r="4.700"/><path d="M10.700 10.700l3.300 3.300"/>',
+  globe: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c-3.600 3.600-3.600 8.400 0 12M8 2c3.600 3.600 3.600 8.400 0 12"/>',
+  brush: '<path d="M13.500 2.500L7 8.200l1.200 1.300zM6.200 9c-2.600 0-1.600 3-4 3.800 2.200 1.300 5.600.6 5.400-2.300z"/>',
+  bell: '<path d="M3 11.500h10c-1.200-1.200-1.200-2.400-1.200-4.500a3.800 3.800 0 0 0-7.600 0c0 2.100 0 3.300-1.200 4.500zM6.700 13.800h2.600"/>',
+  sparkles: '<path d="M6.500 3.500c.4 2.700 1.300 3.600 4 4-2.700.4-3.600 1.300-4 4-.4-2.700-1.300-3.600-4-4 2.700-.4 3.600-1.300 4-4zM12.200 1.800v3M10.700 3.300h3M12.500 11.200v3M11 12.700h3"/>',
+  sun: '<circle cx="8" cy="8" r="2.900"/><path d="M8 1.300v1.400M8 13.300v1.400M1.300 8h1.400M13.300 8h1.400M3.300 3.300l1 1M11.700 11.700l1 1M12.700 3.300l-1 1M4.300 11.700l-1 1"/>',
+  moon: '<path fill="currentColor" d="M13.300 9.800A5.800 5.800 0 0 1 6.200 2.700a5.800 5.800 0 1 0 7.100 7.100z"/>',
+  page: '<path d="M4 1.800h5.200L12.500 5v9.200H4zM6.200 7.500h4M6.200 10.200h4"/>',
+  trash: '<path d="M2.800 4h10.400M6 4V2.300h4V4M4 4l.7 9.700h6.600L12 4M6.700 6.500v4.800M9.300 6.500v4.800"/>',
+  key: '<circle cx="5.200" cy="10.800" r="2.900"/><path d="M7.300 8.700l6-6M11 5l2 2M9 7l1.300 1.300"/>',
+  lock: '<rect x="3.500" y="7" width="9" height="7" rx="1.600"/><path d="M5.300 7V4.700a2.700 2.700 0 0 1 5.400 0V7"/>',
+  pause: '<path stroke-width="2.800" d="M5.200 3.700v8.600M10.800 3.700v8.600"/>',
+  puzzle: '<path d="M2.500 5.500h3.200a1.700 1.700 0 1 1 3.100 0H12v3a1.700 1.700 0 1 1 0 3.100v2.200H2.500z"/>',
+  bolt: '<path fill="currentColor" d="M9 1.800L3.800 9h3.700l-.8 5.200L12.200 7H8.400z"/>',
+  hand: '<path d="M5 9V4a1 1 0 0 1 2 0V2.800a1 1 0 0 1 2 0V4a1 1 0 0 1 2 0v5l.700-1.200a1 1 0 0 1 1.800 1C12.500 11.500 11.800 14.200 8.500 14.200 5.800 14.200 5 12 5 9zM7 4v3.500M9 4v3.500"/>',
+  gift: '<path d="M2 5h12v2.800H2zM3 7.800h10v6H3zM8 5v8.800M8 5C5 5 4 4 4.500 2.700S7.500 2.500 8 5c.500-2.500 3-3.600 3.500-2.300S11 5 8 5z"/>',
+  cursor: '<path d="M6 5.500l7.500 3-3.200 1.300L9 13zM1.500 4.500h2.300M1.500 7.500h2.800M1.500 10.500h4"/>',
+  down: '<circle cx="8" cy="8" r="6"/><path d="M8 4.900v6M5.500 8.600L8 11l2.500-2.400"/>',
+  keyboard: '<rect x="1.300" y="4" width="13.400" height="8" rx="1.600"/><path d="M4 6.700h.1M6.700 6.700h.1M9.300 6.700h.1M12 6.700h.1M5 9.500h6"/>',
+  clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.500V8l2.500 1.500"/>',
+};
+const SIGN_OF = {
+  newBoost: 'brush', notifyMe: 'bell', appearanceAutomatic: 'sparkles', appearanceLight: 'sun', appearanceDark: 'moon', toggleDarkWebsites: 'moon',
+  toggleDarkWebsiteForSite: 'moon', readerMode: 'page', clearCache: 'trash', clearCookies: 'trash', clearSiteData: 'trash', clearArchive: 'trash',
+  clearBrowsingData: 'trash', openPasswords: 'key', 'SpaceLock.toggle': 'lock', 'SpaceLock.remove': 'lock', unloadTab: 'moon', pauseAllMedia: 'pause',
+  manageExtensions: 'puzzle', quickActions: 'bolt', editAdBlockFilters: 'hand', shareCra: 'gift', connectAgent: 'cursor', languageSettings: 'globe',
+  checkForUpdates: 'down', essentialShortcuts: 'keyboard', releaseNotes: 'clock',
+};
+const sign = name => svg(SIGNS[name] || SIGNS.command);
+// The app's own arrow: a shaft of 10.7, arms of 5.5
+const GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.650 12h10.700M11.850 6.500l5.500 5.500-5.500 5.500"/></svg>';
 // What to see first, before a letter is typed
-const FIRST = ['appearanceDark', 'addSplitView', 'copyURL', '@spaces', '~YouTube', 'zoomIn', 'pictureInPicture', 'goForward', '@boosts', 'shareCra'];
-const TRY = ['dark mode', 'split', 'youtube', 'little window', 'zoom', 'copy link', 'translate', 'boost'];
+const FIRST = ['@spaces', 'appearanceDark', '@boosts', 'addSplitView', '@little-windows', 'copyURL', 'zoomIn', 'pictureInPicture', 'shareCra'];
+const PROMPT = 'Search or Enter URL…', TRY = ['dark mode', 'split', 'youtube', 'little window', 'zoom', 'copy link', 'translate', 'boost'];
 
 const commandBar = page => {
   const card = page.closest('.peek-card,.pane'), inPane = card.matches('.pane'), box = document.createElement('div');
-  const LENS = svg('<circle cx="7" cy="7" r="4.6"/><path d="M10.500 10.500l3.500 3.500"/>'), BOLT = svg('<path d="M9 1.500L3.500 9H8l-1 5.500L12.500 7H8z"/>');
-  box.className = 'cmd';
-  box.innerHTML = `<div class="cmd-field"><span class="cmd-lens">${LENS}</span><span class="cmd-site" hidden></span>
-      <input type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Try the Command Bar" placeholder="Type something…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
-    <ul id="cmd-list" role="listbox" aria-label="What you can do"></ul><p class="cmd-say" role="status"></p>`;
+  box.className = 'cmd-room';
+  box.innerHTML = `<div class="cmd"><div class="cmd-field"><span class="cmd-lead">${sign('search')}</span><span class="cmd-site" hidden></span>
+      <input type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Try the Command Bar" placeholder="${PROMPT}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <span class="cmd-tab" hidden><span></span><kbd>Tab</kbd></span><button type="button" class="cmd-info" aria-label="About this bar">${svg('<circle cx="8" cy="8" r="6.700"/><path d="M7 7.300h1.200v3.700M6.700 11h3"/><path stroke-width="1.900" d="M8 4.900h.01"/>')}</button></div>
+    <ul id="cmd-list" role="listbox" aria-label="What you can do"></ul></div><p class="cmd-say" role="status"></p>`;
   $('.peek-show', page).after(box);
-  const field = $('input', box), list = $('ul', box), said = $('.cmd-say', box), chip = $('.cmd-site', box);
+  const bar = $('.cmd', box), lead = $('.cmd-lead', box), hint = $('.cmd-tab', box), field = $('input', box), list = $('ul', box), said = $('.cmd-say', box), chip = $('.cmd-site', box);
   let rows = [], at = 0, site = null, quiet = 0;
 
   const say = html => { said.innerHTML = html; box.classList.add('says'); clearTimeout(quiet); quiet = setTimeout(() => box.classList.remove('says'), 5000); };
@@ -171,9 +206,9 @@ const commandBar = page => {
 
   // Everything it can find, and how well each fits what is typed: the start of its name, of a word in it, of another word for it
   const ALL = [
-    ...ACTIONS.map(([id, title, keys, words]) => ({ id, title, keys, words: words.split(', '), kind: DO[id] ? 'Try it' : ABOUT[id] ? 'Peek' : 'In Cra', run: () => DO[id] ? DO[id]() : ABOUT[id] ? see(ABOUT[id]) : say(`“${title.replace('…', '')}” needs the real thing. <a href="https://crabrowser.app/download">Get Cra →</a>`) })),
-    ...Object.keys(FEATURES).filter(id => id !== 'command-bar').map(id => ({ id: `@${id}`, title: FEATURES[id][0], words: [FEATURES[id][1].toLowerCase()], ico: icon(id), kind: 'Peek', run: () => see(id) })),
-    ...SITES.map(one => ({ id: `~${one[0]}`, title: `Search ${one[0]}`, words: [one[0].toLowerCase()], site: one, keys: 'Tab', kind: '', run: () => enter(one) })),
+    ...ACTIONS.map(([id, title, keys, words]) => ({ id, title, keys, words: words.split(', '), ico: sign(SIGN_OF[id]), tile: true, run: () => DO[id] ? DO[id]() : ABOUT[id] ? see(ABOUT[id]) : say(`“${title.replace('…', '')}” needs the real thing. <a href="https://crabrowser.app/download">Get Cra →</a>`) })),
+    ...Object.keys(FEATURES).filter(id => id !== 'command-bar').map(id => ({ id: `@${id}`, title: `${FEATURES[id][0]} - Cra`, words: [FEATURES[id][1].toLowerCase()], ico: icon(id), tab: true, run: () => see(id) })),
+    ...SITES.map(one => ({ id: `~${one[0]}`, title: `Search ${one[0]}`, words: [one[0].toLowerCase()], site: one, ico: sign('search'), run: () => enter(one) })),
   ];
   const fits = (row, q) => {
     const title = row.title.toLowerCase();
@@ -184,25 +219,34 @@ const commandBar = page => {
     if (title.includes(q) || row.words.some(word => word.includes(` ${q}`))) return 3;
     return 9;
   };
+  const offer = () => rows.find((row, i) => row.site && i < 4);
   const look = () => {
     const typed = field.value.trim(), q = typed.toLowerCase();
-    if (site) rows = typed ? [{ title: `Search ${site[0]} for “${typed}”`, kind: 'Opens a tab', run: () => visit(site[2] + encodeURIComponent(typed)) }] : [];
+    if (site) rows = typed ? [{ title: typed, ico: sign('search'), run: () => visit(site[2] + encodeURIComponent(typed)) }] : [];
     else if (!q) rows = [...FIRST.map(id => ALL.find(row => row.id === id)), ...ALL.filter(row => !FIRST.includes(row.id))];
     else {
       rows = ALL.map((row, i) => [fits(row, q), i, row]).filter(([fit]) => fit < 9).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , row]) => row);
       const url = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(typed) && (/^https?:/i.test(typed) ? typed : `https://${typed}`);
-      rows[url ? 'unshift' : 'push']({ title: url ? `Go to ${typed}` : `Search ${WEB[0]} for “${typed}”`, kind: 'Opens a tab', run: () => visit(url || WEB[2] + encodeURIComponent(typed)) });
+      rows[url ? 'unshift' : 'push']({ title: typed, note: url ? '' : ' — Search the web', ico: sign(url ? 'globe' : 'search'), run: () => visit(url || WEB[2] + encodeURIComponent(typed)) });
     }
     list.replaceChildren(...rows.map((row, i) => {
       const li = document.createElement('li'), title = document.createElement('b');
       li.id = `cmd-${i}`;
       li.setAttribute('role', 'option');
       title.textContent = row.title;
-      li.innerHTML = `<span class="cmd-ico">${row.ico || (row.site || !row.id ? LENS : BOLT)}</span><i>${row.kind}</i>${row.keys ? `<span class="cmd-keys">${keycaps(row.keys)}</span>` : ''}`;
+      if (row.note) title.append(Object.assign(document.createElement('span'), { textContent: row.note }));
+      li.className = row.tab ? 'tab' : row.tile ? 'act' : '';
+      li.innerHTML = `<span class="cmd-ico">${row.ico}</span>${row.tab ? `<i>Switch to Tab</i><span class="cmd-go">${GO}</span>` : row.keys ? `<i>${row.keys.replaceAll(' ', '')}</i>` : ''}`;
       li.firstChild.after(title);
       return li;
     }));
     list.scrollTop = 0;
+    // The bar is as tall as its rows, five at most
+    bar.style.setProperty('--rows', Math.min(rows.length, 5));
+    bar.classList.toggle('bare', !rows.length);
+    const to = !site && typed && offer();
+    hint.hidden = !to;
+    if (to) hint.firstChild.textContent = `Search ${to.site[0]}`;
     pick(0);
   };
   const pick = (to, show) => {
@@ -211,28 +255,40 @@ const commandBar = page => {
     const row = list.children[at];
     row?.setAttribute('aria-selected', 'true');
     field.setAttribute('aria-activedescendant', row ? row.id : '');
+    // The sign before the text is the one of the row that Return would run
+    lead.innerHTML = row && field.value && !site ? rows[at].ico : sign('search');
     if (!show || !row) return;
-    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop - 6;
-    else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight + 6;
+    // A whole row at a time, without a slide
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (row.offsetTop + 50 > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + 50 - list.clientHeight;
   };
   // Site search: the bar takes the colour of the site
   const enter = one => {
     site = one;
     chip.hidden = !one;
     chip.textContent = one ? one[0] : '';
-    box.style.setProperty('--site', one ? one[1] : '');
-    box.classList.toggle('on-site', !!one);
+    one ? bar.style.setProperty('--pick', one[1]) : bar.style.removeProperty('--pick');
+    // The bar dips, and the site's colour washes out from under it
+    calm || bar.animate([{ scale: 1 }, { scale: .99 }, { scale: 1 }], 200);
+    $('.cmd-glow', box)?.remove();
+    if (one && !calm) {
+      const glow = Object.assign(document.createElement('span'), { className: 'cmd-glow' });
+      glow.style.background = one[1];
+      bar.before(glow);
+      glow.animate([{ filter: 'blur(0px)', opacity: 1 }, { filter: 'blur(75px)', opacity: 0 }], { duration: 1200, easing: 'ease-out' }).onfinish = () => glow.remove();
+    }
     field.value = '';
-    field.placeholder = one ? `Search ${one[0]}…` : 'Type something…';
+    field.placeholder = one ? `Search ${one[0]}…` : PROMPT;
     look();
     field.focus();
   };
   const run = i => { const row = rows[i]; if (row) { pick(i); row.run(); } };
 
+  $('.cmd-info', box).onclick = () => { field.focus(); say('Cra’s own bar, to try here. Type an action, a feature or a site, and press Return.'); };
   field.addEventListener('input', look);
   field.addEventListener('keydown', e => {
     if (e.isComposing) return;
-    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key], hit = rows.find((row, i) => row.site && i < 4);
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key], hit = offer();
     if (move) pick(at + move, true);
     else if (e.key === 'Enter') run(at);
     else if (e.key === 'Tab' && !e.shiftKey && !site && field.value && hit) enter(hit.site);
@@ -255,8 +311,8 @@ const commandBar = page => {
     if (field.value || site) return void setTimeout(type, 600);
     const text = TRY[word];
     if (still) { still--; } else if (++letter > text.length) { letter = 0; word = (word + 1) % TRY.length; } else if (letter === text.length) still = 22;
-    field.placeholder = letter ? `Try “${text.slice(0, letter)}${letter === text.length ? '”' : ''}` : 'Type something…';
-    setTimeout(type, letter ? 75 : 700);
+    field.placeholder = letter ? text.slice(0, letter) : PROMPT;
+    setTimeout(type, letter ? 75 : 3200);
   };
-  setTimeout(type, 1400);
+  setTimeout(type, 3200);
 };

@@ -45,8 +45,31 @@ const clip = (media, name = '') => {
 const list = items => `<ul>${items.map(item => `<li>${line(item)}</li>`).join('')}</ul>`;
 // A group of fixes: closed until asked for
 const group = h => `<details><summary><b>${esc(h.title)}</b><span>${h.items?.length || ''}</span></summary>${h.body ? `<div class="in">${prose(h.body)}</div>` : ''}${h.items ? list(h.items) : ''}</details>`;
+// In two columns of their own, so that one opening moves only what is under it
+const groups = all => { const half = Math.ceil(all.length / 2); return `<div class="groups">${[all.slice(0, half), all.slice(half)].filter(some => some.length).map(some => `<div>${some.map(group).join('')}</div>`).join('\n    ')}</div>`; };
 const lede = r => r.lede || r.summary.replace(/Thank you[\s\S]*$/, '').split(/(?<=[.!?]) /).slice(0, 2).join(' ').trim();
 const thanked = r => [...new Set([...(r.sponsors || []).map(s => s.name), ...((r.summary.match(/Thank you, ([^.]*(?:\.\w[^.]*)*)/) || [])[1] || '').split(/, | and /).filter(name => name && !/^(for|everyone|to)\b/.test(name))])];
+// Where each of them is on GitHub: sponsors say so themselves, and the rest are who opened the pull request or issue
+// their name stands beside in the notes. What GitHub answers is kept in people.json, where a name can also be added by hand.
+const people = JSON.parse(await readFile(new URL('people.json', here), 'utf8'));
+const ask = path => fetch(`https://api.github.com/${path}`).then(answer => answer.ok ? answer.json() : null).catch(() => null);
+const findPeople = async r => {
+  const beside = JSON.stringify(r).split(/[();"]/);
+  for (const name of thanked(r)) {
+    if (people[name] || r.sponsors?.some(s => s.name === name)) continue;
+    const numbers = [...new Set(beside.filter(text => text.includes(name)).flatMap(text => [...text.matchAll(/#(\d+)/g)].map(m => m[1]).reverse()))];
+    for (const n of numbers.slice(0, 4)) {
+      const login = (await ask(`repos/crabrowser/cra/issues/${n}`))?.user?.login;
+      if (login && (login === name || (await ask(`users/${login}`))?.name === name)) { people[name] = login; break; }
+    }
+    if (!people[name]) console.warn(`No GitHub profile found for ${name}: add it to whats-new/people.json`);
+  }
+  await writeFile(new URL('people.json', here), `${JSON.stringify(people, null, 2)}\n`);
+};
+const person = (r, name) => {
+  const login = r.sponsors?.find(s => s.name === name)?.login || people[name];
+  return `<li>${login ? `<a href="https://github.com/${encodeURIComponent(login)}">${esc(name)}</a>` : `<span>${esc(name)}</span>`}</li>`;
+};
 const poster = r => { const m = r.highlights.find(h => h.media)?.media; return m && src(m.poster || m.src); };
 const count = r => r.highlights.reduce((n, h) => n + (h.items?.length || 0), 0);
 
@@ -54,7 +77,12 @@ const count = r => r.highlights.reduce((n, h) => n + (h.items?.length || 0), 0);
 const top = releases.find(r => r.version === releases[0].patchOf) || releases[0];
 const lead = top.highlights.find(h => h.lead && h.media) || top.highlights.find(h => h.media) || top.highlights[0];
 const shown = top.highlights.filter(h => h !== lead && h.media), rest = top.highlights.filter(h => h !== lead && !h.media);
+// Under the version: the names of the news that have a clip, the main one first
+const heads = [lead, ...shown].slice(0, 6);
 const past = releases.filter(r => r !== top);
+// Its number among the releases, hotfixes aside: each takes the sticker after the one before it
+const turn = releases.slice(releases.indexOf(top)).filter(r => !r.patchOf).length;
+await findPeople(top);
 
 const card = r => `<li class="show"><button type="button" class="rel" data-release="${r.version}">${poster(r)
   ? `<span class="rel-pic"><img src="${poster(r)}" width="1520" height="968" loading="lazy" alt=""></span>` : `<span class="rel-pic bare"><em>${r.version}</em></span>`}<span class="rel-tag"><i>${r.version}</i> ${day(r.date)}</span><b>${esc(r.title)}</b></button></li>`;
@@ -65,7 +93,8 @@ const blocks = {
 <meta name="description" content="${esc(lede(top))}">
 <meta property="og:title" content="What’s new in Cra ${top.version}">
 <meta property="og:description" content="${esc(lede(top))}">`,
-  top: `<p class="lead"><b class="ver">${top.version}</b> ${esc(top.title)}.</p>
+  title: `<h1><span class="fall">What’s new in Cra</span><span class="fresh" data-version="${top.version}" data-turn="${turn}"></span></h1>`,
+  top: `<ul class="heads" aria-label="The main news">${heads.map(h => `<li>${esc(h.title)}</li>`).join('')}</ul>
   <p class="when"><time datetime="${top.date}">${day(top.date)}</time></p>`,
   film: lead.media ? clip(lead.media, 'news') : '',
   ticker: top.highlights.map(h => `<li class="key">${esc(h.title)}<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 0c.9 6 4 9.100 10 10-6 .9-9.100 4-10 10-.9-6-4-9.100-10-10 6-.9 9.100-4 10-10z"/></svg></li>`).join('\n      '),
@@ -73,8 +102,8 @@ const blocks = {
   ${prose(lead.body)}${lead.items ? `<ul class="facts said">${lead.items.map(item => `<li>${line(item)}</li>`).join('')}</ul>` : ''}`,
   news: shown.map(h => `<li class="show">${clip(h.media)}<div class="said"><b>${esc(h.title)}</b>${prose(h.body)}${h.items ? list(h.items) : ''}</div></li>`).join('\n    '),
   fixes: `<h2>And ${plural(rest.reduce((n, h) => n + (h.items?.length || 1), 0), 'little thing')}.</h2>
-  <div class="groups">${rest.map(group).join('\n    ')}</div>`,
-  thanks: thanked(top).map(name => `<li>${esc(name)}</li>`).join(''),
+  ${groups(rest)}`,
+  thanks: thanked(top).map(name => person(top, name)).join(''),
   past: past.slice(0, PAST).map(card).join('\n    '),
   older: past.slice(PAST).map(row).join('\n    '),
 };
@@ -97,7 +126,7 @@ const release = r => {
 ${first ? `<section class="said"><b>${esc(first.title)}</b>${prose(first.body)}${first.items ? list(first.items) : ''}</section>` : ''}
 ${said.map(h => `<section class="said"><b>${esc(h.title)}</b>${prose(h.body)}</section>`).join('\n')}
 ${told.length ? `<ul class="peek-news">${told.map(h => `<li>${clip(h.media)}<div class="said"><b>${esc(h.title)}</b>${prose(h.body)}${h.items ? list(h.items) : ''}</div></li>`).join('')}</ul>` : ''}
-${more.length ? `<div class="groups">${more.map(group).join('')}</div>` : ''}</div>`;
+${more.length ? groups(more) : ''}</div>`;
 };
 await mkdir(out, { recursive: true });
 const made = new Set(past.map(r => `${r.version}.html`));

@@ -129,10 +129,23 @@ const scramble = (say, place = spell => spell()) => {
   });
 })($('.byline button'));
 
+// A sticker with `art` on it, drawn in 160 by 130, and the paper it is printed on behind it: four shades from the fold out.
+// It is an oval, unless `form` gives the path of another outline and points along it.
+let stickers = 0;
+const sticker = (art, words, tilt, paper, kind = '', form) => {
+  const n = ++stickers, all = more => form ? `<path d="${form.path}" fill-rule="evenodd" ${more}/>` : `<ellipse cx="80" cy="65" rx="77.75" ry="61.75" ${more}/>`;
+  return `<svg class="${kind} peels" viewBox="0 0 160 130" role="img" aria-label="${words}" data-tilt="${tilt}"${form ? ` data-rim="${form.rim.join(' ')}"` : ''}>
+    <defs><clipPath id="kept${n}s"><rect x="-400" y="-300" width="400" height="600" transform="translate(300 65)"/></clipPath>
+      <linearGradient id="back${n}s" gradientUnits="userSpaceOnUse">${paper.map((color, i) => `<stop offset="${[0, .25, .55, 1][i]}" stop-color="${color}"/>`).join('')}</linearGradient></defs>
+    <g transform="rotate(${tilt} 80 65)"><g clip-path="url(#kept${n}s)">${art}</g>
+      <g class="flap" style="display:none"><g clip-path="url(#kept${n}s)">${all(`class="back" fill="url(#back${n}s)"`)}</g></g>${all('class="grip"')}</g></svg>`;
+};
 // The oval seals are stickers too: the edge nearest the pointer lifts and follows it, but these stay where they are stuck.
 const peel = root => calm || $$('.peels', root).forEach(svg => {
-  const kept = $('clipPath rect', svg), shade = $('linearGradient', svg), flap = $('.flap', svg), back = $('ellipse', flap), grip = $('.grip', svg);
-  const lean = svg.dataset.tilt * Math.PI / 180, reach = ([dx, dy]) => Math.hypot(77.75 * dx, 61.75 * dy);
+  const kept = $('clipPath rect', svg), shade = $('linearGradient', svg), flap = $('.flap', svg), back = $('.back', flap), grip = $('.grip', svg);
+  const lean = svg.dataset.tilt * Math.PI / 180, rim = svg.dataset.rim?.split(' ').map(p => p.split(',').map(Number));
+  // How far it goes that way from its middle
+  const reach = ([dx, dy]) => rim ? Math.max(...rim.map(([x, y]) => (x - 80) * dx + (y - 65) * dy)) : Math.hypot(77.75 * dx, 61.75 * dy);
   const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
   let dir = [.7071, .7071], aim = dir, depth = 0, to = 0, v = 0, frame = 0, last = 0;
   // The fold is a line across the sticker; whatever lies past it is mirrored back over the rest

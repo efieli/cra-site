@@ -85,14 +85,9 @@ const row = id => `<li><button type="button" class="more-card" data-peek="${id}"
 // An oval seal on the corner of a clip: a sticker from assets/selos, with the paper it is printed on behind it
 const SEAL = window.SEAL || (file => `assets/selos/${file}.svg`);
 const PAPER = { like: ['#8f95f5', '#e9eaff', '#fff', '#d5d8ff'], might: ['#a87d1f', '#fdf0cf', '#fff', '#f0ddab'], not: ['#b1353a', '#ffe3e0', '#fff', '#f5cbc8'] };
-let seals = 0;
 const seal = (file, words) => {
-  const n = ++seals, look = file.split('-')[0], oval = 'cx="80" cy="65" rx="77.75" ry="61.75"';
-  return `<svg class="badge peels" viewBox="0 0 160 130" role="img" aria-label="${words}" data-tilt="${look === 'might' ? -9 : 9}">
-    <defs><clipPath id="kept${n}s"><rect x="-400" y="-300" width="400" height="600" transform="translate(300 65)"/></clipPath>
-      <linearGradient id="back${n}s" gradientUnits="userSpaceOnUse">${PAPER[look].map((color, i) => `<stop offset="${[0, .25, .55, 1][i]}" stop-color="${color}"/>`).join('')}</linearGradient></defs>
-    <g transform="rotate(${look === 'might' ? -9 : 9} 80 65)"><g clip-path="url(#kept${n}s)"><image href="${SEAL(file)}" x="2" y="3" width="156" height="124"/></g>
-      <g class="flap" style="display:none"><g clip-path="url(#kept${n}s)"><ellipse ${oval} fill="url(#back${n}s)"/></g></g><ellipse ${oval} class="grip"/></g></svg>`;
+  const look = file.split('-')[0];
+  return sticker(`<image href="${SEAL(file)}" x="2" y="3" width="156" height="124"/>`, words, look === 'might' ? -9 : 9, PAPER[look], 'badge');
 };
 const sealOf = (id, liked) => liked ? seal('like', 'You love') : NOT_IN_ARC.includes(id) ? seal('not-in-arc', 'Only in Cra, not in Arc') : might(id);
 const might = id => seal(`might-${id}`, `You might love ${FEATURES[id][0]}`);
@@ -175,7 +170,6 @@ const Peek = makePeek({
   page: id => page(id, TIP),
   // As they come on the page
   order: () => [...new Set($$('main [data-peek]').map(link => link.dataset.peek))],
-  name: id => FEATURES[id][0],
   address: id => `crabrowser.app/features#${id}`,
   ready,
   split: (id, from) => Split.open(id, from),
@@ -272,10 +266,20 @@ const Split = (() => {
     come($('.peek-tip', two), [{ opacity: 0 }, { opacity: 1 }], 220, 80);
     come($('.peek-foot', two), [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], 240, 0);
   };
-  const go = id => { past = [...past.slice(0, here + 1), id]; here = past.length - 1; show(); };
+  const go = id => {
+    past = [...past.slice(0, here + 1), id];
+    here = past.length - 1;
+    show();
+    if (here) Trail.push({ undo: () => { here--; show(); }, redo: () => { here++; show(); } });
+  };
   const open = (id, source) => {
     if (on) return go(id);
+    raise(id, source);
+    Trail.push({ undo: () => end(true), redo: () => raise(id, source) });
+  };
+  const raise = (id, source) => {
     on = true;
+    here = 0;
     from = source;
     share = .5;
     across = innerWidth < 700;
@@ -290,8 +294,9 @@ const Split = (() => {
       two.focus({ preventScroll: true });
     });
   };
-  const end = () => {
+  const end = back => {
     if (!on) return;
+    if (back !== true) Trail.drop(here + 1);
     on = false;
     glide(false, () => {
       one.remove(); two.remove(); gap.remove();
@@ -322,7 +327,7 @@ const Split = (() => {
   document.addEventListener('click', e => {
     if (!on) return;
     const move = e.target.closest?.('.two [data-go]');
-    if (move) { here += +move.dataset.go; show(); two.focus({ preventScroll: true }); }
+    if (move) { history.go(+move.dataset.go); two.focus({ preventScroll: true }); }
     else if (e.target.closest?.('[data-end]')) end();
     else if (e.target.closest?.('[data-turn]')) keep(() => { across = !across; place(); });
   });
