@@ -32,7 +32,7 @@ window.Zoom = (() => {
           const g = Math.exp(-j * j / 18), c = cursor(track, Math.min(Math.max(t + j / 3 * SOFT, from), end));
           x += c[0] * g; y += c[1] * g; sum += g;
         }
-        return { s: z.s, x: x / sum, y: y / sum };
+        return { s: z.s, x: x / sum + (z.ox || 0), y: y / sum + (z.oy || 0) };   // ox, oy: how far from the cursor it looks
       };
       moves.push({ at: z.a, long: IN, to: z.follow && track.length ? aim : () => z });
       // two close to each other: straight from one to the next
