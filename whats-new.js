@@ -13,11 +13,20 @@
   title.setAttribute('role', 'text');
   title.innerHTML = `<span class="heard">${title.textContent}</span><span aria-hidden="true">${[...title.textContent].map((c, i) => `<i style="--i:${i}">${c}</i>`).join('').replace(/((?:<i[^>]*>[^ ]<\/i>)+)/g, '<span style="white-space:nowrap">$1</span>')}</span>`;
 
-  // The version is a sticker, slapped on after the name once the letters are down: the next one at each release
+  // The version is a sticker, unrolled after the name once the letters are down: the next one at each release
   const label = $('.fresh'), number = label.dataset.version, { used } = CraStickers;
-  CraStickers.ready.catch(() => {}).then(() => {
-    const id = used[label.dataset.turn % used.length];
-    label.innerHTML = sticker(CraStickers.art(id, number), `Version ${number}`, CraStickers.tilt(id), CraStickers.back(id), '', { path: CraStickers.outline(id), rim: CraStickers.rim(id) });
+  let land;
+  const landed = new Promise(go => { land = time => setTimeout(go, time); });
+  CraStickers.ready.catch(() => {}).then(async () => {
+    const turn = +label.dataset.turn, id = used[turn % used.length];
+    label.innerHTML = sticker(CraStickers.art(id, number, turn), `Version ${number}`, CraStickers.tilt(id), CraStickers.back(id), '', { path: CraStickers.outline(id), rim: CraStickers.rim(id) });
+    if (!calm) {
+      const mark = $('svg', label);
+      mark.classList.add('waiting');
+      mark.dataset.loose = CraStickers.loose(turn);
+      await landed;
+      await unroll(mark);
+    }
     peel(label);
   });
 
@@ -111,13 +120,14 @@ void main(){
     opening = false;
     html.classList.remove('opening');
     html.classList.add('unfolding');
+    land(900);
     [hello, dim].forEach(el => el.remove());
     history.scrollRestoration = 'auto';
     setTimeout(() => html.classList.remove('unfolding'), 2200);
     live();
   };
   clearTimeout(window.unopened);
-  if (!opening || !ready) { html.classList.remove('opening'); hello.remove(); dim.remove(); draw(); return live(); }
+  if (!opening || !ready) { html.classList.remove('opening'); hello.remove(); dim.remove(); draw(); land(350); return live(); }
 
   // The whole of it once a visit; after that, only the blue opening up
   let again = false;
@@ -158,27 +168,6 @@ void main(){
 const starred = () => { const names = $$('.heads li'); names.forEach((name, i) => name.classList.toggle('ends', names[i + 1]?.offsetTop !== name.offsetTop)); };
 new ResizeObserver(starred).observe($('.heads'));
 document.fonts.ready.then(starred);
-
-// The little things open and close at the pace of their length, and turn back midway if asked to
-const folding = new WeakMap();
-document.addEventListener('click', e => {
-  const fold = e.target.closest?.('.groups summary')?.parentElement;
-  if (!fold || calm) return;
-  e.preventDefault();
-  const was = folding.get(fold), from = fold.offsetHeight, opening = !fold.open || fold.classList.contains('closing');
-  was?.cancel();
-  fold.open = true;
-  fold.classList.toggle('closing', !opening);
-  const edge = fold.offsetHeight - fold.clientHeight, to = opening ? fold.offsetHeight : $('summary', fold).offsetHeight + edge;
-  const time = Math.min(620, 300 + Math.abs(to - from) * .7), set = { duration: time, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' };
-  const run = fold.animate([{ height: `${from}px` }, { height: `${to}px` }], set);
-  folding.set(fold, run);
-  run.onfinish = () => {
-    if (!opening) { fold.open = false; fold.classList.remove('closing'); }
-    run.cancel();
-    folding.delete(fold);
-  };
-});
 
 // The ticker goes at the pace of the one on the features page, however much there is to tell
 document.fonts.ready.then(() => { const track = $('.track'); track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / 66)}s`; });

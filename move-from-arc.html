@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move from Arc to Cra, spaces and all</title>
+<meta name="description" content="Arc has closed, but your spaces, pinned tabs, folders and history can still move to Cra. Three steps, all on your Mac.">
+<meta name="theme-color" content="#3139fb">
+<meta property="og:title" content="Move from Arc to Cra, spaces and all">
+<meta property="og:description" content="Arc has closed, but your spaces, pinned tabs, folders and history can still move to Cra. Three steps, all on your Mac.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="cra-kick.js" defer></script>
+<script src="move-from-arc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="arcs" viewBox="0 0 64 64">
+    <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
+  </symbol>
+  <symbol id="mark" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
+      <g stroke-width="12"><path stroke="#f6c34a" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="#4fbe7e" d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path stroke="#f0574f" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="#3f6df5" d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g>
+    </g>
+  </symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top grain">
+  <div class="top-in">
+    <nav aria-label="Primary">
+      <a class="home" href="./" aria-label="Cra home"><svg><use href="#mark"/></svg></a>
+      <div class="links" id="links">
+        <a href="whats-new.html">What’s New</a>
+        <a href="features.html">Features</a>
+        <a href="https://crabrowser.app/iphone">iPhone</a>
+        <a href="move-from-arc.html" aria-current="page">Move from Arc</a>
+        <a href="./#privacy">Privacy</a>
+        <a href="https://crabrowser.app/blog">Blog</a>
+      </div>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <a class="btn small" href="https://crabrowser.app/download">Download Cra for Mac</a>
+  </div>
+</header>
+<script>
+/* The menu starts as the last page left it; script.js settles it from there */
+try {
+  const [scrolled, drop] = JSON.parse(sessionStorage.menu), links = document.getElementById('links');
+  document.body.classList.add('arriving');
+  document.body.classList.toggle('scrolled', scrolled);
+  if (drop) { document.body.style.setProperty('--drop', drop + 'px'); links.classList.add('open'); links.closest('.top').classList.add('opened'); }
+} catch {}
+</script>
+
+<main id="main">
+<section class="hero grain moving">
+  <h1><span>It’s moving day.</span></h1>
+  <p class="lead">Arc has closed. Your spaces, tabs and folders are coming with you.</p>
+  <div class="stage hero-stage" id="move">
+    <div class="mv-win" aria-hidden="true"><div class="mv-in"><i class="mv-colour"></i>
+      <div class="mv-side">
+        <div class="mv-bar"><i></i><i></i><i></i><svg class="rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3.500" width="22" height="17" rx="3.500"/><path d="M9 3.500v17M4 7.500h2M4 10.500h2M4 13.500h2"/></svg><svg class="faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3M10 5l-7 7 7 7"/></svg><svg class="faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M14 5l7 7-7 7"/></svg><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.500a8 8 0 1 1-3-6.200M13 1.500l4.300 4.500-4.800 3.700"/></svg></div>
+        <div class="mv-url"><span class="ask">Search or Enter URL…</span><span class="here">unsplash.com</span></div>
+        <div class="mv-favs"><div class="slot tile" data-from="favorites"><span><svg viewBox="0 0 20 20"><rect width="20" height="20" rx="4.500" fill="#fff"/><path d="M6 6.700v6.600M3.100 8.350l5.800 3.300M8.900 8.350l-5.800 3.300M14 6.700v6.600M11.100 8.350l5.800 3.300M16.900 8.350l-5.800 3.300" stroke="#000" stroke-width="1.200"/></svg></span></div><div class="slot tile" data-from="favorites"><span><svg viewBox="0 0 20 20"><path fill="#f24e1e" d="M10 1H7a3 3 0 0 0 0 6h3z"/><path fill="#ff7262" d="M10 1h3a3 3 0 0 1 0 6h-3z"/><path fill="#a259ff" d="M10 7H7a3 3 0 0 0 0 6h3z"/><circle fill="#1abcfe" cx="13" cy="10" r="3"/><path fill="#0acf83" d="M7 13h3v3a3 3 0 1 1-3-3z"/></svg></span></div><div class="slot tile" data-from="favorites"><span><svg viewBox="0 0 20 20"><path d="M2.200 2.900l11.400-.9c1 0 1.300.1 2 .6l2.400 1.700c.5.400.6.600.6 1.100v11.600c0 .8-.3 1.200-1.200 1.300l-12 .7c-.8 0-1.200-.1-1.600-.6l-2.300-3c-.4-.5-.5-.9-.5-1.400V4.200c0-.7.3-1.200 1.200-1.300z" fill="#fff"/><path d="M2.400 3.200l11-.8c1 0 1.200.1 1.900.6l2.300 1.600c.4.300.5.400.5.900v11.300c0 .8-.3 1.100-1.100 1.200l-11.700.7c-.7 0-1-.1-1.400-.5l-2.200-3c-.4-.5-.5-.8-.5-1.300V4.300c0-.6.2-1 1.200-1.100zM5 7l12.400-.8M5 7v11M2 4.200L5 7" fill="none" stroke="#000" stroke-width="1.200" stroke-linejoin="round"/><path d="M8 15.200V9.300l5.600 5.300V8.700M7 9.400h2M12.700 8.700h2M7 15.300h2" fill="none" stroke="#000" stroke-width="1.300"/></svg></span></div></div>
+        <div class="slot row name" data-from="spaces"><span><em>🎨</em>Studio</span></div>
+        <div class="slot row" data-from="pinned"><span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.500" fill="#4fd873"/><path d="M4.800 7.300c3.400-1 7.300-.6 10.500 1M5.300 10.300c2.900-.8 6.100-.5 8.800 1M5.800 13.100c2.400-.6 4.900-.4 7.100.8" fill="none" stroke="#a8bf8f" stroke-width="1.500" stroke-linecap="round"/></svg>Spotify</span></div>
+        <div class="slot row dir" data-from="folders"><span><svg viewBox="0 0 20 20"><path d="M1.200 5a2.200 2.200 0 0 1 2.200-2.200h3.700c.6 0 1 .2 1.400.6l.9 1c.3.300.7.5 1.200.5h6a2.200 2.200 0 0 1 2.200 2.200v8.500a2.200 2.200 0 0 1-2.200 2.200H3.400a2.200 2.200 0 0 1-2.200-2.200z" fill="#dda09c" stroke="#9f2323" stroke-width="1.500"/><rect x="1.200" y="7.300" width="17.600" height="10.500" rx="2" fill="#f8ebe8" stroke="#9f2323" stroke-width="1.500"/></svg>Moodboard</span></div>
+        <div class="slot row dir" data-from="folders"><span><svg viewBox="0 0 20 20"><path d="M1.200 5a2.200 2.200 0 0 1 2.200-2.200h3.700c.6 0 1 .2 1.400.6l.9 1c.3.300.7.5 1.200.5h6a2.200 2.200 0 0 1 2.200 2.200v8.500a2.200 2.200 0 0 1-2.200 2.200H3.400a2.200 2.200 0 0 1-2.200-2.200z" fill="#dda09c" stroke="#9f2323" stroke-width="1.500"/><rect x="1.200" y="7.300" width="17.600" height="10.500" rx="2" fill="#f8ebe8" stroke="#9f2323" stroke-width="1.500"/></svg>Launch</span></div>
+        <hr>
+        <div class="row new"><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>New Tab</span></div>
+        <div class="mv-split"><div class="slot row" data-from="split"><span><svg viewBox="0 0 20 20"><rect width="20" height="20" rx="4" fill="#d5202f"/><g fill="#fff" font-family="Didot,Bodoni 72,Times,serif" font-weight="700" text-anchor="middle"><text x="10" y="9.300" font-size="9" textLength="14">THE</text><text x="10" y="17.300" font-size="9" textLength="15">MET</text></g></svg><u>Katsushika Hokusai</u></span></div><div class="slot row" data-from="split"><span><svg viewBox="0 0 20 20"><rect width="20" height="20" rx="4" fill="#d5202f"/><g fill="#fff" font-family="Didot,Bodoni 72,Times,serif" font-weight="700" text-anchor="middle"><text x="10" y="9.300" font-size="9" textLength="14">THE</text><text x="10" y="17.300" font-size="9" textLength="15">MET</text></g></svg><u>Vincent van Gogh</u></span></div></div>
+        <div class="slot row on" data-from="today"><span><svg viewBox="0 0 20 20"><path d="M6.200 1.500h7.600v5.400H6.200zM1 9.100h5.200v5h7.600v-5H19v9.400H1z" fill="#000"/></svg>Flowers</span></div>
+        <div class="slot row" data-from="today"><span><svg viewBox="0 0 20 20"><path d="M6.200 1.500h7.600v5.400H6.200zM1 9.100h5.200v5h7.600v-5H19v9.400H1z" fill="#000"/></svg><u>550+ Mountain Lake Pictures</u></span></div>
+        <div class="mv-foot"><svg class="shelf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M2.500 8h19M9.500 14.500h5" /><path d="M7 4.500h.01M12 2.500h.01M16.500 4h.01" stroke-width="3"/></svg><div class="slot dot on" data-from="spaces"><span>🎨</span></div><div class="slot dot" data-from="spaces"><span>🌱</span></div><div class="slot dot" data-from="spaces"><span>🏕️</span></div><div class="slot dot" data-from="spaces"><span>📚</span></div><svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></div>
+      </div>
+      <img class="mv-page" src="assets/shots/flowers-page.webp" width="1976" height="1444" alt="">
+    </div></div>
+    <div class="pile">
+      <div class="col"><button class="box" type="button" data-box="spaces" aria-label="Unpack Spaces"><i class="lid"></i><span>Spaces</span></button><button class="box" type="button" data-box="today" aria-label="Unpack Today tabs"><i class="lid"></i><span>Today tabs</span></button><button class="box" type="button" data-box="pinned" aria-label="Unpack Pinned tabs"><i class="lid"></i><span>Pinned tabs</span></button><button class="box" type="button" data-box="folders" aria-label="Unpack Folders"><i class="lid"></i><span>Folders</span></button></div>
+      <div class="col"><button class="box" type="button" data-box="colours" aria-label="Unpack Colours"><i class="lid"></i><span>Colours</span></button><button class="box" type="button" data-box="favorites" aria-label="Unpack Favorites"><i class="lid"></i><span>Favorites</span></button><button class="box" type="button" data-box="split" aria-label="Unpack Split views"><i class="lid"></i><span>Split views</span></button></div>
+      <div class="moved" hidden><b>All moved in.</b><button type="button" id="repack">Pack it up again</button></div>
+    </div>
+  </div>
+  <p class="sr" id="told" aria-live="polite"></p>
+</section>
+
+<section class="ticker" aria-label="What Cra brings over from Arc">
+  <div class="rail"><div class="track">
+    <ul>
+      <li class="key">Spaces</li>
+      <li class="key">Favorites</li>
+      <li class="key">Pinned tabs</li>
+      <li class="key">Folders</li>
+      <li class="key">Split views</li>
+      <li class="key">Archive</li>
+      <li class="key">History</li>
+      <li class="key">Boosts</li>
+      <li class="key">Passwords and sign‑ins</li>
+      <li class="key">Extensions</li>
+      <li class="key">Air Traffic Control</li>
+      <li class="key">Profiles</li>
+    </ul>
+  </div></div>
+</section>
+
+<section class="feature" id="comes-along">
+  <h2>Pack everything.</h2>
+  <p>Cra knows where it all goes.</p>
+  <ul class="facts things">
+    <li><span class="ico" data-ico="spaces"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="a soft" x="2.5" y="5" width="11" height="14" rx="4.5"/><path class="b" d="M17.3 7.4v9.2M21.4 9.8v4.4"/></svg></span><span><b>Spaces</b>Names, icons and colours.</span></li>
+    <li><span class="ico" data-ico="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a soft" d="M10.300 3.900c.700-1.400 2.700-1.400 3.400 0l1.500 3.100c.3.600.8 1 1.400 1.100l3.400.5c1.600.2 2.200 2.200 1.100 3.200l-2.500 2.400c-.5.400-.7 1-.6 1.700l.6 3.400c.3 1.500-1.400 2.700-2.700 2l-3-1.600c-.6-.3-1.200-.3-1.800 0l-3 1.600c-1.400.7-3-.5-2.700-2l.6-3.400c.1-.6-.1-1.200-.6-1.700l-2.500-2.400C1.800 10.800 2.400 8.800 4 8.600l3.400-.5c.6-.1 1.100-.5 1.400-1.100z"/></svg></span><span><b>Favorites</b>The grid at the top of every space.</span></li>
+    <li><span class="ico" data-ico="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><path class="soft" d="M8.6 3h6.8c1.2 0 1.800 1.300 1.100 2.200l-1.300 1.700v3.900l2.500 2.400c1 1 .3 2.700-1.100 2.700H7.400c-1.400 0-2.100-1.700-1.100-2.700l2.500-2.400V6.900L7.500 5.200C6.800 4.300 7.400 3 8.600 3z"/><path d="M12 16.200v5"/></g></svg></span><span><b>Pinned tabs</b>In the order you left them.</span></li>
+    <li><span class="ico" data-ico="folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="soft" d="M2.600 8.200A3.700 3.700 0 0 1 6.300 4.500h2c1 0 2 .4 2.600 1.200l.5.6c.5.500 1.200.900 2 .900h4.300a3.700 3.700 0 0 1 3.700 3.700v4.900a3.700 3.700 0 0 1-3.700 3.700H6.300a3.700 3.700 0 0 1-3.700-3.700z"/><path class="b" d="M6.800 14.900h5.400"/></svg></span><span><b>Folders</b>And the folders inside them.</span></li>
+    <li><span class="ico" data-ico="split-view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="a soft" x="2.5" y="4.5" width="8" height="15" rx="3.6"/><rect class="b soft" x="13.5" y="4.5" width="8" height="15" rx="3.6"/></svg></span><span><b>Split views</b>Still side by side.</span></li>
+    <li><span class="ico" data-ico="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="a soft" x="2.4" y="3.8" width="19.2" height="5.6" rx="2.8"/><path d="M4.6 9.7v6.3a4.2 4.2 0 0 0 4.2 4.2h6.4a4.2 4.2 0 0 0 4.2-4.2V9.7"/><path class="b" d="M10.2 13.8h3.6"/></svg></span><span><b>Archive</b>Your latest 10,000 archived tabs.</span></li>
+    <li><span class="ico" data-ico="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="soft" cx="12" cy="12" r="9.300"/><path class="a" d="M12 6.900V12l3.300 2.200"/></svg></span><span><b>History</b>Every page, however old.</span></li>
+    <li><span class="ico" data-ico="boosts"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><path class="soft" d="M14.4 5a2.7 2.7 0 0 1 3.8 0l.8.8a2.7 2.7 0 0 1 0 3.8l-8.2 8.2-5 1.5a.900.9 0 0 1-1.1-1.1l1.5-5z"/><path d="M12.3 7.3l4.4 4.4"/></g><path class="b" d="M5.2 3v3.6M3.4 4.8H7M19.4 16.7v3.6M17.6 18.5h3.6"/></svg></span><span><b>Boosts</b>Your redecorated sites.</span></li>
+    <li><span class="ico" data-ico="key"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><circle class="soft" cx="8" cy="15.500" r="5.300"/><path d="M11.900 11.700L20 3.600M16.300 7.300l2.900 2.900"/></g><path d="M7.200 16.300v.01"/></svg></span><span><b>Passwords and sign‑ins</b>You unlock them once.</span></li>
+    <li><span class="ico" data-ico="puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a soft" d="M9 5.400a2.700 2.700 0 0 1 5.400 0v.8h2.500a2.900 2.900 0 0 1 2.900 2.900v2.300h-.6a2.600 2.600 0 0 0 0 5.200h.6v1.500a2.900 2.900 0 0 1-2.900 2.900H6.100a2.900 2.900 0 0 1-2.900-2.900V9.100a2.900 2.900 0 0 1 2.900-2.900H9z"/></svg></span><span><b>Extensions</b>Pick which, then sign in again.</span></li>
+    <li><span class="ico" data-ico="air-traffic-control"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><path class="soft" d="M18.9 3.2L4.3 8.5c-1.7.6-1.7 2.9-.1 3.6l4.7 2.1c.4.2.7.5.9.9l2.1 4.7c.7 1.6 3 1.6 3.6-.1l5.3-14.6c.400-1.2-.7-2.3-1.9-1.9z"/><path d="M9.5 14.5l3.7-3.7"/></g></svg></span><span><b>Air Traffic Control</b>Links still land where they should.</span></li>
+    <li><span class="ico" data-ico="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><circle class="soft" cx="9" cy="7.8" r="3.9"/><path class="soft" d="M2.3 18.2c0-2.7 3-4.2 6.7-4.2s6.7 1.5 6.7 4.2c0 1.5-1.1 2.3-2.5 2.3H4.8c-1.4 0-2.5-.8-2.5-2.3z"/></g><path class="b" d="M16.2 4.4a3.7 3.7 0 0 1 0 6.8M19 14.6c1.7.7 2.7 2 2.7 3.6 0 .9-.4 1.6-1.1 2"/></svg></span><span><b>Profiles</b>Work and personal stay apart.</span></li>
+  </ul>
+</section>
+
+<section class="feature" id="how">
+  <h2>Three steps. No heavy lifting.</h2>
+  <p>It’s a copy, so Arc’s files stay right where they are.</p>
+  <ol class="facts steps">
+    <li><span class="signs" aria-hidden="true" data-ground="#how .stage"><svg viewBox="-2 -2 44 44"><path d="M36.50 20.00L36.36 20.71L35.99 21.40L35.47 22.04L34.92 22.63L34.47 23.21L34.20 23.80L34.13 24.46L34.24 25.18L34.41 25.97L34.55 26.78L34.53 27.56L34.29 28.25L33.81 28.80L33.15 29.21L32.38 29.50L31.61 29.74L30.93 30.01L30.39 30.39L30.01 30.93L29.74 31.61L29.50 32.38L29.21 33.15L28.80 33.81L28.25 34.29L27.56 34.53L26.78 34.55L25.97 34.41L25.18 34.24L24.46 34.13L23.80 34.20L23.21 34.47L22.63 34.92L22.04 35.47L21.40 35.99L20.71 36.36L20.00 36.50L19.29 36.36L18.60 35.99L17.96 35.47L17.37 34.92L16.79 34.47L16.20 34.20L15.54 34.13L14.82 34.24L14.03 34.41L13.22 34.55L12.44 34.53L11.75 34.29L11.20 33.81L10.79 33.15L10.50 32.38L10.26 31.61L9.99 30.93L9.61 30.39L9.07 30.01L8.39 29.74L7.62 29.50L6.85 29.21L6.19 28.80L5.71 28.25L5.47 27.56L5.45 26.78L5.59 25.97L5.76 25.18L5.87 24.46L5.80 23.80L5.53 23.21L5.08 22.63L4.53 22.04L4.01 21.40L3.64 20.71L3.50 20.00L3.64 19.29L4.01 18.60L4.53 17.96L5.08 17.37L5.53 16.79L5.80 16.20L5.87 15.54L5.76 14.82L5.59 14.03L5.45 13.22L5.47 12.44L5.71 11.75L6.19 11.20L6.85 10.79L7.62 10.50L8.39 10.26L9.07 9.99L9.61 9.61L9.99 9.07L10.26 8.39L10.50 7.62L10.79 6.85L11.20 6.19L11.75 5.71L12.44 5.47L13.22 5.45L14.03 5.59L14.82 5.76L15.54 5.87L16.20 5.80L16.79 5.53L17.37 5.08L17.96 4.53L18.60 4.01L19.29 3.64L20.00 3.50L20.71 3.64L21.40 4.01L22.04 4.53L22.63 5.08L23.21 5.53L23.80 5.80L24.46 5.87L25.18 5.76L25.97 5.59L26.78 5.45L27.56 5.47L28.25 5.71L28.80 6.19L29.21 6.85L29.50 7.62L29.74 8.39L30.01 9.07L30.39 9.61L30.93 9.99L31.61 10.26L32.38 10.50L33.15 10.79L33.81 11.20L34.29 11.75L34.53 12.44L34.55 13.22L34.41 14.03L34.24 14.82L34.13 15.54L34.20 16.20L34.47 16.79L34.92 17.37L35.47 17.96L35.99 18.60L36.36 19.29Z" fill="#3139fb" stroke="#3139fb" stroke-width="7" stroke-linejoin="round"/><path d="M36.50 20.00L36.36 20.71L35.99 21.40L35.47 22.04L34.92 22.63L34.47 23.21L34.20 23.80L34.13 24.46L34.24 25.18L34.41 25.97L34.55 26.78L34.53 27.56L34.29 28.25L33.81 28.80L33.15 29.21L32.38 29.50L31.61 29.74L30.93 30.01L30.39 30.39L30.01 30.93L29.74 31.61L29.50 32.38L29.21 33.15L28.80 33.81L28.25 34.29L27.56 34.53L26.78 34.55L25.97 34.41L25.18 34.24L24.46 34.13L23.80 34.20L23.21 34.47L22.63 34.92L22.04 35.47L21.40 35.99L20.71 36.36L20.00 36.50L19.29 36.36L18.60 35.99L17.96 35.47L17.37 34.92L16.79 34.47L16.20 34.20L15.54 34.13L14.82 34.24L14.03 34.41L13.22 34.55L12.44 34.53L11.75 34.29L11.20 33.81L10.79 33.15L10.50 32.38L10.26 31.61L9.99 30.93L9.61 30.39L9.07 30.01L8.39 29.74L7.62 29.50L6.85 29.21L6.19 28.80L5.71 28.25L5.47 27.56L5.45 26.78L5.59 25.97L5.76 25.18L5.87 24.46L5.80 23.80L5.53 23.21L5.08 22.63L4.53 22.04L4.01 21.40L3.64 20.71L3.50 20.00L3.64 19.29L4.01 18.60L4.53 17.96L5.08 17.37L5.53 16.79L5.80 16.20L5.87 15.54L5.76 14.82L5.59 14.03L5.45 13.22L5.47 12.44L5.71 11.75L6.19 11.20L6.85 10.79L7.62 10.50L8.39 10.26L9.07 9.99L9.61 9.61L9.99 9.07L10.26 8.39L10.50 7.62L10.79 6.85L11.20 6.19L11.75 5.71L12.44 5.47L13.22 5.45L14.03 5.59L14.82 5.76L15.54 5.87L16.20 5.80L16.79 5.53L17.37 5.08L17.96 4.53L18.60 4.01L19.29 3.64L20.00 3.50L20.71 3.64L21.40 4.01L22.04 4.53L22.63 5.08L23.21 5.53L23.80 5.80L24.46 5.87L25.18 5.76L25.97 5.59L26.78 5.45L27.56 5.47L28.25 5.71L28.80 6.19L29.21 6.85L29.50 7.62L29.74 8.39L30.01 9.07L30.39 9.61L30.93 9.99L31.61 10.26L32.38 10.50L33.15 10.79L33.81 11.20L34.29 11.75L34.53 12.44L34.55 13.22L34.41 14.03L34.24 14.82L34.13 15.54L34.20 16.20L34.47 16.79L34.92 17.37L35.47 17.96L35.99 18.60L36.36 19.29Z" fill="none" stroke="#fffcec" stroke-width="1.100" stroke-linecap="round" stroke-dasharray="2.200 2.400"/><text x="20" y="27.600" text-anchor="middle" fill="#fffcec" transform="rotate(-8 20 20)">1</text></svg></span><b>Get Cra</b>Free, for macOS 14 and later.</li>
+    <li><span class="signs" aria-hidden="true" data-ground="#how .stage"><svg viewBox="-2 -2 44 44"><path d="M35.20 20.00L35.20 20.66L35.20 21.33L35.20 22.00L35.20 22.68L35.19 23.37L35.19 24.07L35.17 24.78L35.15 25.51L35.11 26.26L35.06 27.02L34.98 27.80L34.86 28.58L34.70 29.37L34.49 30.14L34.21 30.90L33.85 31.62L33.41 32.29L32.89 32.89L32.29 33.41L31.62 33.85L30.90 34.21L30.14 34.49L29.37 34.70L28.58 34.86L27.80 34.98L27.02 35.06L26.26 35.11L25.51 35.15L24.78 35.17L24.07 35.19L23.37 35.19L22.68 35.20L22.00 35.20L21.33 35.20L20.66 35.20L20.00 35.20L19.34 35.20L18.67 35.20L18.00 35.20L17.32 35.20L16.63 35.19L15.93 35.19L15.22 35.17L14.49 35.15L13.74 35.11L12.98 35.06L12.20 34.98L11.42 34.86L10.63 34.70L9.86 34.49L9.10 34.21L8.38 33.85L7.71 33.41L7.11 32.89L6.59 32.29L6.15 31.62L5.79 30.90L5.51 30.14L5.30 29.37L5.14 28.58L5.02 27.80L4.94 27.02L4.89 26.26L4.85 25.51L4.83 24.78L4.81 24.07L4.81 23.37L4.80 22.68L4.80 22.00L4.80 21.33L4.80 20.66L4.80 20.00L4.80 19.34L4.80 18.67L4.80 18.00L4.80 17.32L4.81 16.63L4.81 15.93L4.83 15.22L4.85 14.49L4.89 13.74L4.94 12.98L5.02 12.20L5.14 11.42L5.30 10.63L5.51 9.86L5.79 9.10L6.15 8.38L6.59 7.71L7.11 7.11L7.71 6.59L8.38 6.15L9.10 5.79L9.86 5.51L10.63 5.30L11.42 5.14L12.20 5.02L12.98 4.94L13.74 4.89L14.49 4.85L15.22 4.83L15.93 4.81L16.63 4.81L17.32 4.80L18.00 4.80L18.67 4.80L19.34 4.80L20.00 4.80L20.66 4.80L21.33 4.80L22.00 4.80L22.68 4.80L23.37 4.81L24.07 4.81L24.78 4.83L25.51 4.85L26.26 4.89L27.02 4.94L27.80 5.02L28.58 5.14L29.37 5.30L30.14 5.51L30.90 5.79L31.62 6.15L32.29 6.59L32.89 7.11L33.41 7.71L33.85 8.38L34.21 9.10L34.49 9.86L34.70 10.63L34.86 11.42L34.98 12.20L35.06 12.98L35.11 13.74L35.15 14.49L35.17 15.22L35.19 15.93L35.19 16.63L35.20 17.32L35.20 18.00L35.20 18.67L35.20 19.34Z" fill="#f6c34a" stroke="#f6c34a" stroke-width="7" stroke-linejoin="round"/><path d="M35.20 20.00L35.20 20.66L35.20 21.33L35.20 22.00L35.20 22.68L35.19 23.37L35.19 24.07L35.17 24.78L35.15 25.51L35.11 26.26L35.06 27.02L34.98 27.80L34.86 28.58L34.70 29.37L34.49 30.14L34.21 30.90L33.85 31.62L33.41 32.29L32.89 32.89L32.29 33.41L31.62 33.85L30.90 34.21L30.14 34.49L29.37 34.70L28.58 34.86L27.80 34.98L27.02 35.06L26.26 35.11L25.51 35.15L24.78 35.17L24.07 35.19L23.37 35.19L22.68 35.20L22.00 35.20L21.33 35.20L20.66 35.20L20.00 35.20L19.34 35.20L18.67 35.20L18.00 35.20L17.32 35.20L16.63 35.19L15.93 35.19L15.22 35.17L14.49 35.15L13.74 35.11L12.98 35.06L12.20 34.98L11.42 34.86L10.63 34.70L9.86 34.49L9.10 34.21L8.38 33.85L7.71 33.41L7.11 32.89L6.59 32.29L6.15 31.62L5.79 30.90L5.51 30.14L5.30 29.37L5.14 28.58L5.02 27.80L4.94 27.02L4.89 26.26L4.85 25.51L4.83 24.78L4.81 24.07L4.81 23.37L4.80 22.68L4.80 22.00L4.80 21.33L4.80 20.66L4.80 20.00L4.80 19.34L4.80 18.67L4.80 18.00L4.80 17.32L4.81 16.63L4.81 15.93L4.83 15.22L4.85 14.49L4.89 13.74L4.94 12.98L5.02 12.20L5.14 11.42L5.30 10.63L5.51 9.86L5.79 9.10L6.15 8.38L6.59 7.71L7.11 7.11L7.71 6.59L8.38 6.15L9.10 5.79L9.86 5.51L10.63 5.30L11.42 5.14L12.20 5.02L12.98 4.94L13.74 4.89L14.49 4.85L15.22 4.83L15.93 4.81L16.63 4.81L17.32 4.80L18.00 4.80L18.67 4.80L19.34 4.80L20.00 4.80L20.66 4.80L21.33 4.80L22.00 4.80L22.68 4.80L23.37 4.81L24.07 4.81L24.78 4.83L25.51 4.85L26.26 4.89L27.02 4.94L27.80 5.02L28.58 5.14L29.37 5.30L30.14 5.51L30.90 5.79L31.62 6.15L32.29 6.59L32.89 7.11L33.41 7.71L33.85 8.38L34.21 9.10L34.49 9.86L34.70 10.63L34.86 11.42L34.98 12.20L35.06 12.98L35.11 13.74L35.15 14.49L35.17 15.22L35.19 15.93L35.19 16.63L35.20 17.32L35.20 18.00L35.20 18.67L35.20 19.34Z" fill="none" stroke="#3139fb" stroke-width="1.100" stroke-linecap="round" stroke-dasharray="0 2.900"/><text x="20" y="27.600" text-anchor="middle" fill="#3139fb" transform="rotate(6 20 20)">2</text></svg></span><b>Pick Arc</b>Cra asks the first time it opens.</li>
+    <li><span class="signs" aria-hidden="true" data-ground="#how .stage"><svg viewBox="-2 -2 44 44"><path d="M36.40 20.00L36.29 20.71L35.99 21.40L35.52 22.04L34.93 22.63L34.29 23.17L33.67 23.66L33.11 24.13L32.68 24.61L32.38 25.13L32.23 25.70L32.20 26.35L32.25 27.07L32.35 27.87L32.42 28.70L32.42 29.53L32.29 30.32L32.02 31.02L31.60 31.60L31.02 32.02L30.32 32.29L29.53 32.42L28.70 32.42L27.87 32.35L27.08 32.25L26.35 32.20L25.70 32.23L25.13 32.38L24.61 32.68L24.13 33.11L23.66 33.67L23.17 34.29L22.63 34.93L22.04 35.52L21.40 35.99L20.71 36.29L20.00 36.40L19.29 36.29L18.60 35.99L17.96 35.52L17.37 34.93L16.83 34.29L16.34 33.67L15.87 33.11L15.39 32.68L14.87 32.38L14.30 32.23L13.65 32.20L12.93 32.25L12.13 32.35L11.30 32.42L10.47 32.42L9.68 32.29L8.98 32.02L8.40 31.60L7.98 31.02L7.71 30.32L7.58 29.53L7.58 28.70L7.65 27.87L7.75 27.08L7.80 26.35L7.77 25.70L7.62 25.13L7.32 24.61L6.89 24.13L6.33 23.66L5.71 23.17L5.07 22.63L4.48 22.04L4.01 21.40L3.71 20.71L3.60 20.00L3.71 19.29L4.01 18.60L4.48 17.96L5.07 17.37L5.71 16.83L6.33 16.34L6.89 15.87L7.32 15.39L7.62 14.87L7.77 14.30L7.80 13.65L7.75 12.92L7.65 12.13L7.58 11.30L7.58 10.47L7.71 9.68L7.98 8.98L8.40 8.40L8.98 7.98L9.68 7.71L10.47 7.58L11.30 7.58L12.13 7.65L12.92 7.75L13.65 7.80L14.30 7.77L14.87 7.62L15.39 7.32L15.87 6.89L16.34 6.33L16.83 5.71L17.37 5.07L17.96 4.48L18.60 4.01L19.29 3.71L20.00 3.60L20.71 3.71L21.40 4.01L22.04 4.48L22.63 5.07L23.17 5.71L23.66 6.33L24.13 6.89L24.61 7.32L25.13 7.62L25.70 7.77L26.35 7.80L27.07 7.75L27.87 7.65L28.70 7.58L29.53 7.58L30.32 7.71L31.02 7.98L31.60 8.40L32.02 8.98L32.29 9.68L32.42 10.47L32.42 11.30L32.35 12.13L32.25 12.93L32.20 13.65L32.23 14.30L32.38 14.87L32.68 15.39L33.11 15.87L33.67 16.34L34.29 16.83L34.93 17.37L35.52 17.96L35.99 18.60L36.29 19.29Z" fill="#f0574f" stroke="#f0574f" stroke-width="7" stroke-linejoin="round"/><path d="M36.40 20.00L36.29 20.71L35.99 21.40L35.52 22.04L34.93 22.63L34.29 23.17L33.67 23.66L33.11 24.13L32.68 24.61L32.38 25.13L32.23 25.70L32.20 26.35L32.25 27.07L32.35 27.87L32.42 28.70L32.42 29.53L32.29 30.32L32.02 31.02L31.60 31.60L31.02 32.02L30.32 32.29L29.53 32.42L28.70 32.42L27.87 32.35L27.08 32.25L26.35 32.20L25.70 32.23L25.13 32.38L24.61 32.68L24.13 33.11L23.66 33.67L23.17 34.29L22.63 34.93L22.04 35.52L21.40 35.99L20.71 36.29L20.00 36.40L19.29 36.29L18.60 35.99L17.96 35.52L17.37 34.93L16.83 34.29L16.34 33.67L15.87 33.11L15.39 32.68L14.87 32.38L14.30 32.23L13.65 32.20L12.93 32.25L12.13 32.35L11.30 32.42L10.47 32.42L9.68 32.29L8.98 32.02L8.40 31.60L7.98 31.02L7.71 30.32L7.58 29.53L7.58 28.70L7.65 27.87L7.75 27.08L7.80 26.35L7.77 25.70L7.62 25.13L7.32 24.61L6.89 24.13L6.33 23.66L5.71 23.17L5.07 22.63L4.48 22.04L4.01 21.40L3.71 20.71L3.60 20.00L3.71 19.29L4.01 18.60L4.48 17.96L5.07 17.37L5.71 16.83L6.33 16.34L6.89 15.87L7.32 15.39L7.62 14.87L7.77 14.30L7.80 13.65L7.75 12.92L7.65 12.13L7.58 11.30L7.58 10.47L7.71 9.68L7.98 8.98L8.40 8.40L8.98 7.98L9.68 7.71L10.47 7.58L11.30 7.58L12.13 7.65L12.92 7.75L13.65 7.80L14.30 7.77L14.87 7.62L15.39 7.32L15.87 6.89L16.34 6.33L16.83 5.71L17.37 5.07L17.96 4.48L18.60 4.01L19.29 3.71L20.00 3.60L20.71 3.71L21.40 4.01L22.04 4.48L22.63 5.07L23.17 5.71L23.66 6.33L24.13 6.89L24.61 7.32L25.13 7.62L25.70 7.77L26.35 7.80L27.07 7.75L27.87 7.65L28.70 7.58L29.53 7.58L30.32 7.71L31.02 7.98L31.60 8.40L32.02 8.98L32.29 9.68L32.42 10.47L32.42 11.30L32.35 12.13L32.25 12.93L32.20 13.65L32.23 14.30L32.38 14.87L32.68 15.39L33.11 15.87L33.67 16.34L34.29 16.83L34.93 17.37L35.52 17.96L35.99 18.60L36.29 19.29Z" fill="none" stroke="#fffcec" stroke-width="1.100" stroke-linecap="round" stroke-dasharray="2.200 2.400"/><text x="20" y="27.600" text-anchor="middle" fill="#fffcec" transform="rotate(-5 20 20)">3</text></svg></span><b>Choose what comes</b>Every space, or just the good ones.</li>
+  </ol>
+  <div class="stage"><div class="crop" data-crop="import"><img class="shot full" src="assets/shots/welcome-import.webp" width="2560" height="1600" loading="lazy" alt="Cra’s welcome, “Bring your internet with you”: Arc, Chrome and Firefox to import from, with a note that importing from Arc still works"></div></div>
+</section>
+
+<section class="feature last" id="stays">
+  <h2>Not everything fits in the van.</h2>
+  <p>Arc’s <b>Easels</b> stay behind, and so do your extensions’ own settings.</p>
+</section>
+
+<section class="love" id="questions">
+  <h2>Before you hand in the keys.</h2>
+  <div class="groups one">
+    <details><summary><b>Arc has shut down. Am I too late?</b></summary><div class="in">No. Cra reads Arc’s files straight from your Mac, so Arc never has to open. Just don’t delete Arc’s data before you’ve moved.</div></details>
+    <details><summary><b>Does anything get uploaded?</b></summary><div class="in">No. It’s all copied on your Mac, and nothing in Arc is changed.</div></details>
+    <details><summary><b>Can I move a bit at a time?</b></summary><div class="in">Yes. Pick the spaces you want and come back for the rest. Tabs you already have are skipped, and spaces with the same name merge.</div></details>
+    <details><summary><b>Cra can’t find my Arc.</b></summary><div class="in">macOS may be keeping its data private. Cra will tell you, and ask you to turn it on in Full Disk Access.</div></details>
+    <details><summary><b>Where’s the import after the first launch?</b></summary><div class="in">In Settings, on the first tab: <b>Import…</b>, under Your data.</div></details>
+  </div>
+  <a class="learn" href="https://crabrowser.app/help">Still stuck? Ask for a hand →</a>
+</section>
+</main>
+
+<footer class="grain">
+  <div class="final">
+    <h2>Make <em>yourself</em> at home again</h2>
+    <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
+  </div>
+  <div class="foot">
+    <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
+    <nav aria-label="Product"><h3>Product</h3>
+      <a href="https://crabrowser.app/download">Download</a><a href="https://crabrowser.app/iphone">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+    <nav aria-label="Resources"><h3>Resources</h3>
+      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="./#privacy">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
+    <nav aria-label="Project"><h3>Project</h3>
+      <a href="https://crabrowser.app/support">Support Cra</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="./#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
+    <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
+  </div>
+</footer>
+</body>
+</html>

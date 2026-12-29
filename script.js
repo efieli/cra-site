@@ -144,6 +144,8 @@ const sticker = (art, words, tilt, paper, kind = '', form) => {
 const peel = root => calm || $$('.peels', root).forEach(svg => {
   const kept = $('clipPath rect', svg), shade = $('linearGradient', svg), flap = $('.flap', svg), back = $('.back', flap), grip = $('.grip', svg);
   const lean = svg.dataset.tilt * Math.PI / 180, rim = svg.dataset.rim?.split(' ').map(p => p.split(',').map(Number));
+  // A corner that never quite stuck: which way it is, and how much of it stays up
+  const loose = svg.dataset.loose?.split(' ').map(Number);
   // How far it goes that way from its middle
   const reach = ([dx, dy]) => rim ? Math.max(...rim.map(([x, y]) => (x - 80) * dx + (y - 65) * dy)) : Math.hypot(77.75 * dx, 61.75 * dy);
   const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
@@ -181,9 +183,65 @@ const peel = root => calm || $$('.peels', root).forEach(svg => {
   };
   grip.addEventListener('pointerenter', hover);
   grip.addEventListener('pointermove', hover);
-  ['pointerleave', 'pointercancel'].forEach(type => grip.addEventListener(type, () => lift(aim, 0)));
+  ['pointerleave', 'pointercancel'].forEach(type => grip.addEventListener(type, () => loose ? lift(loose.slice(0, 2), loose[2]) : lift(aim, 0)));
+  if (loose) lift(loose.slice(0, 2), loose[2]);
 });
 peel(document);
+// A sticker comes as a roll, lands on its left edge and is unrolled onto the page, sticking as it goes. The roll is paper wound
+// round a cylinder: seen from above, each strip of it shows the back of the paper that lies that far along, as wide as the
+// sticker is there.
+const unroll = svg => new Promise(done => {
+  const kept = $('clipPath rect', svg), flat = kept.getAttribute('transform'), shade = $('linearGradient', svg), rim = svg.dataset.rim.split(' ').map(p => p.split(',').map(Number));
+  const lean = -.16, dx = Math.cos(lean), dy = Math.sin(lean), turn = lean * 180 / Math.PI;
+  const local = rim.map(([x, y]) => [(x - 80) * dx + (y - 65) * dy, (y - 65) * dx - (x - 80) * dy]);
+  const near = Math.min(...local.map(p => p[0])), far = Math.max(...local.map(p => p[0]));
+  const across = at => {
+    let lo = 1e9, hi = -1e9;
+    local.forEach(([a, p], i) => { const [b, q] = local[(i + 1) % local.length]; if ((a - at) * (b - at) <= 0 && a !== b) { const y = p + (q - p) * (at - a) / (b - a); lo = Math.min(lo, y); hi = Math.max(hi, y); } });
+    return hi < lo ? null : [lo, hi];
+  };
+  const NS = 'http://www.w3.org/2000/svg', roll = document.createElementNS(NS, 'g'), id = `${shade.id}r`;
+  const colors = $$('stop', shade).map(stop => stop.getAttribute('stop-color'));
+  roll.setAttribute('class', 'roll');
+  roll.setAttribute('transform', `translate(80 65) rotate(${turn})`);
+  roll.innerHTML = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse">${[[0, colors[0]], [.16, colors[3]], [.42, '#fff'], [.6, colors[1]], [.86, colors[3]], [1, colors[0]]].map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join('')}</linearGradient><linearGradient id="${id}d" gradientUnits="userSpaceOnUse">${[[0, .5], [.2, .2], [.4, 0], [.55, .03], [.8, .25], [1, .55]].map(([at, much]) => `<stop offset="${at}" stop-color="#17163f" stop-opacity="${much}"/>`).join('')}</linearGradient><path fill="url(#${id})"/><path fill="url(#${id}d)"/>`;
+  const [wash, dusk, tube, over] = roll.children;
+  $('.flap', svg).before(roll);
+  const lay = at => {
+    const left = Math.max(far - at, 0), r = Math.min(4 + 6.5 * Math.sqrt(left / (far - near)), left / 4.2), up = [], down = [];
+    kept.setAttribute('transform', `translate(${80 + dx * at} ${65 + dy * at}) rotate(${turn})`);
+    for (let i = -14; i <= 14; i++) {
+      const k = Math.sin(i / 14 * Math.PI / 2);
+      let lo = 1e9, hi = -1e9;
+      // The outer turn, and those under it where they are wider
+      for (let s = r * (Math.PI - Math.asin(k)), n = 0; s < left && n < 4; s += 2 * Math.PI * r, n++) { const w = across(at + s); if (w) { lo = Math.min(lo, w[0]); hi = Math.max(hi, w[1]); } if (r < .5) break; }
+      if (hi > lo) { up.push(`${(at + r * k).toFixed(2)} ${lo.toFixed(2)}`); down.unshift(`${(at + r * k).toFixed(2)} ${hi.toFixed(2)}`); }
+    }
+    [tube, over].forEach(path => path.setAttribute('d', up.length > 1 ? `M${up.concat(down).join('L')}Z` : ''));
+    [wash, dusk].forEach(light => { light.setAttribute('x1', at - r); light.setAttribute('x2', at + r); });
+  };
+  // Not a steady hand: it stops half way, goes back a little and finishes
+  const HAND = [[0, 0], [.4, .47], [.5, .45], [.86, .96], [1, 1]], LAND = 340, LONG = 1500;
+  const along = t => { const i = Math.max(1, HAND.findIndex(([at]) => at >= t)), [a, p] = HAND[i - 1], [b, q] = HAND[i], u = (t - a) / (b - a); return p + (q - p) * u * u * (3 - 2 * u); };
+  lay(near + .5);
+  svg.classList.remove('waiting');
+  svg.classList.add('rolling');
+  svg.animate([{ transform: 'translate(-26px,-46px) rotate(-16deg) scale(1.5)', opacity: 0 }, { opacity: 1, offset: .4 }, { transform: 'none' }], { duration: LAND, easing: 'cubic-bezier(.5,0,.8,.6)' });
+  const start = performance.now();
+  const step = now => {
+    const t = Math.min(1, Math.max(0, now - start - LAND) / LONG);
+    lay(near + .5 + (far - near - .5) * along(t));
+    if (t < 1) return requestAnimationFrame(step);
+    roll.remove();
+    kept.setAttribute('transform', flat);
+    svg.classList.remove('rolling');
+    // Patted down: most of the air goes out
+    svg.animate([{ transform: 'none' }, { transform: 'scale(.965)' }, { transform: 'scale(1.012)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+    $('.air', svg)?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 60, easing: 'ease-out', fill: 'forwards' });
+    done();
+  };
+  requestAnimationFrame(step);
+});
 
 // The wavy arrows. The wave runs along the shaft from the head to the tail, a turn every 1.25 s, and lies down over the
 // last 30px so that the head stays still, as on the old arc.net.
@@ -257,6 +315,8 @@ clips(document);
 // again: each time its glue is weaker, until it lets go and flutters down like paper. A click peels it off at once.
 // Click the glue where it began and it goes back, good as new.
 if (!calm) $$('.signs svg').forEach((svg, i) => {
+  // It comes down on what its place names, if that is below it, or on the footer
+  const ground = $(svg.closest('.signs').dataset.ground || 'footer');
   const make = (tag, attrs, parent) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const k in attrs) el.setAttribute(k, attrs[k]);
@@ -353,7 +413,7 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   };
   const curl = (wx, wy) => { const a = -tilt.at * Math.PI / 180; aim = [wx * Math.cos(a) - wy * Math.sin(a), wx * Math.sin(a) + wy * Math.cos(a)]; };
   const fly = dt => {
-    const home = svg.getBoundingClientRect(), unit = 44 / home.width, foot = footer.getBoundingClientRect();
+    const home = svg.getBoundingClientRect(), unit = 44 / home.width, foot = air.on.getBoundingClientRect();
     const floor = ((air.deep ? foot.bottom : foot.top) - home.top) * unit - 22;
     const left = 24 - home.left * unit - 22, right = (document.documentElement.clientWidth - home.left) * unit - 46;
     const screen = home.top + (y.at + 22) / unit;
@@ -389,7 +449,8 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
   const letFly = () => {
     const middle = svg.getBoundingClientRect(), at = middle.top + (y.at + 22) * middle.width / 44;
     tilt.at = ((tilt.at + 180) % 360 + 360) % 360 - 180;
-    air = { t: 0, vx: 0, vy: 0, dir: aim[0] < 0 ? 1 : -1, deep: at > footer.getBoundingClientRect().top + 20 };
+    const on = at > ground.getBoundingClientRect().top ? footer : ground;
+    air = { t: 0, vx: 0, vy: 0, dir: aim[0] < 0 ? 1 : -1, on, deep: at > on.getBoundingClientRect().top + 20 };
     lift.to = 0;
     box.classList.add('loose');
     wake();
@@ -415,7 +476,8 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     frame = busy ? requestAnimationFrame(tick) : 0;
   };
   const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (air) wake(); }, { rootMargin: '80px' }).observe(footer);
+  const watch = new IntersectionObserver(entries => { if (air) entries.forEach(entry => { if (entry.target === air.on) { inView = entry.isIntersecting; wake(); } }); else inView = true; }, { rootMargin: '80px' });
+  new Set([ground, footer]).forEach(el => watch.observe(el));
 
   const locate = ({ clientX, clientY }) => {
     const home = svg.getBoundingClientRect(), unit = 44 / home.width;
@@ -1013,3 +1075,33 @@ if (!calm) $$('.signs svg').forEach((svg, i) => {
     }, { threshold: .3 }).observe(stage);
   }
 })($('.tryit'));
+
+// The icons: as the pointer comes over a block its icon moves, once, and gets to the end of it even if the pointer has left
+const stir = e => {
+  const over = e.target.closest?.('.show,.more-card,.chip,.things li');
+  if (!over || calm || over.classList.contains('stirred') || over.contains(e.relatedTarget)) return;
+  over.classList.add('stirred');
+  Promise.allSettled($$('.ico svg *', over).flatMap(part => part.getAnimations()).map(move => move.finished)).then(() => over.classList.remove('stirred'));
+};
+['pointerover', 'focusin'].forEach(type => document.addEventListener(type, stir));
+
+// The little things, and the questions, open and close at the pace of their length, and turn back midway if asked to
+const folding = new WeakMap();
+document.addEventListener('click', e => {
+  const fold = e.target.closest?.('.groups summary')?.parentElement;
+  if (!fold || calm) return;
+  e.preventDefault();
+  const was = folding.get(fold), from = fold.offsetHeight, opening = !fold.open || fold.classList.contains('closing');
+  was?.cancel();
+  fold.open = true;
+  fold.classList.toggle('closing', !opening);
+  const edge = fold.offsetHeight - fold.clientHeight, to = opening ? fold.offsetHeight : $('summary', fold).offsetHeight + edge;
+  const time = Math.min(620, 300 + Math.abs(to - from) * .7), set = { duration: time, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' };
+  const run = fold.animate([{ height: `${from}px` }, { height: `${to}px` }], set);
+  folding.set(fold, run);
+  run.onfinish = () => {
+    if (!opening) { fold.open = false; fold.classList.remove('closing'); }
+    run.cancel();
+    folding.delete(fold);
+  };
+});

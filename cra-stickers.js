@@ -3,7 +3,7 @@
 // What's New goes through them, one to a release.
 const CraStickers = (() => {
   const V = customElements.get('cra-version'), CREAM = '#fffcec', BLUE = '#3139fb';
-  const { sin, cos, PI, min, abs, hypot, floor } = Math;
+  const { sin, cos, PI, min, max, abs, hypot, floor } = Math;
   let n = 0;
 
   // The divider's wave, 17 long and 4 high, bent round a shape in a whole number of turns
@@ -47,6 +47,50 @@ const CraStickers = (() => {
     return URL.createObjectURL(new Blob([Uint8Array.from(raw, one => one.charCodeAt(0))]));
   })();
 
+  // ---- Badly stuck: the creases that ran in from the edge, a pleat where the paper went over itself, air left under it and
+  // the paper's own waves, lit from the top left. `puffy` is the air that is patted out once it is on.
+  const relief = {};
+  const creased = (seed, puffy) => relief[`${seed}${puffy}`] ||= (() => {
+    const Q = 4, W = 160 * Q, H = 130 * Q, at = n => rand(n, seed, puffy ? 9 : 4), high = new Float32Array(W * H);
+    const folds = puffy ? [] : Array.from({ length: 7 }, (_, i) => {
+      // From a point of the rim, inwards; the first is the pleat
+      const a = (i / 7 + at(i) * .1) * 2 * PI + seed, x = 80 + cos(a) * 77, y = 65 + sin(a) * 61, to = Math.atan2(65 - y, 80 - x) + (at(i + 10) - .5) * 1.3;
+      return { x, y, c: cos(to), s: sin(to), long: (i ? 20 + at(i + 20) * 34 : 52), wide: i ? 1 + at(i + 30) * 1.5 : 3.4, up: i ? 1.5 + at(i + 40) * 1.4 : 4.2, bend: (at(i + 50) - .5) * .016, pleat: !i };
+    });
+    const domes = Array.from({ length: puffy ? 9 : 5 }, (_, i) => {
+      const a = at(i + 60) * 7, far = .3 + at(i + 70) * .5, r = puffy ? 6 + at(i + 80) * 9 : 2.600 + at(i + 80) * 4;
+      return { x: 80 + cos(a) * 77 * far, y: 65 + sin(a) * 61 * far, r, thin: .55 + at(i + 90) * .4, turn: at(i + 100) * 3, up: r * (puffy ? .3 : .34) };
+    });
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+      const px = x / Q, py = y / Q;
+      let h = puffy ? 0 : cloud(px / 30, py / 30, seed) * 3.2;
+      for (const f of folds) {
+        const u = (px - f.x) * f.c + (py - f.y) * f.s, t = u / f.long;
+        if (t < -.1 || t > 1) continue;
+        const v = (py - f.y) * f.c - (px - f.x) * f.s - f.bend * u * u, fade = (1 - max(t, 0)) ** .8, w = f.wide * (.45 + .55 * fade);
+        if (abs(v) < w * 7) h += f.up * fade * (f.pleat && v < 0 ? Math.exp(v * 3) : Math.exp(-abs(v) / w));
+      }
+      for (const d of domes) {
+        const gx = px - d.x, gy = py - d.y;
+        if (abs(gx) > d.r * 2 || abs(gy) > d.r * 2) continue;
+        const u = (gx * cos(d.turn) + gy * sin(d.turn)) / d.r, v = (gy * cos(d.turn) - gx * sin(d.turn)) / d.r / d.thin, k = 1 - u * u - v * v;
+        if (k > 0) h += d.up * k * k;
+      }
+      high[i] = h;
+    }
+    const sheet = document.createElement('canvas'), c = sheet.getContext('2d');
+    sheet.width = W; sheet.height = H;
+    const image = c.createImageData(W, H), d = image.data;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x, light = ((high[i + 1] - high[i - 1]) * .62 + (high[i + W] - high[i - W]) * .78) * Q / 2, o = i * 4;
+      if (light > 0) { d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = min(.85, light * .75) * 255; }
+      else { d[o] = 12; d[o + 1] = 10; d[o + 2] = 62; d[o + 3] = min(.62, -light * .5) * 255; }
+    }
+    c.putImageData(image, 0, 0);
+    const raw = atob(sheet.toDataURL('image/webp', .92).split(',')[1]);
+    return URL.createObjectURL(new Blob([Uint8Array.from(raw, one => one.charCodeAt(0))]));
+  })();
+
   // ---- Letterings and words
   // The words follow the edge as on the seals of the features page; they are set tighter where they would not fit
   const arcs = (top, foot, ink) => {
@@ -76,16 +120,18 @@ const CraStickers = (() => {
   };
 
   // The paper, its texture, what is printed on it, and a little of the texture over that too
-  const art = (id, version) => {
+  const art = (id, version, turn) => {
     const [, texture, , [paper, edge, wide = 1.5], print, much] = ALL[id], k = ++n, d = outline();
     return `<clipPath id="edge${k}"><path d="${d}"/></clipPath><path d="${d}" fill="${paper}"/>${texture && `<g clip-path="url(#edge${k})" opacity="${much}"><image id="skin${k}" href="${skin(texture)}" width="160" height="130" preserveAspectRatio="none"/></g>`}
-      ${sized(.94, print(version))}${texture && `<g clip-path="url(#edge${k})" opacity="${.2 * much}" pointer-events="none"><use href="#skin${k}"/></g>`}<path d="${d}" fill="none" stroke="${edge}" stroke-width="${wide}" stroke-linejoin="round"/>`;
+      ${sized(.94, print(version))}${texture && `<g clip-path="url(#edge${k})" opacity="${.2 * much}" pointer-events="none"><use href="#skin${k}"/></g>`}<path d="${d}" fill="none" stroke="${edge}" stroke-width="${wide}" stroke-linejoin="round"/>${turn === undefined ? '' : [0, 1].map(puffy => `<g clip-path="url(#edge${k})"${puffy ? ' class="air"' : ''} pointer-events="none"><image href="${creased(turn, puffy)}" width="160" height="130" preserveAspectRatio="none"/></g>`).join('')}`;
   };
+  // Which corner did not stick, and how much of it stays up
+  const loose = turn => { const a = .5 + rand(turn, 8) * .5; return `${cos(a).toFixed(3)} ${sin(a).toFixed(3)} 8`; };
   // The four shades of its back, from the fold out
   const shade = (hex, to, k) => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(hex.slice(i, i + 2), 16), to, k)).toString(16).padStart(2, '0')).join('');
   const back = id => { const paper = ALL[id][3][0]; return [shade(paper, 0, .32), shade(paper, 255, .82), '#ffffff', shade(paper, 255, .66)]; };
   return {
-    outline, art, back, rim: () => along(outline(), 90).map(p => p.map(x => +x.toFixed(1))), tilt: id => ALL[id][2],
+    outline, art, back, loose, rim: () => along(outline(), 90).map(p => p.map(x => +x.toFixed(1))), tilt: id => ALL[id][2],
     used: Object.keys(ALL),
     ready: Promise.all([document.fonts.load('900 60px Figtree'), document.fonts.load('12px "Space Mono"')]),
   };
