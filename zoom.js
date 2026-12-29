@@ -67,6 +67,9 @@ window.Zoom = (() => {
   // On a page the window fills the stage, and the painting shows only where the camera goes past its edge; at the top of a
   // Peek the window lies on it, with room around.
   const PAD = 1, ROOM = .86, BACK = 1.8;   // the painting is that many times the stage
+  // Each painting is fetched once and kept, so a clip opened again has it at once
+  const paintings = {};
+  const painting = name => paintings[name] ||= Object.assign(new Image(), { src: `assets/hilma/${name}.jpg` });
   // later: the painting is fetched when near() is called. plain: only the cut and the pace of the clip, with no camera
   function attach(video, clip, later, plain) {
     // A clip can be cut at both ends (from, to) and go faster or slower (rate). Moments are those of the whole clip; past its
@@ -91,10 +94,11 @@ window.Zoom = (() => {
       // on a stage wider than the clips are, it goes in as much more as the stage is wider, so what it goes to fills it all
       return [s * (1 + (Math.max(1, shape / (1520 / 968)) - 1) * Math.tanh(3 * (s - 1))), x, y];
     };
-    const stage = video.parentElement, back = document.createElement('div'), art = new Image();
+    const stage = video.parentElement, back = document.createElement('canvas');
+    let art = null;
     stage.querySelector('.zoom-back')?.remove();
     back.className = 'zoom-back';
-    back.style.cssText = 'position:absolute;left:0;top:0;width:180%;height:180%;transform-origin:0 0;background-size:cover;background-position:center';
+    back.style.cssText = 'position:absolute;left:0;top:0;width:180%;height:180%;transform-origin:0 0;will-change:transform';
     if (!plain) stage.prepend(back);
     if (!plain) Object.assign(video.style, { position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', objectFit: 'fill' });
     // with no picture to show yet, there is no empty window
@@ -114,13 +118,24 @@ window.Zoom = (() => {
     measure();
     const curve = 1.5 * 1520 / clip.w * (clip.w < 800 ? .55 : 1);
     if (!plain) video.style.borderRadius = `${curve}% / ${curve * clip.w / clip.h}%`;
-    let near = !later;
+    let near = !later, drawn = '';
     const paint = () => {
       if (plain) return;
       const { tone, veil } = clip.bg, c = tone === 'dark' ? '14,14,28' : '255,255,255';
-      const file = `assets/hilma/${clip.bg.art}.jpg`;
-      if (near && !art.src.endsWith(file)) art.src = file;
-      back.style.backgroundImage = `linear-gradient(rgba(${c},${veil}),rgba(${c},${veil}))${near ? `,url(${file})` : ''}`;
+      if (near) art = painting(clip.bg.art);
+      // Drawn once on a canvas, which then only moves. As the background of a box this large, the browser drew it again piece
+      // by piece at each new size, and it could flicker while a piece was missing.
+      const mine = art, show = () => {
+        if (mine !== art || !mine?.naturalWidth || signal.aborted) return;
+        const w = Math.min(1600, Math.max(400, Math.ceil(stage.clientWidth * BACK * devicePixelRatio / 200) * 200)), h = Math.round(w / shape), pen = back.getContext('2d');
+        if (back.width !== w || back.height !== h) { back.width = w; back.height = h; }
+        const k = Math.max(w / mine.naturalWidth, h / mine.naturalHeight), aw = mine.naturalWidth * k, ah = mine.naturalHeight * k;
+        pen.drawImage(mine, (w - aw) / 2, (h - ah) / 2, aw, ah);
+        pen.fillStyle = `rgba(${c},${veil})`;
+        pen.fillRect(0, 0, w, h);
+        drawn = [w, h].join();
+      };
+      if (mine) mine.complete ? show() : mine.addEventListener('load', show, { once: true, signal });
       back.style.backgroundColor = `rgb(${c})`;
       video.style.boxShadow = tone === 'dark' ? '0 1.2em 3.5em #0009' : '0 1.2em 3.5em #14163a38';
     };
@@ -151,7 +166,7 @@ window.Zoom = (() => {
       const { tone, veil } = clip.bg, c = tone === 'dark' ? '14,14,28' : '255,255,255', bw = W * BACK * s, bh = H * BACK * s;
       pen.fillStyle = `rgb(${c})`;
       pen.fillRect(0, 0, W, H);
-      if (art.complete && art.naturalWidth) {
+      if (art?.complete && art.naturalWidth) {
         const k = Math.max(bw / art.naturalWidth, bh / art.naturalHeight), w = art.naturalWidth * k, h = art.naturalHeight * k;
         pen.drawImage(art, mx - w / 2, my - h / 2, w, h);
         pen.fillStyle = `rgba(${c},${veil})`;
@@ -171,7 +186,7 @@ window.Zoom = (() => {
       pen.drawImage(video, mx - w / 2, my - h / 2, w, h);
       pen.restore();
     };
-    const light = on => { video.style.willChange = back.style.willChange = on ? 'transform' : ''; };
+    const light = on => { video.style.willChange = on ? 'transform' : ''; };
     const loop = now => {
       if (!video.isConnected) { held = false; video.pause(); }
       if (held) {
@@ -194,7 +209,12 @@ window.Zoom = (() => {
     video.addEventListener('ended', end, { signal });
     video.addEventListener('timeupdate', over, { signal });
     video.addEventListener('seeked', draw, { signal });
-    const sized = new ResizeObserver(() => { measure(); draw(); });
+    const sized = new ResizeObserver(() => {
+      measure();
+      // another shape, or much larger: the painting is drawn again to fit
+      if (!plain && drawn) { const [w, h] = drawn.split(',').map(Number); if (Math.abs(w / h / shape - 1) > .01 || w < Math.min(1600, stage.clientWidth * BACK * devicePixelRatio)) paint(); }
+      draw();
+    });
     sized.observe(stage);
     if (!video.paused) go(); else draw();
     return {
