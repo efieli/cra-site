@@ -126,7 +126,8 @@ window.Zoom = (() => {
     };
     paint();
     const pace = () => {
-      video.defaultPlaybackRate = video.playbackRate = R();
+      // On the site, the speed goes through script.js, which keeps extensions from changing it. The editor has no such thing.
+      if (typeof tempo === 'function') tempo(video, R()); else video.defaultPlaybackRate = video.playbackRate = R();
       video.loop = !clip.hold && !A() && Z() > clip.dur - .02;
       if (video.readyState && (video.currentTime < A() || video.currentTime > Z())) video.currentTime = A();
     };

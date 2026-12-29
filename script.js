@@ -4,6 +4,29 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // A mouse let go outside the window never says so: it just comes back with no button down.
 const letGo = e => e.pointerType === 'mouse' && !e.buttons;
 
+// Clips always run at the speed the site gives them, whatever a browser extension that speeds up videos asks for.
+// Those that work inside the page find a speed that cannot be set; those that work from outside have theirs undone at once.
+// Their buttons are hidden in style.css. The site itself sets a speed with tempo(video, rate).
+const tempo = (() => {
+  const clip = HTMLMediaElement.prototype, own = ['defaultPlaybackRate', 'playbackRate'], native = own.map(name => Object.getOwnPropertyDescriptor(clip, name));
+  if (!native.every(rate => rate?.set && rate.configurable)) return (video, rate) => own.forEach(name => { video[name] = rate; });
+  const rates = new WeakMap(), undone = new WeakMap();
+  const keep = video => native.forEach(({ get, set }) => { const rate = rates.get(video) || 1; if (Math.abs(get.call(video) - rate) > .001) set.call(video, rate); });
+  own.forEach((name, i) => Object.defineProperty(clip, name, { ...native[i], set() {} }));
+  const check = e => {
+    const video = e.target;
+    if (!(video instanceof HTMLMediaElement)) return;
+    if (e.type === 'ratechange') e.stopImmediatePropagation();
+    if (Math.abs(native[1].get.call(video) - (rates.get(video) || 1)) < .001) return;
+    // An extension that insists is answered at once up to 250 times a second, and then more slowly, so the two never keep the browser busy
+    const now = performance.now(), last = (undone.get(video) || []).filter(time => now - time < 1000);
+    undone.set(video, [...last, now]);
+    last.length < 250 ? keep(video) : setTimeout(keep, 200, video);
+  };
+  ['ratechange', 'loadedmetadata', 'play', 'playing'].forEach(type => addEventListener(type, check, true));
+  return (video, rate) => { rates.set(video, rate); keep(video); };
+})();
+
 // Scrolling is smooth only once the page is in: before that, Safari loses its place on a reload or on a link to a part of the page
 const smooth = () => setTimeout(() => document.documentElement.classList.add('settled'), 300);
 document.readyState === 'complete' ? smooth() : addEventListener('load', smooth);
