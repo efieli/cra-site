@@ -45,7 +45,7 @@ addEventListener('pagehide', () => {
 
 // Ticker: fill half the track past the widest screens, then mirror it for a seamless loop.
 const track = $('.track');
-if (!calm) {
+if (track && !calm) {
   const list = $('ul', track);
   for (let i = 0; i < 3; i++) {
     const copy = list.cloneNode(true);

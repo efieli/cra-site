@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy in Cra: none of our business</title>
+<meta name="description" content="What Cra keeps on your Mac, the little that leaves it, and the switch that stops it.">
+<meta name="theme-color" content="#3139fb">
+<meta property="og:title" content="Privacy in Cra: none of our business">
+<meta property="og:description" content="What Cra keeps on your Mac, the little that leaves it, and the switch that stops it.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="privacy.css">
+<script src="script.js" defer></script>
+<script src="cra-kick.js" defer></script>
+<script src="privacy.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="arcs" viewBox="0 0 64 64">
+    <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
+  </symbol>
+  <symbol id="mark" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
+      <g stroke-width="12"><path stroke="#f6c34a" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="#4fbe7e" d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path stroke="#f0574f" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="#3f6df5" d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g>
+    </g>
+  </symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top grain">
+  <div class="top-in">
+    <nav aria-label="Primary">
+      <a class="home" href="./" aria-label="Cra home"><svg><use href="#mark"/></svg></a>
+      <div class="links" id="links">
+        <a href="whats-new.html">What’s New</a>
+        <a href="features.html">Features</a>
+        <a href="iphone.html">iPhone</a>
+        <a href="move-from-arc.html">Move from Arc</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="https://crabrowser.app/blog">Blog</a>
+      </div>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <a class="btn small" href="https://crabrowser.app/download">Download Cra for Mac</a>
+  </div>
+</header>
+<script>
+/* The menu starts as the last page left it; script.js settles it from there */
+try {
+  const [scrolled, drop] = JSON.parse(sessionStorage.menu), links = document.getElementById('links');
+  document.body.classList.add('arriving');
+  document.body.classList.toggle('scrolled', scrolled);
+  if (drop) { document.body.style.setProperty('--drop', drop + 'px'); links.classList.add('open'); links.closest('.top').classList.add('opened'); }
+} catch {}
+</script>
+
+<main id="main">
+<section class="hero grain pv-hero">
+  <h1><span>None of our business.</span></h1>
+  <p class="lead">What you do in your browser is yours. <br>Here’s the little that leaves it, and how to stop it.</p>
+</section>
+
+<div class="pv">
+  <div class="pv-head"><p>Privacy at Cra</p><p><small>Policy updated</small>7 December 2026</p></div>
+  <nav class="toc" aria-label="On this page"><a href="#short">The short version</a><a href="#keeps">What stays on your Mac</a><a href="#leaves">What leaves it</a><a href="#ads">Ads and trackers</a><a href="#iphone">On your iPhone</a><a href="#site">This website</a><a href="#faq">FAQ</a></nav>
+  <div class="pv-text">
+<section id="short"><h2>The short version</h2>
+<p>We don’t know who you are. Cra has no account, no ads, and it never tells us which sites you visit.</p>
+<p>It does say hello once a day, so we can count how many people use it. <a href="#leaves">One switch</a> stops that too.</p>
+<p>Don’t take our word for it. Every line of Cra is <a href="https://github.com/crabrowser/cra">on GitHub</a>.</p>
+</section>
+<section id="keeps"><h2>What stays on your Mac</h2>
+<p>Nearly everything.</p>
+<ul>
+<li><b>Spaces, tabs and archive.</b> Plain files. Read them, back them up, delete them.</li>
+<li><b>History, cookies and passwords.</b> In a folder of their own. Passwords and cookies are locked with a key in your Mac’s Keychain.</li>
+<li><b>What you bring from another browser.</b> Read on your Mac, never uploaded.</li>
+</ul>
+<p>It all lives in one folder: <code>~/Library/Application Support/Cra</code>. Delete it, and Cra forgets you ever met.</p>
+</section>
+<section id="leaves"><h2>What leaves it</h2>
+<p>A browser that sends nothing is a text editor. So here is the list.</p>
+<table><thead><tr><th>What</th><th>Who gets it</th></tr></thead><tbody><tr><td>The pages you open</td><td>The sites you visit, as in any browser</td></tr><tr><td>Searches, and suggestions as you type</td><td>The search engine you chose. Suggestions have a switch in Settings</td></tr><tr><td>A check for updates</td><td>GitHub, every 8 hours</td></tr><tr><td>Extensions, and parts of the engine</td><td>Google, as in Chrome</td></tr><tr><td>A dangerous address</td><td>Google, and only when it matches a list on your Mac. It gets a few bytes of the address’s hash, never the address</td></tr></tbody></table>
+<h3>What Cra says about itself</h3>
+<p>All of it hangs on one switch. It’s real in Settings ▸ Privacy, and pretend here.</p>
+<button class="flip" type="button" role="switch" aria-checked="true"><span>Send anonymous data to Cra</span><i></i></button>
+<table class="own"><thead><tr><th>What</th><th>Who gets it</th></tr></thead><tbody><tr><td><b>Hello.</b> A random ID, your Cra version and your kind of chip</td><td>Us, once a day, to count heads</td></tr><tr><td><b>Usage stats.</b> Off unless you turn them on</td><td>Us, once a day: versions, rough counts and changed settings</td></tr><tr><td><b>Crash reports.</b> Asked each time</td><td>Us, without your name or file paths</td></tr></tbody></table>
+<p class="quiet" role="status">Want to see it first? <b>Show What’s Sent</b>, in the same place, opens the next report as it would go out.</p>
+</section>
+<section id="ads"><h2>Ads and trackers</h2>
+<p>Blocked from the first page you open. The list knows more than 22,000 ad and tracker domains, it ships inside Cra, and the checking happens on your Mac.</p>
+</section>
+<section id="iphone"><h2>On your iPhone</h2>
+<p>Same manners, smaller screen. No account, and the same blocker.</p>
+<ul>
+<li><b>Browse for Me.</b> Your question goes to DuckDuckGo, and the sites it reads see a visit. The answer is written on the phone.</li>
+<li><b>Voice search.</b> Your voice becomes text on the phone.</li>
+<li><b>Spaces from your Mac.</b> They travel through your own iCloud Drive, and nowhere else.</li>
+</ul>
+</section>
+<section id="site"><h2>This website</h2>
+<p>No cookies, so no cookie banner. You’re welcome.</p>
+<p>We count visits with a small script of our own. It keeps a random ID in your browser, and never your IP address. We don’t sell any of it, share it or use it for ads.</p>
+</section>
+<section id="faq"><h2>FAQ</h2>
+<ul>
+<li><b>Do I need an account?</b><br>No. There isn’t one to make.</li>
+<li><b>So how do you make money?</b><br>Not with your data. Cra is free and open source, and people who like it can <a href="https://crabrowser.app/support">chip in</a>.</li>
+<li><b>Does an incognito window forget?</b><br>Yes. Cookies and site data go when you close the last one, and history never hears about it. Your downloads stay.</li>
+<li><b>Is it as safe as Chrome?</b><br>It has the same engine, and keeps sites apart in the same sandbox. But a Chromium fix reaches you when we ship it, not when Chrome does. <a href="https://crabrowser.app/security">The security page</a> says where we stand.</li>
+<li><b>I found a hole.</b><br>Tell us <a href="https://crabrowser.app/security">privately</a>, please. You’ll get the credit.</li>
+</ul>
+</section>
+<p class="fine">This is the friendly version. <a href="https://crabrowser.app/privacy">The full policy</a> has every last field.</p>
+  </div>
+</div>
+</main>
+
+<footer class="grain">
+  <div class="final">
+    <h2>Make <em>yourself</em> at home again</h2>
+    <a class="btn" href="https://crabrowser.app/download"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
+  </div>
+  <div class="foot">
+    <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
+    <nav aria-label="Product"><h3>Product</h3>
+      <a href="https://crabrowser.app/download">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
+    <nav aria-label="Resources"><h3>Resources</h3>
+      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
+    <nav aria-label="Project"><h3>Project</h3>
+      <a href="https://crabrowser.app/support">Support Cra</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="./#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
+    <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
+  </div>
+</footer>
+</body>
+</html>

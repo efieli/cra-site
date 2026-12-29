@@ -166,7 +166,7 @@ const makePeek = ({ page, order, address, ready, split }) => {
     const w = innerWidth, h = innerHeight, below = document.body.offsetHeight - scrollY - h;
     return {
       opacity: 1 - .7 * p, transformOrigin: `${w / 2}px ${scrollY + h / 2}px`,
-      transform: calm ? 'none' : `scale(${1 - 18 / w * p},${1 - 18 / h * p})`, clipPath: `inset(${scrollY}px 0 ${Math.max(0, below)}px round ${10 * p}px)`,
+      transform: calm ? 'none' : `scale(${1 - 18 / w * p},${1 - 18 / h * p})`, clipPath: `inset(${scrollY}px 0 ${Math.max(0, below)}px round ${Math.max(0, 10 * p)}px)`,
     };
   };
   // As a finger pulls the card away the page behind comes back with it, as far as the finger has gone; let go, and it leaves again

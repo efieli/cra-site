@@ -544,7 +544,7 @@ footer{color:var(--cream)}
 .heavens.drawn{background:none}
 .sky main::before{content:"";z-index:1;background:url(assets/grain.png);opacity:.55;pointer-events:none}
 .dim{position:fixed;inset:0;background:#000;opacity:0;display:none}
-.hello{position:fixed;z-index:2;left:50%;top:50%;width:132px;translate:-50% -50%;color:#fff;visibility:hidden;pointer-events:none}
+.hello{position:fixed;z-index:2;left:50%;top:50%;width:104px;translate:-50% -50%;color:#fff;visibility:hidden;pointer-events:none}
 .rise{position:relative;z-index:2;background:#fff}
 .fall i{display:inline-block;font-style:normal;white-space:pre;transform-origin:0 100%}
 .opening{overflow:hidden;scrollbar-gutter:stable}
@@ -618,7 +618,7 @@ footer{color:var(--cream)}
   .fresh{position:absolute;right:14px;bottom:calc(100% - 4px);width:112px;height:91px;margin:0}.fresh svg{top:0}
   [data-clip=news]{--r:1.1;--z:1.5;--x:-25}
   .groups{grid-template-columns:1fr;width:calc(100% - 32px)}.peek-text .peek-news{grid-template-columns:1fr}
-  .hello{width:112px}.older time{display:none}.big{font-size:84px;height:170px}
+  .hello{width:88px}.older time{display:none}.big{font-size:84px;height:170px}
   .key svg{margin-left:40px}
 }
 
