@@ -406,7 +406,11 @@ const hovers = matchMedia('(hover: hover) and (pointer: fine)').matches;
 let zoomed = false;
 const pointer = [-1, -1];
 ['pointermove', 'pointerdown', 'pointerup'].forEach(type => addEventListener(type, e => { pointer[0] = e.clientX; pointer[1] = e.clientY; }, { passive: true, capture: true }));
-const steady = root => $$('.clip', root).forEach(clip => clip.addEventListener('touchmove', e => zoomed && e.cancelable && e.preventDefault(), { passive: false }));
+const steady = root => $$('.clip', root).forEach(clip => {
+  // Extensions for video speed, Cra's own among them, leave alone what is called a preview: no button, no keys
+  clip.classList.add('preview');
+  clip.addEventListener('touchmove', e => zoomed && e.cancelable && e.preventDefault(), { passive: false });
+});
 const clips = root => steady(root) || calm || $$('.clip video', root).forEach(video => {
   const button = document.createElement('button');
   let held = false, seen = false, resting = false;

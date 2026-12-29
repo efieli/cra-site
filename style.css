@@ -186,7 +186,7 @@ blockquote a:hover{background:var(--blue);color:var(--cream)}
 .lead{font-size:17px;line-height:1.5;margin-top:22px}
 .clip{position:relative;overflow:hidden;border-radius:14px;background:#dcdcfa;box-shadow:0 22px 60px #1a1a4033}
 /* The buttons that extensions for video speed lay over a clip (see tempo in script.js) */
-vsc-controller,.vsc-controller,[class*=speed-controller],[id*=speed-controller]{display:none!important}
+[data-vela-overlay],vsc-controller,.vsc-controller,[class*=speed-controller],[id*=speed-controller]{display:none!important}
 .clip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.clip :is(video,img){-webkit-touch-callout:none;-webkit-user-drag:none}
 .clip :is(video,.back){position:absolute;left:calc(var(--x,0)*1%);top:calc(var(--y,0)*1%);width:calc(var(--z,1)*100%);height:auto;display:block}.clip .melt{pointer-events:none}.clip .melt:not(.back){position:absolute;inset:0;width:100%;height:100%}
 .hero-stage .clip{box-shadow:none}
