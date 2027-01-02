@@ -7,6 +7,21 @@ if (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) 
   $('#needs').textContent = 'iOS 17 and later. The Mac one is on your Mac.';
 }
 
+// Cra is still to come to Windows and Linux: the big button says so
+if (/^(windows|linux)$/.test(window.craSystem)) {
+  const button = $('#get'), windows = window.craSystem === 'windows';
+  button.removeAttribute('href'); button.setAttribute('aria-disabled', 'true');
+  $('svg', button).outerHTML = windows ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.300l7.800-1.100v7.300H3zM11.900 4l9.100-1.300v8.800h-9.100zM3 12.600h7.800v7.300L3 18.800zM11.900 12.600H21v8.800L11.900 20.100z"/></svg>' : '';
+  $('span', button).textContent = `Coming soon to ${windows ? 'Windows' : 'Linux'}`;
+  $('#needs').textContent = 'For now, Cra is on Mac and iPhone.';
+}
+
+// On an Intel Mac the big button is the one for it, and the small one the other
+window.macArch?.then(arch => {
+  if (arch !== 'intel') return; const other = $('.also a');
+  $('#get').href = window.macDmg('intel'); $('#needs').textContent = 'Intel, macOS 14 and later'; other.href = window.macDmg('arm'); $('b', other).textContent = 'Apple silicon';
+});
+
 // The line for Homebrew is copied by a click
 const brew = $('#brew'), line = brew.innerHTML;
 let back;

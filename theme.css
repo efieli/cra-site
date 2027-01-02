@@ -1,0 +1,26 @@
+/* The switch at the top: each tap, the next set of colours (theme.js) */
+.flip{--w:46px;flex:none;position:relative;width:var(--w);height:26px;margin-left:auto;margin-right:16px;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,currentColor 18%,#0000);color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.flip:hover{background:color-mix(in srgb,currentColor 27%,#0000)}.flip::before{content:"";position:absolute;inset:-9px -4px}
+.flip i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:translate .4s cubic-bezier(.3,1.35,.5,1)}
+.flip svg{width:14px;height:14px;display:block;transition:rotate .5s cubic-bezier(.3,1.35,.5,1)}
+.flip.over i{translate:20px 0}.flip.over svg{rotate:360deg}
+.flip-name{position:absolute;left:50%;top:calc(100% + 9px);translate:-50% -4px;padding:5px 10px;border-radius:7px;background:#fff;color:var(--deep);font:700 12px/1.2 var(--display);white-space:nowrap;box-shadow:0 3px 10px #0a0a3033;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s}.flip-name.on{opacity:1;translate:-50% 0}
+.links a:hover{background:color-mix(in srgb,currentColor 14%,#0000)}
+.menu{order:1}.flip{order:2}.top-in>.btn{order:3}
+@media(max-width:900px){.flip{margin:0 10px 0 auto;order:1}.menu{margin-left:0;order:2}}
+@media(max-width:640px){.flip{--w:42px;margin-right:8px}.flip.over i{translate:16px 0}.menu{margin-right:8px;padding:0 10px}.top-in>.btn.small{padding:0 11px;font-size:11.5px}}
+/* The new colours spread from the switch */
+::view-transition{pointer-events:none}
+.turning::view-transition-old(root),.turning::view-transition-new(root){mix-blend-mode:normal;animation:none}
+.turning::view-transition-new(root){animation:spread .55s cubic-bezier(.5,0,.2,1) both}
+@keyframes spread{from{clip-path:circle(0 at var(--sx) var(--sy))}to{clip-path:circle(150vmax at var(--sx) var(--sy))}}
+.inks path{mix-blend-mode:multiply;opacity:.92}
+/* The way to the page's other version (thread.html): a switch too, with its name beside it */
+.look{order:2;margin-left:auto;margin-right:14px;display:flex;align-items:center;gap:8px;font:600 14px var(--display);letter-spacing:-.01em;white-space:nowrap}
+.look i{position:relative;width:46px;height:26px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,#0000);transition:background .2s}.look i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:translate .35s cubic-bezier(.3,1.35,.5,1)}
+.look:hover i{background:color-mix(in srgb,currentColor 27%,#0000)}.look:hover i::after{translate:4px 0}
+.look~.flip{margin-left:0}
+@media(max-width:1180px){.look span{display:none}}
+@media(max-width:900px){.look{order:1}}
+@media(max-width:640px){.look{margin-right:6px}.look i{width:34px;height:22px}.look i::after{width:16px;height:16px}.flip{--w:38px;height:24px;margin-right:6px}.flip i{width:18px;height:18px}.flip.over i{translate:14px 0}.menu{margin-right:6px;padding:0 8px;font-size:12.5px}.top-in>.btn.small{padding:0 9px;font-size:11px}}
+@view-transition{navigation:auto}

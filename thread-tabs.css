@@ -1,0 +1,88 @@
+/* The side menu as Cra's own sidebar (thread-tabs.js). The measures are the app's: rows of 40 px, 1 px apart, with a fill 2 px in
+   and corners of 12; pinned tiles of 47, 8 px apart, corners of 12; the tones of Theme.swift and SidebarTones.swift */
+:root{--tone:255 255 255;--picked:.13;--over:.07;--rest:.095;--lit:.145}
+:root.pale{--tone:0 0 0;--over:.045;--rest:.045;--lit:.09}
+.tiles{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:8px}.tiles:empty{display:none}
+.list{display:grid;gap:calc(1px + var(--g-menuI,0px))}
+.tab{position:relative;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:scale .2s cubic-bezier(.3,1.6,.5,1)}
+.tab:active,.home:active{scale:.992}
+.links .tab a{margin:0;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:14px;background:none;font:500 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.links .tab a::before,.home::before{content:"";position:absolute;z-index:-1;inset:2px 0;border-radius:12px;transition:background .12s}
+.links .tab a:hover{background:none}.tab:hover a::before{background:rgb(var(--tone)/var(--over))}
+.tab a span{overflow:hidden;flex:1;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 12px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 12px),#0000);line-height:1.4}
+.tab.on a::before,.home.on::before{background:rgb(var(--tone)/var(--picked))}
+.pale :is(.tab.on a,.home.on)::before{background:rgb(255 255 255/.74);box-shadow:0 1px 1.6px #00000029}
+/* While the mark slides (`glide`) it is under the names it passes, and is not faded in or out */
+.glides :is(.tab a,.home)::before{transition:none}.links .slides.slides{z-index:-1}
+.tab svg,.stars svg{flex:none;width:19px;height:19px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tab svg .soft{fill:currentColor;fill-opacity:.2}.tab svg .fill{fill:currentColor;stroke:none}.tab svg .fine{stroke-width:1.5}.tab a svg *{transform-box:fill-box;transform-origin:center}
+.links .tiles .tab a{height:47px;padding:0;justify-content:center}.tiles .tab a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tiles .tab a::before,.tiles .home::before{inset:0;background:rgb(var(--tone)/var(--rest))}.tiles .tab:hover a::before,.tiles .home:hover::before{background:rgb(var(--tone)/var(--lit))}
+.tiles .tab svg{width:22px;height:22px}
+.stars{display:flex;align-items:center;gap:10px;margin-top:10px;font:700 15px var(--display);text-decoration:none;white-space:nowrap}
+.stars svg{width:20px;height:20px;transition:rotate .5s cubic-bezier(.3,1.6,.5,1)}.stars:hover svg{rotate:72deg}.stars{--gold:#f8d558}.pale .stars{--gold:#a86400}.stars path{fill:var(--gold);stroke:var(--gold)}
+.stars em{font-style:normal;font-weight:500}.stars b{display:inline-block;overflow:hidden;vertical-align:bottom;transition:width .5s cubic-bezier(.45,0,.2,1);font-weight:inherit;font-variant-numeric:tabular-nums}
+
+@keyframes t-tilt{25%{rotate:-11deg}60%{rotate:9deg}}@keyframes t-pop{40%{scale:1.16}70%{scale:.95}}@keyframes t-blink{35%{opacity:0;scale:.4}}@keyframes t-go{40%{translate:3px 0}70%{translate:-1px 0}}@keyframes t-draw{from{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:no-preference){
+  .tab.stirred svg *{animation-duration:.9s;animation-timing-function:ease-in-out}
+  .tab.stirred [data-move]{animation-name:var(--move)}
+  [data-move=draw]{--move:t-draw}[data-move=tilt]{--move:t-tilt}[data-move=pop]{--move:t-pop}[data-move=blink]{--move:t-blink}[data-move=go]{--move:t-go}
+  [data-move=draw]{stroke-dasharray:1}.tab.stirred [data-move=draw]{animation-name:t-draw}
+}
+
+/* A row that has been picked up: it leaves its place empty, and rides 9 px above the pointer, 83 % there */
+.tab.gone{visibility:hidden}
+.ghost{position:fixed;z-index:70;left:0;top:0;margin:0;pointer-events:none;color:var(--skin-on,var(--on));opacity:.94;transition:width .16s,height .16s}
+.ghost>div{display:block;height:100%;margin:0!important}.ghost .tab{height:100%}.ghost a{width:100%;height:100%!important}.ghost a::before{inset:2px 0!important;z-index:-1;background:linear-gradient(rgb(var(--tone)/var(--picked)) 0 0),var(--skin-flat,var(--band,var(--blue)))!important;box-shadow:0 0 0 .5px #0003,0 5px 16px #0000004d}
+.links.ghost{display:block;visibility:visible}.lifting,.lifting *{cursor:grabbing!important}.lifting iframe,.sizing iframe{pointer-events:none}
+
+/* The menu of a tab, and of the sidebar */
+.cm{position:fixed;z-index:100001;min-width:214px;padding:5px;border-radius:12px;background:#f4f4f6e6;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 .5px #0003,0 10px 34px #0000003d;color:#1b1b20;animation:cm .12s ease-out}
+@keyframes cm{from{opacity:0;scale:.97}}
+.cm button{display:block;width:100%;padding:5px 11px;border:0;border-radius:7px;background:none;color:inherit;font:500 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;text-align:left;cursor:default}
+.cm button:is(:hover,:focus){background:#3139fb;color:#fff;outline:0}.cm hr{height:1px;margin:5px 11px;border:0;background:#0000001c}
+@media(pointer:coarse){.cm button{padding:11px 13px;font-size:16px}}
+.pick{position:fixed;z-index:100000}.pick[hidden]{display:none}.pick .ed{--e:.9;left:0;top:0}
+
+/* Split View: each page is a card of its own, and the space between two of them can be dragged */
+.sv{position:fixed;z-index:20;inset:var(--gap,10px) var(--gap,10px) var(--gap,10px) var(--rail);display:flex}
+.svp{flex:var(--f,1) 1 0;position:relative;min-width:0;min-height:0;border-radius:var(--round,6px);overflow:hidden;background:var(--paper);color:var(--blue);box-shadow:0 0 5px #0000002e}
+.svp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}.svp.here iframe{opacity:1}
+.svp>svg{position:absolute;inset:0;margin:auto;width:44px;height:44px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:.5}.svp.here>svg{display:none}.svp>svg .soft{fill:currentColor;fill-opacity:.15}.svp>svg .fill{fill:currentColor;stroke:none}
+.svc{position:absolute;z-index:2;top:8px;left:50%;translate:-50% -6px;display:flex;gap:2px;padding:3px;border-radius:10px;background:#fffffff0;box-shadow:0 0 0 .5px #0002,0 3px 12px #0003;opacity:0;transition:opacity .15s,translate .15s}.svp:hover .svc,.svc:focus-within{opacity:1;translate:-50% 0}
+@media(hover:none){.svc{opacity:1;translate:-50% 0}}
+.svc button{width:30px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:7px;background:none;color:#1b1b20;cursor:pointer}.svc button:hover{background:#0000001a}.svc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.svb{flex:0 0 var(--gap,10px);position:relative;cursor:col-resize;touch-action:none}
+.svb::after{content:"";position:absolute;inset:0;margin:auto;width:4px;height:34px;border-radius:9px;background:rgb(var(--tone)/.55);opacity:0;transition:opacity .15s}.svb:is(:hover,:focus-visible,.held)::after{opacity:1}
+@media(min-width:1000px){
+  .split-on .frame::before{-webkit-mask:none;mask:none}.split-on .frame::after{display:none}.split-on :is(main,footer,body>.line){visibility:hidden}html.split-on{overflow:hidden}
+  .head{padding-inline:12px}.look,.stars,.rule{width:auto;margin-inline:10px!important}.head .get{margin-inline:6px}
+  .links{margin-top:0}.list{margin-top:calc(14px + var(--g-menuL,0px))}
+  .links .tiles .home{position:relative;margin:0;padding:0;display:grid;place-items:center;height:47px;border-radius:12px;align-self:auto}.links .tiles .home svg{width:33px;height:33px;margin:0}
+  .links,.links>div{overflow:visible}.head{padding-top:calc(14px + var(--g-menuT,0px))}
+  .tab,.home{z-index:0}
+}
+@media(max-width:999px){
+  .home::before{display:none}.links>div{padding-top:0}.tiles{margin-top:12px}.list{margin:10px 0 6px}
+  .links .tab a{height:48px;gap:13px;padding:0 12px;font-size:17px}.links .list .tab svg{width:23px;height:23px}.links .tiles .tab a{height:56px}.tiles .tab svg{width:25px;height:25px}.tab{z-index:0}
+  .stars{margin:0}.stars em{display:none}.head .look{margin-left:auto}.stars{margin-left:auto}.stars+.look{margin-left:0}
+  .ghost a{font-size:17px!important}
+}
+@media(max-width:430px){.stars{gap:4px;font-size:13px}.stars svg{width:15px;height:15px}}
+/* In a pane of the split the sidebar is the one outside */
+.in-pane{--rail:0px!important;--gap:0px!important;--round:0px}.in-pane :is(.head,.frame){display:none!important}
+
+.home{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* The two with a dark rim have a soft light behind them, or it is lost on their dark bar */
+.home{isolation:isolate}.home::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#f3dcff94,#e6c0ff70 40%,#d6a8ff2e 70%,#d6a8ff00);opacity:0;transition:opacity .8s ease-in-out}
+.home:is([data-icon=Colorful],[data-icon=Violet])::after{opacity:1}
+.home svg{transition:translate .25s cubic-bezier(.3,1.5,.5,1),scale .25s cubic-bezier(.3,1.5,.5,1)}
+/* All counted */
+.stars.glad svg{animation:glad .95s cubic-bezier(.3,.7,.4,1)}@keyframes glad{0%{scale:1;filter:drop-shadow(0 0 0 #ffe27a00)}22%{scale:1.5 1.35;translate:0 -3px;filter:drop-shadow(0 0 7px #ffe27a)}40%{scale:.92 1.02;translate:0 0}56%{scale:1.2}72%{scale:.98;filter:drop-shadow(0 0 5px #ffe27acc)}100%{scale:1;filter:drop-shadow(0 0 0 #ffe27a00)}}
+.joy :is(.ray,.dot){animation:joy .75s .1s cubic-bezier(.2,.7,.4,1) both;stroke:#ffe27a;stroke-width:1.8}.joy .dot{fill:#fff3bd;stroke:none;animation-delay:.18s}.pale .joy .ray{stroke:var(--gold)}.pale .joy .dot{fill:var(--gold)}@keyframes joy{0%{opacity:0;transform:translateY(7px) scaleY(.2)}35%{opacity:1}100%{opacity:0;transform:translateY(-5px) scaleY(.5)}}
+/* gold that can be seen on the theme behind it (forSite in themes.js) */
+.skinned .head .stars{--gold:var(--star)}
+@media(min-width:1000px){.split-on .wash{-webkit-mask:none;mask:none}}
+
+.sv.one .svc{display:none}

@@ -1,0 +1,299 @@
+/* The home page, told another way: paper, one ink and one line. A ball runs down the line from the C at the top to the one at the end. */
+@font-face{font-family:Figtree;src:url(assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Mono";src:url(assets/fonts/spacemono.woff2) format("woff2");font-display:swap}
+:root{--blue:#3139fb;--deep:#2702c2;--cream:#fffcec;--on:var(--cream);--ink:var(--title,var(--blue));--paper:var(--cream);--display:Figtree,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace;
+  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='10'%3E%3Cpath d='M0 3c4.25 0 4.25 4 8.5 4s4.25-4 8.5-4' fill='none' stroke='%233139fb' stroke-width='1.25'/%3E%3C/svg%3E");--wave-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='10'%3E%3Cpath d='M0 10V3c4.25 0 4.25 4 8.5 4s4.25-4 8.5-4V10z' fill='%23fffcec'/%3E%3C/svg%3E");--wave-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='10'%3E%3Cpath d='M0 0V3c4.25 0 4.25 4 8.5 4s4.25-4 8.5-4V0z' fill='%233139fb'/%3E%3Cpath d='M0 3c4.25 0 4.25 4 8.5 4s4.25-4 8.5-4' fill='none' stroke='%235057ff' stroke-width='1.25'/%3E%3C/svg%3E");
+  --text:#4b4a63;--gap:var(--edge,8px);--rail:var(--gap);--round:var(--card,10px);--band:var(--around,color-mix(in srgb,var(--blue) 86%,#000));--bar:calc(max(10px,env(safe-area-inset-top)) + 48px);--lid:calc(var(--bar) + var(--push,0px));--side:calc(clamp(20px,6vw,112px) + var(--g-side,0px))}
+@media(min-width:1000px){:root{--rail:var(--menu,200px);--gap:var(--edge,10px);--lid:var(--gap);--round:var(--card,6px);--side:calc(max(clamp(56px,7.5vw,130px),(100vw - var(--rail) - 1160px)/2) + var(--g-side,0px))}}
+*{box-sizing:border-box;margin:0}
+html{background:var(--blue) url(assets/grain.png);-webkit-text-size-adjust:100%}
+body{margin:0 var(--gap,0px) 0 var(--rail);position:relative;isolation:isolate;overflow-x:clip;background:var(--paper);color:var(--ink);font:500 var(--size,18px)/var(--leading,1.55) var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2{font-family:var(--display);font-weight:var(--weight,800);letter-spacing:var(--track,-.05em);text-wrap:balance}
+h1{font-size:calc(clamp(54px,7.8vw,124px)*var(--h1,1)*var(--fit,1));line-height:calc(.88*var(--lead,1))}
+h2{font-size:calc(clamp(40px,4vw,62px)*var(--h2,1));line-height:calc(.94*var(--lead,1))}
+p{color:var(--text);text-wrap:pretty}p b{color:var(--ink);font-weight:650}
+:focus-visible{outline:3px solid #f6c34a;outline-offset:4px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.defs{position:absolute}
+
+/* Blue with grain, cut in the site's wave wherever it meets the paper */
+.grain{background:var(--blue) url(assets/grain.png)}
+.plain::before,.plain::after,footer::before{content:"";position:absolute;left:0;right:0;height:10px;background:inherit;pointer-events:none}
+.plain::before,footer::before{bottom:calc(100% - 1px);-webkit-mask:var(--wave-up) 0 0/17px 10px repeat-x;mask:var(--wave-up) 0 0/17px 10px repeat-x}
+.plain::after{top:calc(100% - 1px);-webkit-mask:var(--wave-down) 0 0/17px 10px repeat-x;mask:var(--wave-down) 0 0/17px 10px repeat-x}
+.hero>.sky{position:absolute;z-index:0;inset:0 0 -11px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x}
+/* the same line and the same ball once more: they are light for as long as they are on the blue */
+.sky .line{z-index:0}.sky .line path,.sky .line circle{stroke:var(--on)}.sky .line circle{fill:var(--blue)}
+
+/* The menu. On a small screen it is a bar at the top, on the frame that goes round the page, and opens downwards, pushing the page */
+.head{position:fixed;z-index:20;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;padding:max(10px,env(safe-area-inset-top)) calc(var(--gap) + 10px) 0;color:var(--skin-on,var(--on))}
+.home{position:relative}.home svg{display:block;width:40px;height:40px}
+.look{margin:0 0 0 auto;gap:10px;font:700 15px var(--display);text-decoration:none;padding:8px 0}.look span{display:none!important}
+.look i::after{left:auto;right:3px}.look:hover i::after{translate:-4px 0}
+.head :is(.look,.flip,.menu){order:0}.head :is(.flip,.menu){margin:0}.flip .flip-name{left:auto;right:0;translate:0}
+.menu,.get{height:37px;padding:0 13px;border-radius:var(--pill,10px);font:700 13.5px var(--display);color:inherit;-webkit-tap-highlight-color:transparent}
+.menu{border:1.5px solid color-mix(in srgb,currentColor 55%,#0000);background:none;cursor:pointer}
+.get{display:grid;place-items:center;background:#fff;color:var(--deep);text-decoration:none;box-shadow:0 4px 10px #0a0a6630;transition:scale .5s cubic-bezier(.25,.6,.3,1),box-shadow .5s}
+.links{order:9;flex:0 0 100%;display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .38s cubic-bezier(.3,1,.4,1),visibility .38s}.links>div{overflow:hidden;min-height:0}
+.open .links{grid-template-rows:1fr;visibility:visible}
+.links a{display:block;padding:10px 0;font:700 22px/1.3 var(--display);letter-spacing:-.02em;text-decoration:none}.links a:first-child{margin-top:12px}
+.links a:hover{background:none}.rule{display:none;fill:none;stroke:#0000004d;filter:drop-shadow(0 1px 0 #ffffff3d);stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-width:999px){main,footer,body>.line{translate:0 var(--push,0px);transition:translate .38s cubic-bezier(.3,1,.4,1)}.frame::before{transition:mask .38s cubic-bezier(.3,1,.4,1),-webkit-mask .38s cubic-bezier(.3,1,.4,1)}.frame::after{transition:top .38s cubic-bezier(.3,1,.4,1)}}
+/* The frame: what the menu lies on goes on all around the page, which is a card in it. `--lid`: how deep it is at the top */
+html{background-color:var(--skin-flat,var(--band))}
+.frame{display:block;position:fixed;z-index:19;inset:0;pointer-events:none}
+.frame::before{content:"";position:absolute;inset:0;background:var(--band) url(assets/grain.png);--c:#0000 calc(var(--round) - .5px),#000 calc(var(--round) + .5px);--l:var(--rail);--e:calc(100% - var(--gap));
+  --cut:linear-gradient(#000 0 0) 0 0/var(--rail) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/var(--gap) 100% no-repeat,linear-gradient(#000 0 0) 0 0/100% var(--lid) no-repeat,linear-gradient(#000 0 0) 0 100%/100% var(--gap) no-repeat,radial-gradient(circle at 100% 100%,var(--c)) var(--l) var(--lid)/var(--round) var(--round) no-repeat,radial-gradient(circle at 0 100%,var(--c)) right var(--gap) top var(--lid)/var(--round) var(--round) no-repeat,radial-gradient(circle at 100% 0,var(--c)) left var(--l) bottom var(--gap)/var(--round) var(--round) no-repeat,radial-gradient(circle at 0 0,var(--c)) right var(--gap) bottom var(--gap)/var(--round) var(--round) no-repeat;-webkit-mask:var(--cut);mask:var(--cut)}
+.frame::after{content:"";position:absolute;inset:var(--lid) var(--gap) var(--gap) var(--rail);border-radius:var(--round);box-shadow:0 0 5px #0000002e,0 0 0 .5px #0000001f}
+/* On a wide one it is a blue band down the side, and goes on all around the page, which is a card in it as it is in Cra:
+   10 px from the edge of the window, with corners of 6 px (CraMetrics.contentInset, Design.Radius.pageCard) */
+@media(min-width:1000px){
+  .head{inset:0 auto 0 0;width:var(--rail);flex-flow:column;align-items:stretch;gap:0;padding:calc(30px + var(--g-menuT,0px)) 30px 34px;overflow:hidden auto;scrollbar-width:none}
+  .home{align-self:start}.home svg{width:46px;height:46px;margin-left:-3px}
+  .links{order:0;flex:none;visibility:visible;grid-template-rows:1fr;margin-top:calc(30px + var(--g-menuL,0px))}
+  .links a,.links a:first-child{margin:0 -10px;padding:calc(8px + var(--g-menuI,0px)/2) 10px;border-radius:9px;font-size:16.5px;letter-spacing:-.01em;transition:background .15s}.links a:hover{background:color-mix(in srgb,currentColor 14%,#0000)}
+  .rule{display:block;width:100%;height:auto;margin:calc(20px + var(--g-menuR,0px)) 0 calc(14px + var(--g-menuS,0px));stroke-width:1.7;overflow:visible}
+  .menu{display:none}.look{margin:0;justify-content:space-between}.look span{display:inline!important}
+  .head .flip{align-self:end;margin-top:8px}.head .flip::after{content:"Colors";position:absolute;left:-94px;top:2px;font:700 15px/22px var(--display)}
+  .flip .flip-name{top:auto;bottom:calc(100% + 40px)}
+  .get{height:var(--tall,46px);flex:none;font:600 14px -apple-system,system-ui,sans-serif;letter-spacing:-.01em}
+}
+
+/* With a colour chosen on the theme editor (thread.js) */
+.skinned .frame::before{background:url(assets/grain.png),var(--skin)}
+html.skinned .head{color:var(--skin-on)}
+
+/* The sidebar has three colours also when no theme is on: its blue, one towards violet and one towards sky */
+html:not(.skinned) .frame::before{background:url(assets/grain.png),linear-gradient(#0000 25%,color-mix(in oklab,var(--band) 45%,#7a25d8)),linear-gradient(135deg,color-mix(in oklab,var(--band) 50%,#1f7af5),var(--band) 60%)}
+
+/* the line */
+.line{position:absolute;z-index:-1;left:0;top:0;overflow:visible;pointer-events:none}
+.line path{fill:none;stroke:var(--ink);stroke-width:var(--w,9);stroke-linecap:round;stroke-linejoin:round}
+.line.front{z-index:4;width:1px;height:1px}.line circle{fill:var(--paper);stroke:var(--ink);stroke-width:var(--w,9)}
+
+.hero{color:var(--on);position:relative;padding:calc(var(--room,clamp(76px,11vh,120px)) + var(--g-heroT,0px)) var(--side) 0}
+.hero p,.hero p b,.hero cra-juggle{color:inherit}.hero .btn{background:#fff;color:var(--deep)}.hero .also:hover{color:inherit;text-decoration-thickness:2.5px}.hero p{max-width:29em;margin:calc(30px + var(--g-heroP,0px)) 0 calc(28px + var(--g-heroB,0px))}
+.hero>div{position:relative;z-index:1}cra-juggle,.goal{--cw:calc(clamp(170px,15vw,225px)*var(--big,1))}cra-juggle{width:var(--cw);color:var(--ink)}
+.hero cra-juggle{cursor:pointer;-webkit-tap-highlight-color:transparent;position:absolute}
+.go{display:inline-flex;flex-wrap:wrap;align-items:center;gap:22px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;justify-content:center;width:273px;height:var(--tall,46px);border-radius:var(--pill,10px);background:var(--ink);color:var(--paper);font:600 14px -apple-system,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;box-shadow:0 4px 10px #0a0a6630;transition:scale .5s cubic-bezier(.25,.6,.3,1),box-shadow .5s}
+:is(.btn,.get):hover{scale:1.02;box-shadow:0 5px 13px #0a0a6638}:is(.btn,.get):active{scale:1;transition-duration:.12s}.btn svg{width:17px;height:17px}
+.also{font:700 16px var(--display);text-decoration:underline wavy 1.5px;text-underline-offset:7px}.also:hover{color:var(--deep)}
+
+h1>span{min-width:0}h1[style*=height]{display:grid;align-content:end}
+.q{display:inline-block;width:0;line-height:0;color:color-mix(in srgb,var(--on) 45%,var(--blue));opacity:0;transition:opacity .3s}.quoted .q{opacity:1}.q.open{text-indent:-.5em}.q.close{text-indent:.06em}
+.byline{line-height:0;margin-top:26px;width:fit-content}.byline button{display:inline-flex;align-items:center;padding:12px;margin:-12px;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .15s}.byline button:hover{opacity:.75}.byline svg{display:block;width:103px;height:20px}
+.hero p u{text-decoration:underline wavy 1.5px color-mix(in srgb,currentColor 75%,#0000);text-underline-offset:6px;text-decoration-skip-ink:none}
+@media(min-width:761px){.hero .go{flex-wrap:wrap;max-width:calc(100% - var(--cw) - 84px)}}
+/* It may be put anywhere, also over the window (theme.js) */
+.hero>div:has(>.go){z-index:2}
+/* Windows and Linux are on their way: their seal, as tall as the button, between it and the iPhone */
+.soon-seal{flex:none;position:relative;isolation:isolate;will-change:transform;width:184px;pointer-events:none}.soon-seal .grip{cursor:grab;touch-action:none}.soon-seal.held{z-index:5}.soon-seal.held .grip{cursor:grabbing}.soon-seal .peels{position:relative;transition:filter .2s}.soon-seal.off .peels{filter:drop-shadow(0 1px 2px #14187859)}.soon-seal.off.held .peels{filter:drop-shadow(0 9px 9px #1418784d)}
+.soon-seal .under{position:absolute;inset:0;opacity:0;transition:opacity .3s}.soon-seal.up .under{opacity:1;transition:none}.soon-seal.off .under{opacity:1;pointer-events:all;cursor:pointer}.under :is(.haze,.smear){fill:var(--cream)}.under .haze{opacity:.07}.under .smear{opacity:.16}.under .sewn{fill:none;stroke:var(--cream);stroke-dasharray:4 3.5;stroke-linecap:round;opacity:.5}.soon-seal svg{display:block;overflow:visible}.peels{-webkit-user-select:none;user-select:none}.peels .grip{fill:transparent;pointer-events:all}.peels .flap{filter:drop-shadow(0 1px 3px #1a1a4073)}
+/* The systems over a download button: each drawn over the mark it leaves */
+.systems{display:flex;justify-content:center;gap:9px;margin-bottom:11px}
+.sys{position:relative;width:34px;height:34px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip{position:absolute;inset:0;width:34px;height:34px;display:grid;place-items:center;color:inherit;transition:translate .25s cubic-bezier(.3,1.6,.5,1),rotate .25s cubic-bezier(.3,1.6,.5,1)}.chip svg{width:23px;height:23px}.sys:hover .chip{translate:0 -2px;rotate:-5deg}
+.sys .mark{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden}.mark svg{width:23px;height:23px;overflow:visible;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}.mark .halo{opacity:.09;stroke-width:4.5}.mark .patch{opacity:.15;stroke-width:3.4}.mark .sewn{fill-opacity:0;stroke-width:1.15;stroke-dasharray:1.1 2.3;opacity:.75}
+.sys.off .chip{visibility:hidden}.sys.off .mark{visibility:visible}.sys.later{cursor:default}.sys.later .chip{opacity:.5}
+.chip.flying{position:fixed;z-index:130;inset:auto;pointer-events:none}
+.get-box a .slot{display:none}.get-box .with .slot{display:block;width:17px;height:17px}.slot svg{display:block;width:17px;height:17px}.get-box a{gap:8px}
+.end .systems{color:var(--ink);margin-bottom:14px}
+.hint{--k:var(--tip,var(--blue));position:fixed;z-index:140;left:0;top:0;box-sizing:border-box;min-height:28px;max-width:300px;padding:6px 10px;border-radius:14px;background:color-mix(in srgb,var(--k) 10%,#fff);box-shadow:0 0 0 1px #ffffff59,0 1px 5px #0000002e;color:color-mix(in srgb,var(--k) 30%,#000);font:500 12px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .06s,visibility 0s .06s}
+.hint.on{visibility:visible;opacity:1;transition:none}.hint small{display:block;font:400 11px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;opacity:.6}.hint.two{border-radius:10px;text-align:center;padding-block:6px}
+@media(prefers-color-scheme:dark){.hint{background:color-mix(in srgb,var(--k) 30%,#000);box-shadow:0 0 0 1px #ffffff1a,0 1px 5px #0000004d;color:color-mix(in srgb,var(--k) 15%,#fff)}}
+.short{display:none}
+@media(min-width:1000px){.head .get-box{margin-top:auto;padding-top:20px;transition:opacity .35s,visibility .35s}.head .get-box.away{opacity:0;visibility:hidden}.split-on .head .get-box{opacity:1;visibility:visible}.head .get{display:flex;align-items:center;justify-content:center;font-size:13px;gap:6px;white-space:nowrap}}
+@media(max-width:999px){.get-box:has(.get){display:contents}.head :is(.systems,.long){display:none!important}.short{display:inline}}
+
+/* What people say, going by under the browser (thread-parts.js) */
+.ticker{position:relative;color:var(--said-ink,var(--title,var(--ink)));padding:16px 0 6px}
+/* Between two waves, outlined as on the page before this one: right on the edge of the blue and the window, and under the words */
+.ticker::before,.ticker::after{content:"";position:absolute;z-index:2;left:0;right:0;height:10px;background:var(--wave) 0 0/17px 10px repeat-x;pointer-events:none}.ticker::before{top:1px}.ticker::after{bottom:-5px}
+:root:has(.rail:hover){overscroll-behavior-x:none}.ticker .rail{overflow:hidden;overscroll-behavior-x:contain;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}.ticker a{cursor:inherit;-webkit-user-drag:none}
+.ticker .rail.held{cursor:grabbing}.ticker .rail:is(.held,.gliding) .track,.track:has(:focus-visible){animation-play-state:paused}
+.track{display:flex;width:max-content;animation:slide 60s linear infinite}@keyframes slide{to{transform:translateX(-50%)}}
+.track ul{display:flex;list-style:none;margin:0;padding:0}.track li{display:flex;align-items:center}
+.track a{display:flex;align-items:center;gap:12px;height:66px;font:700 16px var(--display);white-space:nowrap;color:inherit;text-decoration:none}.track a:hover{text-decoration:underline;text-underline-offset:4px}
+.track cite{font:500 14px var(--body);opacity:.7}.track .star{flex:none;width:11.16px;height:11.18px;margin:0 clamp(44px,5vw,70px);opacity:.5}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.ticker .rail{overflow-x:auto}}
+
+/* Under the title, the whole browser, cut off at the bottom by the wave the blue ends in. The first C stands on it, and the ball
+   rolls off its edge (375 of the 420 that a C is wide is where its ground is: thread.js) */
+.look-at{display:flow-root;--tall-at:calc(clamp(250px,100svh - 622px,480px)*var(--hero-tall,1));margin:calc(44px + var(--g-heroW,0px)) calc(-1*var(--side)) 0}
+.look-at>div{height:calc(var(--tall-at) + 11px);margin-bottom:-11px;padding:0 var(--side);overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x}
+.look-at .pic{box-shadow:none}
+.hero .look-at cra-juggle{position:absolute;z-index:1;margin:0;right:calc(var(--side) + 34px + var(--hero-in,0px));top:calc(var(--cw)*-.8929 - 2px);bottom:auto}
+
+/* one thing at a time: words on one side, a window on the other */
+.bit{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,8.8fr);align-items:center;gap:calc(clamp(28px,5vw,84px)*var(--apart,1) + var(--g-apart,0px));--room:clamp(95px,11vw,170px);padding:calc(var(--room) + var(--more,0px)) var(--side) 0}
+.bit:nth-of-type(2){--more:var(--g-bit1,0px)}.bit:nth-of-type(3){--more:var(--g-bit2,0px)}.bit:nth-of-type(4){--more:var(--g-bit3,0px)}.bit:nth-of-type(5){--more:var(--g-bit4,0px)}
+.bit.flipped{grid-template-columns:minmax(0,8.8fr) minmax(0,3.2fr)}.bit.flipped .words{order:2}
+.words p{margin-top:calc(var(--under,14px) + var(--g-under,0px));font-size:calc(var(--size,18px)*.89)}
+/* The window is what there is to see: the words are quiet beside it, and step back when the pointer is on it, which comes closer */
+.words h2{font-size:calc(clamp(30px,2.75vw,42px)*var(--h2,1));line-height:calc(1*var(--lead,1));letter-spacing:var(--track,-.04em)}.words{transition:opacity .4s}
+@media(hover:hover) and (min-width:761px){.pane>*{transition:scale .6s cubic-bezier(.25,.9,.3,1)}:root:not(.editing) .pane:hover>*{scale:1.035}:root:not(.editing) .bit:has(.pane:hover) .words{opacity:.45}}
+main{overflow-x:clip}
+.pane{position:relative;rotate:var(--r,1.4deg);transition:rotate .6s cubic-bezier(.3,1.5,.5,1)}.pane:hover{rotate:0deg}
+/* The corners are those of the pictures: a window of Cra is 1200 wide with corners of 16 (1.5% with the curve of macOS), whatever size
+   it is shown at. --curve makes them rounder; less would show what is behind the window */
+.pic{--cr:calc(1.5%*var(--curve,1));display:block;width:100%;height:auto;border-radius:var(--cr)/calc(var(--cr)*1.62);border:0;box-shadow:0 1px 2px #1a1a4026,0 18px 44px #1a1a4024}
+/* Where Arc is picked to import from: nothing is at first, and Next is pale. The ball presses it (thread.js), or a click does */
+.import{appearance:none;position:relative;padding:0;overflow:hidden;background:#dbddf8;cursor:pointer;-webkit-tap-highlight-color:transparent}.import img{display:block;width:100%;height:auto}.import *{pointer-events:none}
+.import::before{content:"";position:absolute;left:53.3%;top:17.2%;width:30.6%;height:16.6%;background:#dbddf8}
+.arc{position:absolute;left:53.78%;top:17.9%;width:29.644%;height:15.13%;border-radius:4.4%/14.7%;overflow:hidden;background:url(assets/shots/import-card.webp) 76.44% 21.09%/337.34% auto;box-shadow:0 2px 7px #5a5fa022}
+.arc svg{display:block;width:100%;height:100%}.arc .bg{fill:#fcfbfc}.arc .o{fill:none;stroke:#929296;stroke-width:3;transition:stroke .15s}.arc .dot{fill:#3139fb;transform-box:fill-box;transform-origin:center;scale:0;transition:scale .34s cubic-bezier(.3,1.9,.5,1)}
+.import.on .o{stroke:#3139fb}.import.on .dot{scale:1}
+.next{position:absolute;inset:0;width:100%;height:100%}.next .veil{fill:#fcfbfc;opacity:.68;transition:opacity .3s .14s}.import.on .veil{opacity:0}
+.import.press .arc{animation:dent .5s ease-out}
+@keyframes dent{22%{scale:.94}60%{scale:1.015}}
+/* Two windows made here, out of pieces of the pictures of the real one. --u is a 900th of such a picture's width: a sidebar of
+   152 on the left, and the page. thread.js moves the spaces (--d, how many sidebars away) and opens the split (--s, from 0 to 1) */
+.app{appearance:none;display:block;width:100%;text-align:left;font:500 13px/1 -apple-system,system-ui,sans-serif;color:#22242c;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent}
+.app>*{--u:calc(100cqw/900);pointer-events:none}.app .sr{top:auto;height:1px}
+.tint{inset:0;background:linear-gradient(115deg,var(--a,#b4d7c0),var(--b,#c9e0ca))}
+.rail{left:0;width:calc(152*var(--u));overflow:hidden}
+.rail i{position:absolute;left:0;top:0;width:100%;height:calc(555.75*var(--u));background:0 0/calc(900*var(--u)) auto no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 96%,#0000);mask:linear-gradient(90deg,#0000,#000 3%,#000 96%,#0000)}
+.spaces .rail i{clip-path:inset(calc(27*var(--u)) 0 0);transform:translateX(calc(var(--d,0)*100%));will-change:transform}
+.rail i:nth-child(1),.sheet i:nth-child(1){background-image:url(assets/shots/weekend.webp)}.rail i:nth-child(2),.sheet i:nth-child(2){background-image:url(assets/shots/personal.webp)}.rail i:nth-child(3),.sheet i:nth-child(3){background-image:url(assets/shots/hero.webp)}
+.rail i:nth-child(4),.lights{background-image:url(assets/shots/theme-light.webp);background-size:calc(149.14*var(--u)) auto}.sheet i:nth-child(4){background-image:url(assets/shots/theme-page.webp)}
+.split .rail i{background-image:url(assets/shots/split.webp);background-size:calc(900*var(--u)) auto}
+.lights{left:0;width:calc(152*var(--u));background-repeat:no-repeat;clip-path:inset(0 0 calc(100% - 27*var(--u)))}
+.sheet,.views{left:calc(152*var(--u));right:calc(6*var(--u));top:calc(7*var(--u))!important;height:calc(100% - 14*var(--u))!important}
+.sheet{border-radius:calc(5*var(--u));overflow:hidden;background:#f5f2ec;box-shadow:0 0 calc(2*var(--u)) #0002}
+.sheet i{position:absolute;inset:0;background:calc((-152 - var(--x,0))*var(--u)) calc(-7*var(--u))/calc(900*var(--u)) auto no-repeat;opacity:0}
+.sheet i:nth-child(4){background-position:calc((-3 - var(--x,0))*var(--u)) calc(-7*var(--u));background-size:calc(750.86*var(--u)) auto}
+.split{--a:#afc7ea;--b:#c3d5f0;--s:0}
+.tabs{left:calc(6*var(--u));top:calc(153.5*var(--u))!important;width:calc(141*var(--u));height:calc(24*var(--u))!important;display:flex;padding:calc(1.5*var(--u));border-radius:calc(6*var(--u));background:#dfe8f8;overflow:hidden}
+.tabs>span{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:calc(5*var(--u));padding:0 calc(5*var(--u));border-radius:calc(5*var(--u));background:#f8faff;overflow:hidden;white-space:nowrap;font-size:calc(9.4*var(--u));line-height:1.3}
+.tabs>span:nth-child(2){flex-grow:var(--s);margin-left:calc(3*var(--s)*var(--u));padding:0 calc(5*var(--u)*var(--s));opacity:min(1,calc(var(--s)*2))}
+.tabs i{flex:none;width:calc(10*var(--u));height:calc(10*var(--u));border-radius:calc(2.500*var(--u));background:#d5303e}.tabs b{font-weight:500}
+.views{display:flex}
+.views>span{flex:1 1 0;min-width:0;position:relative;display:grid;place-items:center;border-radius:calc(5*var(--u));background:#f5f2ec;overflow:hidden}
+.views>span:nth-child(1){box-shadow:0 0 0 calc(1.500*var(--u)*min(1,var(--s))) #3f72cf}
+.views>span:nth-child(2){flex-grow:var(--s);margin-left:calc(7*var(--s)*var(--u))}
+.views img{width:86%;height:70%;object-fit:contain;margin-top:calc(14*var(--u))}
+.bar{position:absolute;inset:0 0 auto;height:calc(20*var(--u));display:flex;align-items:center;justify-content:space-between;padding:0 calc(9*var(--u));font-size:calc(9*var(--u));color:#55565c;opacity:min(1,var(--s))}.bar b{font-weight:500}
+.bar svg{width:calc(30*var(--u));height:auto;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}.bar .x{width:calc(10*var(--u))}
+/* the window with Cra's theme editor on it (themes.css): the ball drops in and takes the first colour round the wheel */
+.tryit{--least:.6;margin-bottom:calc(503px*var(--e) - 270px)}.tryit .ed{left:19%;top:calc(100% - 270px)}
+/* while the ball is in it, nobody else turns the wheel */
+.tryit.busy .ed{pointer-events:none}
+.win{aspect-ratio:1400/864;padding:0;overflow:hidden}
+
+.plain{position:relative;margin-top:calc(clamp(200px,17vw,250px) + var(--g-plainO,0px));padding:calc(clamp(78px,6vw,92px) + var(--g-plainT,0px)) var(--side) calc(clamp(78px,6vw,92px) + var(--g-plainB,0px));color:var(--on);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 22px}
+.plain h2{font-size:calc(clamp(30px,3vw,44px)*var(--h2,1));line-height:calc(1*var(--lead,1));letter-spacing:-.04em}.plain .facts{grid-column:1/-1}
+.lock{width:clamp(58px,5vw,74px);overflow:visible;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.lock .soft{fill:currentColor;fill-opacity:.15}.lock .fine{stroke-width:1.4}.shackle{transform-origin:7.6px 10.8px;transition:rotate .5s cubic-bezier(.3,2,.5,1),translate .5s cubic-bezier(.3,2,.5,1)}.lock:not(.busy):hover .shackle{rotate:-16deg;translate:0 -1px}.lock{cursor:pointer;-webkit-tap-highlight-color:transparent}.lock .all{fill:transparent;stroke:none}.lock :is(.brows,.glad){opacity:0;transition:opacity .1s}.lock.cross .brows,.lock.happy .glad{opacity:1}.lock.happy .eyes{opacity:0}
+.front.on-blue circle{fill:var(--blue);stroke:var(--on)}
+.facts{list-style:none;padding:0;margin-top:calc(clamp(26px,2.6vw,36px) + var(--g-plainM,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:calc(clamp(24px,4vw,56px) + var(--g-facts,0px));color:color-mix(in srgb,var(--on) 84%,var(--blue));font-size:15px}
+.facts b{display:block;color:var(--on)!important;font:800 18px/1.2 var(--display);letter-spacing:-.02em;margin-bottom:6px}
+
+.voices{--sw:calc(clamp(64px,7.5vw,108px)*var(--stick,1));--from:calc(62px + var(--g-voicesT,0px));--step:1.5;position:relative;padding:calc(var(--from) + var(--sw)*1.1 + 100px + var(--g-voicesM,0px)) var(--side) 0}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:calc(clamp(48px,6vw,96px) + var(--g-quotesR,0px)) calc(clamp(40px,9vw,150px) + var(--g-quotesC,0px))}
+.quotes>:nth-child(even){translate:0 70px}
+blockquote p{color:var(--ink);font:800 clamp(26px,2.9vw,42px)/1.02 var(--display);letter-spacing:-.045em;text-wrap:balance}
+blockquote a{display:inline-block;margin-top:calc(14px + var(--g-quotesA,0px));font:12px var(--mono);text-underline-offset:4px}
+.stick{display:block;position:absolute;z-index:3;width:var(--sw);left:calc(50% - var(--sw)*(.5 + var(--step)));top:var(--from);aspect-ratio:1;color:var(--c);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.stick:nth-of-type(2){left:calc(50% - var(--sw)*.5);top:calc(var(--from) + 16px)}.stick:nth-of-type(3){left:calc(50% - var(--sw)*(.5 - var(--step)))}
+.stick>svg{display:block;width:100%;height:100%;overflow:visible;rotate:var(--t);filter:drop-shadow(0 1px 1.5px #14187859)}.stick .cut{stroke:#fff;fill:#fff;stroke-width:12}
+/* They come off, as on the page before this one (thread-parts.js): the glue stays where they were */
+.stick.live{pointer-events:none}.stick.live:has(.held){z-index:6}.stick.live>span{position:absolute;inset:7.69%}.stick.live svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.stick .grip{fill:transparent;pointer-events:all;cursor:grab;touch-action:none}.stick .held .grip{cursor:grabbing}
+.stick .pad{fill:transparent}.stick .off .pad{pointer-events:all;cursor:pointer}
+.stick .flap{filter:drop-shadow(0 1px 1.5px #14187873)}.stick .edge{fill:#fff;stroke:#fff}
+.stick .sticker{filter:drop-shadow(0 1px 1.5px #14187859)}.stick .loose .sticker{filter:drop-shadow(0 3px 4px #14187847)}.stick .held .sticker{filter:drop-shadow(0 7px 7px #1418784d)}
+.stick .glue{transition:opacity .5s}.stick .light{color:var(--cream)}
+.stick .haze{fill:currentColor;stroke:currentColor;opacity:.06}.stick .smear{fill:currentColor;stroke:currentColor;opacity:.2}.stick .glue path:not(.haze,.smear){stroke:currentColor;opacity:.55}
+
+.end{position:relative;padding:calc(clamp(130px,12vw,200px) + var(--g-endT,0px)) var(--side) calc(120px + var(--g-endB,0px));text-align:center}
+.end h2{font-size:calc(clamp(46px,5.8vw,90px)*var(--h2,1));margin-bottom:calc(32px + var(--g-endM,0px))}.end em{font-style:italic}
+.goal{position:relative;z-index:2;width:calc(var(--cw)*.5619);margin:0 auto calc(56px + var(--g-endC,0px))}.end cra-juggle{position:relative;pointer-events:none;left:calc(var(--cw)*-.4095)}.end cra-juggle.ready{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.goal.kicks cra-juggle{opacity:0}.goal cra-kick{position:absolute;left:0;top:calc(var(--cw)*.0167);width:100%;color:var(--ink);pointer-events:none}
+footer{position:relative;color:var(--on);padding:calc(56px + var(--g-footT,0px)) var(--side) calc(60px + var(--g-footB,0px));display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:36px;font:600 14px/2.1 var(--body)}
+footer nav{display:flex;flex-wrap:wrap;gap:0 26px;max-width:640px}footer a{text-decoration:none}footer a:hover{text-decoration:underline;text-underline-offset:4px}footer img{width:216px;height:auto}
+footer .support{display:inline-flex;align-items:center;gap:8px;margin:0 2px 0 0;padding:0 16px 0 13px;height:42px;border-radius:10px;background:var(--cream);color:var(--blue);font:700 17px/1 var(--display);letter-spacing:-.02em;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}footer .support:hover{text-decoration:none;scale:1.04}footer .support svg{width:19px;height:19px;fill:#ff5d74}footer .support:hover svg{animation:beat .8s ease-in-out infinite}@keyframes beat{15%{scale:1.25}30%{scale:1}45%{scale:1.18}60%{scale:1}}footer nav{align-items:center;row-gap:3px}
+.btn.dark{color:#fff}
+
+/* The first time: the title falls into place letter by letter, as in What's new, and the rest comes up out of focus */
+.fall i{display:inline-block;font-style:normal;white-space:pre;transform-origin:0 100%}.fall span span{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .fall i{animation:fall .55s calc(.15s + var(--i)*35ms) cubic-bezier(.22,.7,.3,1) backwards}
+  .look-at,.sky .line{animation:appear .9s .7s ease-out backwards}
+  .byline,.hero p,.hero .go{animation:surface 1.1s calc(.55s + var(--n,0)*90ms) cubic-bezier(.13,.86,.18,1) backwards}.hero .go{--n:1}
+}
+@keyframes fall{from{opacity:0;filter:blur(9px);transform:translateY(-16px) rotate(-9deg)}}
+@keyframes appear{from{opacity:0}} /* too big to be blurred */
+@keyframes surface{from{opacity:0;filter:blur(16px);translate:0 64px}}
+/* room for the ball to do what it does under these windows */
+@media(min-width:761px){.bit:has(.spaces){--room:260px}.bit:has(.split){--room:300px}.bit:has(.tryit){--room:260px}}
+@media(max-width:760px){
+  body{font-size:17px}.home svg{width:36px;height:36px;margin-block:1px}
+  .hero{display:block;min-height:0;--room:104px}.hero p{margin:calc(22px + var(--g-heroP,0px)) 0 calc(24px + var(--g-heroB,0px))}cra-juggle,.goal{--cw:calc(184px*var(--big,1))}.look-at{--tall-at:calc(250px*var(--hero-tall,1));margin-top:calc(var(--cw,184px)*.72 + var(--g-heroW,0px))}.look-at .pic{width:560px;max-width:none}.hero .look-at cra-juggle{right:calc(var(--side) - 6px + var(--hero-in,0px))}
+  .bit,.bit.flipped{grid-template-columns:minmax(0,1fr);gap:calc(58px + var(--g-apart,0px));--room:150px}.bit.flipped .words{order:0}.bit:has(.split){--room:240px}
+  .byline{margin-top:20px}.byline svg{width:88px;height:17px}.lock{width:52px}.plain{gap:0 16px}
+  .hero .btn{width:auto;padding:0 24px}.go{gap:18px}
+  .pane{margin-inline:-6px}.pane .pic{border-radius:calc(11px*var(--curve,1))}
+  .facts{grid-template-columns:1fr}.quotes{grid-template-columns:1fr;gap:calc(44px + var(--g-quotesR,0px))}.quotes>:nth-child(even){translate:0;text-align:right}
+  .end{padding:calc(110px + var(--g-endT,0px)) var(--side) calc(84px + var(--g-endB,0px))}.goal{margin:0 auto calc(40px + var(--g-endC,0px))}
+  /* the sidebar big, and the editor to its right, so that the colours are seen to change */
+  .app{aspect-ratio:auto;height:390px}.app>*{--u:.8px}.sheet i:nth-child(1){--x:5}.sheet i:nth-child(2){--x:250}.sheet i:nth-child(3){--x:5}.sheet i:nth-child(4){--x:240}
+  .split{height:330px}.split>*{--u:.76px}.views img{width:88%;height:62%;object-fit:cover}.views .bar svg{display:none}.views .bar{justify-content:center}
+  .tryit{--pop:.6;margin-bottom:calc(503px*var(--e) - 270px)}.tryit .ed{left:calc(100% - 355px*var(--e) - 1px);top:110px}
+  .win{aspect-ratio:auto;height:380px}.win .side{width:172px;height:641px}.win .page{left:172px;right:auto;top:-84px;width:calc(100% - 178px);height:480px;clip-path:inset(90px 0 0 round 7px);object-fit:cover;object-position:66% 0}
+  footer{padding-block:calc(28px + var(--g-footT,0px)) calc(40px + var(--g-footB,0px));gap:18px;font-size:13px;line-height:1.9}footer nav{gap:0 18px}footer img{width:156px}
+  .voices{--from:calc(92px + var(--g-voicesT,0px));--step:2}
+}
+/* The editor of the site (?edit, or on this computer): its button at the bottom on the left of the page, clear of the menu */
+#edback{right:auto!important;left:calc(var(--rail) + 24px)}.editing .toast{left:calc(var(--rail) + 24px)}
+@media(max-width:999px){.editing .frame{bottom:var(--dock-b,0px)}#edback{left:18px;bottom:max(18px,env(safe-area-inset-bottom))}}
+@media(min-width:1000px){html.editing body{margin-right:calc(var(--dock,0px) + var(--gap))}.editing .frame{right:var(--dock,0px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.line circle{display:none}}
+/* In the colours of the sidebar, as those of the app are in those of its space */
+:root.skinned .hint{--tip:color-mix(in srgb,var(--skin-flat,var(--blue)) 50%,#000)}
+/* Another icon for the sidebar (thread-tabs.js): what was there opens in a ring from the logo */
+@property --hole{syntax:"<length>";inherits:false;initial-value:0px}@property --along{syntax:"<angle>";inherits:false;initial-value:0deg}
+.wash,.wash b{position:absolute;inset:0;display:block}.wash{--cut:linear-gradient(#000 0 0) 0 0/var(--rail) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/var(--gap) 100% no-repeat,linear-gradient(#000 0 0) 0 0/100% var(--lid) no-repeat,linear-gradient(#000 0 0) 0 100%/100% var(--gap) no-repeat,radial-gradient(circle at 100% 100%,var(--c)) var(--l) var(--lid)/var(--round) var(--round) no-repeat,radial-gradient(circle at 0 100%,var(--c)) right var(--gap) top var(--lid)/var(--round) var(--round) no-repeat,radial-gradient(circle at 100% 0,var(--c)) left var(--l) bottom var(--gap)/var(--round) var(--round) no-repeat,radial-gradient(circle at 0 0,var(--c)) right var(--gap) bottom var(--gap)/var(--round) var(--round) no-repeat;-webkit-mask:var(--cut);mask:var(--cut);--c:#0000 calc(var(--round) - .5px),#000 calc(var(--round) + .5px);--l:var(--rail);--e:calc(100% - var(--gap))}
+.wash b{--ring:radial-gradient(circle at var(--x) var(--y),#0000 calc(var(--hole) - 360px),#0003 calc(var(--hole) - 270px),#0008 calc(var(--hole) - 180px),#000c calc(var(--hole) - 90px),#000 var(--hole));-webkit-mask:var(--ring);mask:var(--ring);animation:hole 1.35s cubic-bezier(.45,.05,.45,1) .18s both}@keyframes hole{to{--hole:var(--far)}}
+.washing .head :is(.tab a svg,.tab a span,.stars svg,.stars>span,.look span,.look i,.systems .sys){transition:color .26s linear var(--d,0s)}.washing .stars path{transition:fill .26s linear var(--d,0s),stroke .26s linear var(--d,0s)}.washing .tab a::before{transition:background .26s linear var(--d,0s),box-shadow .26s linear var(--d,0s)}
+.home svg.was{position:absolute;margin:0!important;pointer-events:none}
+.home svg:is(.was,.comes){--arc:conic-gradient(from 115deg,#000 calc(var(--along) - 50deg),#0000 var(--along));animation:along .72s cubic-bezier(.5,0,.3,1) both,hop .8s ease-in-out}.home svg.was{--arc:conic-gradient(from 115deg,#0000 calc(var(--along) - 50deg),#000 var(--along))}.home svg:is(.was,.comes){-webkit-mask:var(--arc);mask:var(--arc)}
+@keyframes along{from{--along:0deg}to{--along:410deg}}@keyframes hop{0%,100%{scale:1}30%{scale:.9}70%{scale:1.1}}
+/* The colour of the sidebar goes on a little over the page beside it. Screened, it only shows on the blues, of the ground and of the
+   letters: cream and white stay as they are, and the pictures lie over it. How strong and how far is set in the editor (theme.js) */
+.spill{display:none}
+@media(min-width:1000px){
+  .spill{position:fixed;z-index:0;left:var(--rail);top:0;bottom:0;width:var(--glow-far,460px);pointer-events:none;mix-blend-mode:screen;opacity:var(--glow,.5);background-image:var(--glow-own,var(--skin,none));background-position:calc(-1*var(--rail)) 0;background-size:100vw 100vh;background-repeat:no-repeat;filter:saturate(1.8) brightness(2.8);--fall:linear-gradient(90deg,#000,#000b 16%,#0007 38%,#0003 66%,#0000);-webkit-mask:var(--fall);mask:var(--fall)}.skinned .spill{display:block}
+  .skinned.pale .spill{filter:saturate(2.4) brightness(.86)}.pane,footer .support{position:relative;z-index:1}.split-on .spill,.in-pane .spill{display:none!important}
+}
+
+/* Under the last button: what it runs on, and who keeps it going, in a row that sails with the pointer (thread-parts.js) */
+.fits{max-width:44em;text-wrap:balance;margin:calc(22px + var(--g-fits,0px)) auto 0;font-size:15px;line-height:1.55}.fits a{white-space:nowrap;text-decoration-color:color-mix(in srgb,currentColor 35%,#0000);text-underline-offset:3px}.fits a:hover{color:var(--ink)}
+main .end{padding-bottom:0}
+.backers{position:relative;margin:calc(76px + var(--g-backers,0px)) calc(var(--side)*-1) 0;padding:calc(52px + var(--g-whoT,0px)) 0 max(34px,calc(56px + var(--g-endB,0px)));color:var(--crew-ink,var(--title,var(--ink)))}
+/* These two have a ground of their own, cut in the wave: a little of the blue in the cream, and a little of the coral of the heart */
+:root{--said:color-mix(in srgb,var(--blue) 15%,#fff);--crew:color-mix(in srgb,#ff7e72 24%,var(--cream))}
+:is(.ticker,.backers) .tint{position:absolute;z-index:-2;pointer-events:none}.ticker .tint{inset:0 0 -5px;background:var(--said);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 9px) no-repeat,var(--wave-down) 0 100%/17px 10px repeat-x}
+.backers .tint{inset:-5px 0 0;background:var(--crew);-webkit-mask:linear-gradient(#000 0 0) 0 100%/100% calc(100% - 9px) no-repeat,var(--wave-up) 0 0/17px 10px repeat-x;mask:linear-gradient(#000 0 0) 0 100%/100% calc(100% - 9px) no-repeat,var(--wave-up) 0 0/17px 10px repeat-x}
+.backers::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;background:var(--wave) 0 0/17px 10px repeat-x;pointer-events:none}
+.who{display:inline-block;margin-bottom:16px;font:700 17px var(--display);letter-spacing:-.01em;text-decoration:underline wavy 1.5px #0000;text-underline-offset:7px;transition:text-decoration-color .2s}.who:hover{text-decoration-color:currentColor}
+.sea{--pitch:68px;position:relative;height:92px;overflow:hidden;overscroll-behavior-x:contain;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+.sea a{position:absolute;left:0;top:20px;width:52px;height:52px;border-radius:50%;-webkit-touch-callout:none}.sea img{display:block;width:100%;height:100%;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,var(--paper));box-shadow:0 0 0 2.5px #fff,0 2px 6px 2px #14187826;transition:scale .3s cubic-bezier(.3,1.6,.5,1)}.sea a:hover img{scale:1.16}
+
+/* The heart of the support button, in the row: "you", beating (thread-parts.js). Where it was, the mark of a sticker */
+footer .support svg{overflow:visible}footer .support .left{fill:var(--blue);fill-opacity:.1;stroke:var(--blue);stroke-width:1.5;stroke-dasharray:2.6 2.2;stroke-linecap:round;stroke-opacity:.5;opacity:0}.support .gone .left{opacity:1}.support .left+path{transition:opacity .3s}.support .gone .left+path{opacity:0;transition:none}footer .support svg.gone.gone{animation:none}
+.you svg{position:absolute;left:50%;top:50%;width:72px;height:63.7px;margin:-31px -36px;overflow:visible;filter:drop-shadow(0 2px 3px #14187838)}.you .felt{fill:#f0574f;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;paint-order:stroke}.you .sewn{fill:none;stroke:#fffcec;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.you .word path{fill:#fff;stroke:#f0574f;stroke-width:5}
+.sea .you{z-index:1}.sea .you svg{animation:lands .55s cubic-bezier(.3,.6,.4,1),throb 1.25s .55s ease-in-out infinite}.you.flies{position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none;will-change:transform}
+@keyframes lands{0%{scale:1}22%{scale:1.26 .74}48%{scale:.9 1.14}72%{scale:1.06 .95}100%{scale:1}}@keyframes throb{0%,56%,100%{scale:1}14%{scale:1.15}28%{scale:1.01}42%{scale:1.1}}
+@media(prefers-reduced-motion:reduce){.sea .you svg{animation:none}}
+
+/* On a phone the download is the one for it: in the bar and under the title. And in the links at the foot every row is as far from
+   the next as the first is, which has the button in it */
+.on-phone{display:none!important}
+/* which ones are there is for the system to say (mac-arch.js), not for the width */
+[data-sys=iphone] :is(.on-phone.btn,.on-phone.also){display:inline-flex!important}[data-sys=iphone] .go>:is(.btn,.also):not(.on-phone){display:none!important}
+@media(max-width:999px){.get{display:flex;align-items:center;gap:5px}.head .get-box .with .slot,.head .get-box .slot svg,.on-phone.get svg{width:16px;height:16px}[data-sys=iphone] .on-phone.get{display:flex!important}[data-sys=iphone] .head .get-box{display:none!important}}
+/* The links at the foot make a block: every row is as wide as the others, with a star between one link and the next (thread-parts.js) */
+footer{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:34px}footer img{width:173px}@media(max-width:760px){footer{gap:26px}footer img{width:156px}} /* and the seal under it, in the middle. Where it was moved to beside the links (`stamp`) no longer counts: it is `seal` now */
+footer nav{gap:0}footer nav>a{position:relative;white-space:nowrap}footer nav>a:not(.support){line-height:42px}footer .support{margin:0}
+footer nav>a.starred::before{content:"";position:absolute;left:calc(var(--gap-l)/-2);top:50%;width:11.16px;height:11.18px;translate:-50% -50%;background:currentColor;opacity:.5;pointer-events:none;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat;--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11.16 11.18'%3E%3Cpath d='M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 0 5.63C3.10 4.99 4.94 3.11 5.53 0C6.18 3.10 8.05 4.95 11.16 5.54Z'/%3E%3C/svg%3E")}
+footer nav>.support.starred::before{background:var(--on)}

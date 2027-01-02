@@ -1,22 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="thread">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cra: the Arc replacement we’ve been waiting for</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cra: someone had to bring it back</title>
 <meta name="description" content="Cra is a free, open-source browser for Mac and iPhone, with the spaces, pinned tabs and split view Arc people love.">
-<meta name="theme-color" content="#3139fb">
-<meta property="og:title" content="Cra is the Arc replacement we’ve been waiting for.">
+<meta name="theme-color" content="#d8daeb">
+<meta property="og:title" content="Cra: someone had to bring it back">
 <meta property="og:description" content="Free, open source and private, for Mac and iPhone.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="thread.css">
+<link rel="stylesheet" href="thread-tabs.css">
+<script>if (self !== top && location.search === '?pane') document.documentElement.classList.add('in-pane');</script>
+<script src="mac-arch.js"></script>
+<script src="theme-data.js"></script>
+<script src="theme.js"></script>
+<script src="cra-juggle.js" defer></script>
 <script src="cra-kick.js" defer></script>
+<script src="chutes-data.js" defer></script>
+<script src="themes.js" defer></script>
+<script src="backers-data.js" defer></script>
+<script src="thread-tabs.js" defer></script>
+<script src="thread.js" defer></script>
+<script src="thread-parts.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="arcs" viewBox="0 0 64 64">
     <path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/>
@@ -29,65 +40,48 @@
       <g stroke-width="12"><path stroke="url(#candy-a)" d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path stroke="url(#candy-b)" d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path stroke="url(#candy-c)" d="M15 37.8A18 18 0 0 0 19.3 44.7"/><path stroke="url(#candy-d)" d="M43.08 17.82A18 18 0 0 0 29.7 14.15"/></g>
     </g>
   </symbol>
+  <!-- The official logo, as on crabrowser.app -->
+  <symbol id="mark-original" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round" style="isolation:isolate">
+      <g stroke="#fff" stroke-width="19"><use href="#arcs" width="64" height="64"/></g>
+      <g stroke-width="12" class="inks"><path d="M23 47.59A18 18 0 0 0 43.08 46.18" style="stroke:var(--logo-a,#f6c34a)"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44" style="stroke:var(--logo-c,#4fbe7e)"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63" style="stroke:var(--logo-b,#f0574f)"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11" style="stroke:var(--logo-d,#3f6df5)"/></g>
+    </g>
+  </symbol>
   <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13ZM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.18 1.15.09 2.33-.59 3.04-1.45Z"/></symbol>
+  <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.300l7.800-1.100v7.300H3zM11.900 4l9.100-1.300v8.800h-9.100zM3 12.600h7.800v7.300L3 18.800zM11.900 12.600H21v8.800L11.900 20.100z"/></symbol>
+  <symbol id="linux" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1.800c-2.700 0-4.300 2-4.300 4.800 0 2.500-.3 3.700-1.500 5.600-1.100 1.700-1.900 3.400-1.900 5.100 0 .3 0 .6.1.9-.9.5-1.700 1-1.700 1.900 0 1.300 2.300 2.200 4.600 2.200 1.300 0 2.300-.4 2.900-1h3.600c.6.6 1.600 1 2.900 1 2.300 0 4.600-.9 4.600-2.200 0-.9-.8-1.400-1.700-1.900.1-.3.1-.6.1-.9 0-1.700-.8-3.400-1.900-5.100-1.200-1.900-1.500-3.100-1.500-5.600 0-2.800-1.600-4.800-4.300-4.800zM10.300 5.700a1 1.200 0 1 0 0 2.400 1 1.200 0 0 0 0-2.400zm3.400 0a1 1.200 0 1 0 0 2.400 1 1.200 0 0 0 0-2.400zM12 8.800c-.9 0-1.900.5-1.900 1s1 1.300 1.900 1.300 1.900-.8 1.900-1.300-1-1-1.900-1zm0 3.600c-2.300 0-3.900 2.100-3.900 4.500 0 2 1.500 3.300 3.900 3.300s3.900-1.300 3.900-3.300c0-2.400-1.600-4.500-3.900-4.500z"/></symbol>
+  <filter id="leftover" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".34" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 -4.100" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+  <symbol id="phone-left" viewBox="0 0 24 24"><rect x="5.5" y="1.500" width="13" height="21" rx="3.500" fill="currentColor"/><path d="M10.5 5h3" fill="none"/></symbol>
   <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 
-<header class="top grain">
-  <div class="top-in">
-    <nav aria-label="Primary">
-      <a class="home" href="#top" aria-label="Cra home"><svg><use href="#mark"/></svg></a>
-      <div class="links" id="links">
-        <a href="whats-new.html">What’s New</a>
-        <a href="features.html">Features</a>
-        <a href="iphone.html">iPhone</a>
-        <a href="move-from-arc.html">Move from Arc</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="https://crabrowser.app/blog">Blog</a>
-      </div>
-    </nav>
-    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-    <a class="btn small" href="download.html">Download Cra for Mac</a>
-  </div>
+<svg class="line front" aria-hidden="true"><circle/></svg>
+
+<header class="head">
+  <a class="home" href="#top" aria-label="Cra home"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="19"><path d="M23 47.59A18 18 0 0 0 43.08 46.18"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11"/></g><g stroke-width="12"><path d="M23 47.59A18 18 0 0 0 43.08 46.18" stroke="#cc4aa2"/><path d="M14.04 30.74A18 18 0 0 0 24.68 48.44" stroke="#ff9a2e"/><path d="M25.26 15.31A18 18 0 0 0 14.01 32.63" stroke="#3f74f0"/><path d="M43.08 17.82A18 18 0 0 0 23.55 16.11" stroke="#16c98a"/></g></g></svg></a>
+  <nav class="links" id="links" aria-label="Primary"><div><a href="whats-new.html">What’s New</a><a href="features.html">Features</a><a href="iphone.html">iPhone</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/blog">Blog</a></div></nav>
+  <svg class="rule" viewBox="0 0 150 10" aria-hidden="true"><path d="M3 6C26 1 46 9 76 5s50-3 71 0"/></svg>
+  <a class="stars" href="https://github.com/crabrowser/cra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.600l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/></svg><span><b>2k</b> <em>on GitHub</em></span></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <div class="get-box"><a class="get" href="download.html"><span class="long">Download for Mac</span><span class="short">Download</span></a></div>
+  <a class="get on-phone" href="https://apps.apple.com/app/id6834101298" aria-label="Download Cra for iPhone"><svg aria-hidden="true"><use href="#phone"/></svg>Download</a>
 </header>
-<script>
-/* The menu starts as the last page left it; script.js settles it from there */
-try {
-  const [scrolled, drop] = JSON.parse(sessionStorage.menu), links = document.getElementById('links');
-  document.body.classList.add('arriving');
-  document.body.classList.toggle('scrolled', scrolled);
-  if (drop) { document.body.style.setProperty('--drop', drop + 'px'); links.classList.add('open'); links.closest('.top').classList.add('opened'); }
-} catch {}
-</script>
+<div class="frame" aria-hidden="true"></div>
 
-<main id="main">
-<section class="hero grain">
-  <h1><span><span class="q open" aria-hidden="true">“</span><span class="say">Cra is the Arc replacement we’ve been waiting for.</span><span class="q close" aria-hidden="true">”</span></span></h1>
-  <p class="byline"><button type="button" aria-label="Arc users: show another quote"><svg viewBox="0 0 515.7 100" aria-hidden="true"><path fill="currentColor" d="M30.2 80.8H63.1L65.1 88C65.3 89.2 65.6 90.2 65.6 91C65.6 92.7 64.8 94.2 63.7 96.1H93.3C90.9 92.7 89.4 90.2 88.9 88.9L57.7 3.1H35.8C36 3.9 36.1 4.6 36.1 5.3C36.1 5.8 36 6.6 35.6 7.6L4.4 88.9C3.7 90.5 2.3 92.9 0 96.1H29.6C28.5 94.1 27.7 92.5 27.7 90.9C27.7 89.9 27.8 89 28.1 88ZM37.8 60.7 47.2 29.4 56.7 60.7ZM102.1 91.2V59.7C118.6 64.6 127.1 75.1 127.1 90.9C127.1 92.8 126.7 94.3 125.4 96.1H154.8C149.7 92 150.4 83.2 146.3 72.6C141.9 61.1 136.1 54.4 125.9 51.4C133.5 46.8 136.7 39.9 136.7 29.8C136.7 14 124.6 0.6 104.6 0.6C97.4 0.6 91.4 2.7 86.7 2.7C84.7 2.7 82.7 2.2 80.7 1.4V91.2C80.7 92.5 79.6 94.7 77.6 96.1H105C103 94.7 102.1 92.5 102.1 91.2ZM102.1 41.1V20.9C103.9 20.6 105.2 20.5 105.9 20.5C112.1 20.5 116.4 25.1 116.4 30.5C116.4 36.5 111.6 41.2 103.9 41.2C103.2 41.2 102.7 41.1 102.1 41.1ZM193.7 98.7V68.6C187.5 74.4 181.8 76.8 173.8 76.8C157.1 76.8 145.4 65.3 145.4 49.5C145.4 34 157.5 22.3 173.2 22.3C181.1 22.3 187 25.4 193.7 31.4V0.5C191.1 1.4 189 1.7 187.4 1.7C184.1 1.7 178.9 0.6 171.8 0.6C160.2 0.6 150.3 3.7 141.8 10.4C129.4 20.2 122.8 33.6 122.8 49.6C122.8 77.4 144.3 98.6 172.6 98.6C179.5 98.6 184.7 97.3 187.8 97.3C189.7 97.3 191.5 97.6 193.7 98.7ZM232.7 3.1H205.2C207 4.9 208.1 6.2 208.1 8.2V61.6C208.1 85.1 220.7 98.6 241.5 98.6C262.9 98.6 274.7 85.2 274.7 59.1V8.2C274.7 6.3 275.8 5 277.7 3.1H250.1C252.1 4.9 253.1 6.2 253.1 8.2V60.2C253.1 71.3 250.8 76.7 241.1 76.7C233 76.7 229.8 71.9 229.8 61.6V8.2C229.8 6.2 230.9 4.9 232.7 3.1ZM276.9 100C279.5 98.3 281.4 97.9 283.9 97.9C288.4 97.9 292.9 98.6 297 98.6C316.9 98.6 329.5 84.9 329.5 67.3C329.5 57 324.9 48.8 315.6 41C306.6 33.1 299.4 30.5 299.4 25.4C299.4 22.2 302.1 20 306.1 20C309.7 20 313.8 22.3 318.9 26.4V0C316.6 1.2 314.9 1.5 312.9 1.5C309.5 1.5 305.9 0.6 302.2 0.6C287.8 0.6 276.5 11.2 276.5 24.9C276.5 37.5 283.4 44.1 295 51.8C302.4 56.8 307.5 60.4 307.5 67.1C307.5 73.8 302.2 78.4 295.4 78.4C288.7 78.4 283.4 74.9 276.9 67.7ZM384 96.1V72.7C382.6 74.6 381.1 75.6 379.1 75.6H353V59.8H369.5C371.3 59.8 373.1 60.8 374.4 62.8V36.3C372.9 38.3 371.4 39.3 369.5 39.3H353V23.8H379.1C381.1 23.8 382.6 24.9 384 26.8V3.1H328.4C330.3 4.9 331.3 6.2 331.3 8.2V91.2C331.3 93.2 330.3 94.7 328.4 96.1ZM409.5 91.2V59.7C426 64.6 434.5 75.1 434.5 90.9C434.5 92.8 434.1 94.3 432.9 96.1H462.2C457.2 92 457.9 83.2 453.7 72.6C449.4 61.1 443.6 54.4 433.4 51.4C441 46.8 444.2 39.9 444.2 29.8C444.2 14 432.1 0.6 412.1 0.6C404.9 0.6 398.8 2.7 394.2 2.7C392.1 2.7 390.2 2.2 388.1 1.4V91.2C388.1 92.5 387.1 94.7 385.1 96.1H412.5C410.4 94.7 409.5 92.5 409.5 91.2ZM409.5 41.1V20.9C411.3 20.6 412.6 20.5 413.4 20.5C419.6 20.5 423.8 25.1 423.8 30.5C423.8 36.5 419.1 41.2 411.3 41.2C410.7 41.2 410.2 41.1 409.5 41.1ZM463.1 100C465.7 98.3 467.7 97.9 470.1 97.9C474.6 97.9 479.1 98.6 483.2 98.6C503.1 98.6 515.7 84.9 515.7 67.3C515.7 57 511.1 48.8 501.8 41C492.8 33.1 485.6 30.5 485.6 25.4C485.6 22.2 488.3 20 492.3 20C495.9 20 500 22.3 505.2 26.4V0C502.8 1.2 501.2 1.5 499.1 1.5C495.7 1.5 492.1 0.6 488.4 0.6C474 0.6 462.8 11.2 462.8 24.9C462.8 37.5 469.6 44.1 481.2 51.8C488.7 56.8 493.7 60.4 493.7 67.1C493.7 73.8 488.4 78.4 481.6 78.4C474.9 78.4 469.6 74.9 463.1 67.7Z"/></svg></button></p>
-  <p class="heard" aria-live="polite"></p>
-  <div class="cta">
-    <a class="btn" href="download.html"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
-    <a class="btn dark" href="https://apps.apple.com/app/id6834101298"><svg><use href="#phone"/></svg>Download Cra for iPhone</a>
-    <div class="stamp" role="img" aria-label="Now available on iPhone">
-      <svg class="peels" viewBox="0 0 160 130" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-tilt="12">
-        <defs><clipPath id="kept0s"><rect x="-400" y="-300" width="400" height="600" transform="translate(300 65)"/></clipPath>
-          <linearGradient id="back0s" gradientUnits="userSpaceOnUse"><stop stop-color="#8f95f5"/><stop offset=".25" stop-color="#e9eaff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#d5d8ff"/></linearGradient></defs>
-        <g transform="rotate(12 80 65)"><g clip-path="url(#kept0s)">
-        <defs><path id="up" d="M22 65a58 42 0 0 1 116 0"/><path id="down" d="M13 65a67 51 0 0 0 134 0"/></defs>
-        <ellipse cx="80" cy="65" rx="77" ry="61" fill="#3139fb" stroke="#fffcec" stroke-width="1.500"/>
-        <g fill="#fffcec" font-family="Space Mono,monospace" font-size="12" letter-spacing="1.500" text-anchor="middle"><text><textPath href="#up" startOffset="50%">NOW AVAILABLE</textPath></text><text><textPath href="#down" startOffset="50%">ON IPHONE</textPath></text></g>
-        <g transform="rotate(10 80 65)" fill="none" stroke="#fffcec" stroke-width="1.500" stroke-linecap="round"><rect x="65" y="40" width="29" height="51" rx="6" fill="#3139fb"/><path d="M76 45h7M74 86h11"/><g transform="translate(69.500 55.500) scale(.32)" stroke-width="7"><use href="#arcs" width="64" height="64"/></g><path d="M60 52l-7-4M58 62h-8M60 72l-7 4"/></g>
-        <path fill="#fffcec" opacity=".5" d="M18.2 54.2Q18.9 57.7 22.4 58.4Q18.9 59.1 18.2 62.6Q17.5 59.1 14 58.4Q17.5 57.7 18.2 54.2ZM21.2 69.2Q21.9 72.7 25.4 73.4Q21.9 74.1 21.2 77.6Q20.5 74.1 17 73.4Q20.5 72.7 21.2 69.2ZM29.4 81.6Q30.1 85.1 33.6 85.8Q30.1 86.5 29.4 90Q28.7 86.5 25.2 85.8Q28.7 85.1 29.4 81.6ZM140.2 54.2Q140.9 57.7 144.4 58.4Q140.9 59.1 140.2 62.6Q139.5 59.1 136 58.4Q139.5 57.7 140.2 54.2ZM137.2 69.2Q137.9 72.7 141.4 73.4Q137.9 74.1 137.2 77.6Q136.5 74.1 133 73.4Q136.5 72.7 137.2 69.2ZM130.4 81.6Q131.1 85.1 134.6 85.8Q131.1 86.5 130.4 90Q129.7 86.5 126.2 85.8Q129.7 85.1 130.4 81.6Z"/>
-        </g><g class="flap" style="display:none"><g clip-path="url(#kept0s)"><ellipse cx="80" cy="65" rx="77.75" ry="61.75" class="back" fill="url(#back0s)"/></g></g><ellipse cx="80" cy="65" rx="77.75" ry="61.75" class="grip"/></g>
-      </svg>
-    </div>
+<main id="top">
+<svg class="line" aria-hidden="true"><path/><circle/></svg>
+<section class="hero">
+  <div class="sky grain" aria-hidden="true"><svg class="line"><path/><circle/></svg></div>
+  <div>
+    <h1><span><span class="q open" aria-hidden="true">“</span><span class="say">Someone had to bring it back.</span><span class="q close" aria-hidden="true">”</span></span></h1>
+    <div class="byline"><button type="button" aria-label="Arc users: show what they say"><svg viewBox="0 0 515.7 100" aria-hidden="true"><path fill="currentColor" d="M30.2 80.8H63.1L65.1 88C65.3 89.2 65.6 90.2 65.6 91C65.6 92.7 64.8 94.2 63.7 96.1H93.3C90.9 92.7 89.4 90.2 88.9 88.9L57.7 3.1H35.8C36 3.9 36.1 4.6 36.1 5.3C36.1 5.8 36 6.6 35.6 7.6L4.4 88.9C3.7 90.5 2.3 92.9 0 96.1H29.6C28.5 94.1 27.7 92.5 27.7 90.9C27.7 89.9 27.8 89 28.1 88ZM37.8 60.7 47.2 29.4 56.7 60.7ZM102.1 91.2V59.7C118.6 64.6 127.1 75.1 127.1 90.9C127.1 92.8 126.7 94.3 125.4 96.1H154.8C149.7 92 150.4 83.2 146.3 72.6C141.9 61.1 136.1 54.4 125.9 51.4C133.5 46.8 136.7 39.9 136.7 29.8C136.7 14 124.6 0.6 104.6 0.6C97.4 0.6 91.4 2.7 86.7 2.7C84.7 2.7 82.7 2.2 80.7 1.4V91.2C80.7 92.5 79.6 94.7 77.6 96.1H105C103 94.7 102.1 92.5 102.1 91.2ZM102.1 41.1V20.9C103.9 20.6 105.2 20.5 105.9 20.5C112.1 20.5 116.4 25.1 116.4 30.5C116.4 36.5 111.6 41.2 103.9 41.2C103.2 41.2 102.7 41.1 102.1 41.1ZM193.7 98.7V68.6C187.5 74.4 181.8 76.8 173.8 76.8C157.1 76.8 145.4 65.3 145.4 49.5C145.4 34 157.5 22.3 173.2 22.3C181.1 22.3 187 25.4 193.7 31.4V0.5C191.1 1.4 189 1.7 187.4 1.7C184.1 1.7 178.9 0.6 171.8 0.6C160.2 0.6 150.3 3.7 141.8 10.4C129.4 20.2 122.8 33.6 122.8 49.6C122.8 77.4 144.3 98.6 172.6 98.6C179.5 98.6 184.7 97.3 187.8 97.3C189.7 97.3 191.5 97.6 193.7 98.7ZM232.7 3.1H205.2C207 4.9 208.1 6.2 208.1 8.2V61.6C208.1 85.1 220.7 98.6 241.5 98.6C262.9 98.6 274.7 85.2 274.7 59.1V8.2C274.7 6.3 275.8 5 277.7 3.1H250.1C252.1 4.9 253.1 6.2 253.1 8.2V60.2C253.1 71.3 250.8 76.7 241.1 76.7C233 76.7 229.8 71.9 229.8 61.6V8.2C229.8 6.2 230.9 4.9 232.7 3.1ZM276.9 100C279.5 98.3 281.4 97.9 283.9 97.9C288.4 97.9 292.9 98.6 297 98.6C316.9 98.6 329.5 84.9 329.5 67.3C329.5 57 324.9 48.8 315.6 41C306.6 33.1 299.4 30.5 299.4 25.4C299.4 22.2 302.1 20 306.1 20C309.7 20 313.8 22.3 318.9 26.4V0C316.6 1.2 314.9 1.5 312.9 1.5C309.5 1.5 305.9 0.6 302.2 0.6C287.8 0.6 276.5 11.2 276.5 24.9C276.5 37.5 283.4 44.1 295 51.8C302.4 56.8 307.5 60.4 307.5 67.1C307.5 73.8 302.2 78.4 295.4 78.4C288.7 78.4 283.4 74.9 276.9 67.7ZM384 96.1V72.7C382.6 74.6 381.1 75.6 379.1 75.6H353V59.8H369.5C371.3 59.8 373.1 60.8 374.4 62.8V36.3C372.9 38.3 371.4 39.3 369.5 39.3H353V23.8H379.1C381.1 23.8 382.6 24.9 384 26.8V3.1H328.4C330.3 4.9 331.3 6.2 331.3 8.2V91.2C331.3 93.2 330.3 94.7 328.4 96.1ZM409.5 91.2V59.7C426 64.6 434.5 75.1 434.5 90.9C434.5 92.8 434.1 94.3 432.9 96.1H462.2C457.2 92 457.9 83.2 453.7 72.6C449.4 61.1 443.6 54.4 433.4 51.4C441 46.8 444.2 39.9 444.2 29.8C444.2 14 432.1 0.6 412.1 0.6C404.9 0.6 398.8 2.7 394.2 2.7C392.1 2.7 390.2 2.2 388.1 1.4V91.2C388.1 92.5 387.1 94.7 385.1 96.1H412.5C410.4 94.7 409.5 92.5 409.5 91.2ZM409.5 41.1V20.9C411.3 20.6 412.6 20.5 413.4 20.5C419.6 20.5 423.8 25.1 423.8 30.5C423.8 36.5 419.1 41.2 411.3 41.2C410.7 41.2 410.2 41.1 409.5 41.1ZM463.1 100C465.7 98.3 467.7 97.9 470.1 97.9C474.6 97.9 479.1 98.6 483.2 98.6C503.1 98.6 515.7 84.9 515.7 67.3C515.7 57 511.1 48.8 501.8 41C492.8 33.1 485.6 30.5 485.6 25.4C485.6 22.2 488.3 20 492.3 20C495.9 20 500 22.3 505.2 26.4V0C502.8 1.2 501.2 1.5 499.1 1.5C495.7 1.5 492.1 0.6 488.4 0.6C474 0.6 462.8 11.2 462.8 24.9C462.8 37.5 469.6 44.1 481.2 51.8C488.7 56.8 493.7 60.4 493.7 67.1C493.7 73.8 488.4 78.4 481.6 78.4C474.9 78.4 469.6 74.9 463.1 67.7Z"/></svg></button></div><span class="heard sr" aria-live="polite"></span>
+    <p><u>Cra is a free, open-source browser</u> for Mac and iPhone, with the <b>spaces</b>, <b>pinned tabs</b> and <b>split view</b> Arc people love.</p>
+    <div class="go"><a class="btn" href="download.html"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</a><a class="btn on-phone" href="https://apps.apple.com/app/id6834101298"><svg aria-hidden="true"><use href="#phone"/></svg>Download Cra for iPhone</a><span class="soon-seal"></span><a class="also" href="https://apps.apple.com/app/id6834101298">or for iPhone</a><a class="also on-phone" href="download.html">or for Mac</a></div>
   </div>
-
-  <div class="stage hero-stage"><div class="crop" data-crop="hero"><img class="shot" src="assets/shots/hero.webp" width="2400" height="1481" alt="Cra on a Mac: a coral sidebar with a few tabs and folders beside a wall of flower photos" fetchpriority="high"></div></div>
-  <a class="more" href="#features">MORE<br>DETAILS<svg class="ripple down" data-ripple="down 89" width="20" height="92" viewBox="0 0 20 92" aria-hidden="true"><path d="M13.1 1.0L12.8 2.5L12.1 4.0L11.0 5.5L9.8 6.9L8.6 8.4L7.6 9.9L7.0 11.4L6.9 12.9L7.4 14.3L8.2 15.8L9.4 17.3L10.7 18.8L11.8 20.3L12.7 21.8L13.1 23.2L13.0 24.7L12.4 26.2L11.4 27.7L10.2 29.2L8.9 30.7L7.8 32.1L7.1 33.6L6.9 35.1L7.2 36.6L7.9 38.1L9.0 39.6L10.3 41.0L11.5 42.5L12.4 44.0L13.0 45.5L13.1 47.0L12.6 48.5L11.7 50.0L10.5 51.4L9.3 52.9L8.1 54.4L7.3 55.9L6.9 57.4L7.0 58.9L7.7 60.3L8.7 61.8L9.9 63.3L11.0 64.8L11.7 66.3L12.1 67.8L12.1 69.2L11.8 70.7L11.2 72.2L10.5 73.7L9.8 75.2L9.3 76.7L9.0 78.1L9.0 79.6L9.1 81.1L9.4 82.6L9.7 84.1L9.9 85.5L10.1 87.0L10.1 88.5L10.0 90.0"/><path d="M2.1 82.1L10 90l7.9-7.9"/></svg></a>
+  <div class="look-at"><cra-juggle mode="drop" aria-hidden="true"></cra-juggle><div><img class="pic" src="assets/shots/hero.webp" width="2400" height="1482" alt="Cra on a Mac: a coral sidebar with a few tabs and folders beside a wall of flower photos" fetchpriority="high"></div></div>
 </section>
 
-<section class="ticker" aria-label="What people say about Cra">
+<div class="ticker" role="region" aria-label="What people say about Cra"><i class="tint"></i>
   <div class="rail"><div class="track">
     <ul>
       <li><a href="https://blog.master.dev/browsers-to-try-if-youre-being-forced-off-arc/" target="_blank" rel="noopener">“easily the most direct Arc clone of them all” <cite>Chris Coyier</cite></a><svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
@@ -97,46 +91,31 @@ try {
       <li><a href="https://www.reddit.com/r/ArcBrowser/comments/1l0qf8c/comment/19scbuv2iwu9t/" target="_blank" rel="noopener">“Cra is the only one that has Little Arc figured out.” <cite>r/ArcBrowser</cite></a><svg class="star" viewBox="0 0 11.16 11.18" aria-hidden="true"><path fill="currentColor" d="M11.16 5.54C8.07 6.19 6.23 8.07 5.64 11.18C4.99 8.07 3.11 6.22 -0.00 5.63C3.10 4.99 4.94 3.11 5.53 0.00C6.18 3.10 8.05 4.95 11.16 5.54Z"/></svg></li>
     </ul>
   </div></div>
+</div>
+
+<section class="bit">
+  <div class="words"><h2>Moving out of Arc? Pack nothing.</h2><p>Your <b>spaces</b>, <b>pinned tabs</b>, <b>folders</b> and <b>favorites</b> move over in one go. Pick what to keep and carry on where you left off.</p></div>
+  <div class="pane"><button class="pic import" type="button" aria-pressed="false" aria-label="Cra’s welcome, “Bring your internet with you”: Arc, Chrome and Firefox to import from. Pick Arc"><img src="assets/shots/import-card.webp" width="1852" height="1084" loading="lazy" alt=""><span class="arc"><svg viewBox="0 0 549 164" aria-hidden="true"><circle class="bg" cx="56" cy="82" r="22"/><circle class="o" cx="56" cy="82" r="16.500"/><circle class="dot" cx="56" cy="82" r="12.500"/></svg></span><svg class="next" viewBox="0 0 1852 1084" aria-hidden="true"><rect class="veil" x="92" y="850" width="500" height="84" rx="15"/></svg></button></div>
 </section>
 
-<section class="feature" id="features">
-  <h2>Bring your whole Arc with you.</h2>
-  <p>Your <b>spaces</b>, <b>pinned tabs</b>, <b>folders</b> and <b>favorites</b> move over in one go. Pick what to keep and carry on where you left off.</p>
-  <div class="stage"><div class="crop" data-crop="import"><img class="shot full" src="assets/shots/welcome-import.webp" width="2560" height="1600" loading="lazy" alt="Cra’s welcome, “Bring your internet with you”: Arc, Chrome and Firefox to import from, with a note that importing from Arc still works"></div></div>
+<section class="bit flipped">
+  <div class="words"><h2>Space for the different sides of you.</h2><p>Work, side projects, weekend plans. Every <b>space</b> has its own <b>favorites</b>, <b>pinned tabs</b> and <b>colour</b>.</p></div>
+  <div class="pane" style="--r:0deg"><button class="win pic app spaces" type="button" aria-label="Next space"><span class="sr" role="status"></span><span class="tint"></span><span class="rail"><i></i><i></i><i></i><i></i></span><span class="lights"></span><span class="sheet"><i></i><i></i><i></i><i></i></span></button></div>
 </section>
 
-<section class="feature">
-  <h2>Space for the different sides of you.</h2>
-  <p>Work, side projects, weekend plans. Every <b>space</b> has its own <b>favorites</b>, <b>pinned tabs</b> and <b>colour</b>.</p>
-  <div class="stage stack">
-    <div class="crop" data-crop="weekend"><img class="shot" src="assets/shots/weekend.webp" width="2400" height="1481" loading="lazy" alt="A green space called Weekend, open on photos of mountain lakes"></div>
-    <div class="crop" data-crop="personal"><img class="shot" src="assets/shots/personal.webp" width="2400" height="1481" loading="lazy" alt="A lilac space called Personal, open on Van Gogh’s Irises"></div>
-  </div>
+<section class="bit">
+  <div class="words"><h2>Your perfect setup.</h2><p>Put up to four tabs side by side with <b>Split View</b>, and clear the clutter off any site with <b>Boosts</b>.</p></div>
+  <div class="pane" style="--r:0deg"><button class="win pic app split" type="button" aria-label="Hokusai’s Great Wave in one tab, and Monet’s water lilies beside it in Cra’s Split View: open or close the second one"><span class="tint"></span><span class="rail"><i></i></span><span class="tabs"><span><i></i><b>The Great Wave</b></span><span><i></i><b>Water lilies</b></span></span><span class="views"><span><span class="bar"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M5 2 1.500 6 5 10M1.500 6H10M29 2l3.500 4L29 10M32.500 6H24"/></svg><b>metmuseum.org</b><svg class="x" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></span><img src="assets/shots/split-wave.jpg" width="842" height="567" alt="" loading="lazy"></span><span><span class="bar"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M5 2 1.500 6 5 10M1.500 6H10M29 2l3.500 4L29 10M32.500 6H24"/></svg><b>metmuseum.org</b><svg class="x" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></span><img src="assets/shots/split-lilies.jpg" width="768" height="966" alt="" loading="lazy"></span></span></button></div>
 </section>
 
-<section class="feature">
-  <h2>Your perfect setup.</h2>
-  <p>Put up to four tabs side by side with <b>Split View</b>, and clear the clutter off any site with <b>Boosts</b>.</p>
-  <div class="stage"><div class="crop" data-crop="split"><img class="shot" src="assets/shots/split.webp" width="2400" height="1481" loading="lazy" alt="Hokusai’s Great Wave and Monet’s water lilies side by side in Cra’s Split View"></div></div>
+<section class="bit flipped">
+  <div class="words"><h2>Your browser, your way.</h2><p>Find the perfect look for every space with <b>Themes</b>. Pick a colour, blend in a few more, add some grain. Go ahead, this one’s live.</p></div>
+  <div class="pane theme" style="--r:0deg"><div class="tryit" data-quiet><div class="win pic" role="img" aria-label="Cra open on Van Gogh’s Wheat Field with Cypresses, its window in the theme picked on it"><div class="paint"><i></i></div><img class="side light" src="assets/shots/theme-light.webp" alt="" loading="lazy"><img class="side dark" src="assets/shots/theme-dark.webp" alt="" loading="lazy"><img class="page" src="assets/shots/theme-page.webp" alt="" loading="lazy"></div></div></div>
 </section>
 
-<section class="feature" id="themes">
-  <h2>Your browser, your way.</h2>
-  <p>Find the perfect look for every space with <b>Themes</b>. Pick a colour, blend in a few more, add some grain. Go ahead, this one’s live.</p>
-  <div class="stage tryit">
-    <div class="crop" data-crop="themes"><div class="win" role="img" aria-label="Cra open on Van Gogh’s Wheat Field with Cypresses, its window in the theme picked beside it">
-      <div class="paint"><i></i></div>
-      <img class="side light" src="assets/shots/theme-light.webp" width="464" height="1728" alt="" loading="lazy">
-      <img class="side dark" src="assets/shots/theme-dark.webp" width="464" height="1728" alt="" loading="lazy">
-      <img class="page" src="assets/shots/theme-page.webp" width="2002" height="1481" alt="" loading="lazy">
-    </div></div>
-  </div>
-</section>
-
-<section class="feature privacy" id="privacy">
-  <h2>We can’t lock you out. <br>You never logged in.</h2>
-  <p>Cra has no account and no ads. It never sees the sites you visit, and usage stats stay off unless you turn them on.</p>
-  <div class="stage"><div class="crop" data-crop="privacy"><img class="shot full" src="assets/shots/welcome-no-account.webp" width="2560" height="1600" loading="lazy" alt="Cra’s welcome, “No account. Just a browser.”: everything stays on this Mac, no ads or trackers, free and open source"></div></div>
+<section class="plain grain">
+  <svg class="lock" viewBox="0 0 24 24" role="button" tabindex="0" aria-label="A padlock that will not stay locked: play again"><rect class="all" x="1" y="0" width="22" height="24"/><g class="whole"><path class="shackle" d="M7.600 10.800V7.400a4.400 4.400 0 0 1 8.600-1.300"/><g class="head-of"><rect class="soft" x="3.600" y="10.800" width="16.800" height="11" rx="4.200"/><path class="brows fine" d="M7.900 13l2.700 1.300M16.100 13l-2.700 1.300"/><path class="eyes" d="M9.500 15.300v.01M14.500 15.300v.01"/><path class="glad fine" d="M8.500 15.600q1-1.500 2 0M13.500 15.600q1-1.500 2 0"/><path class="mouth fine" d="M10.300 17.900c1 .9 2.400.9 3.400 0"/></g></g></svg>
+  <h2>We can’t lock you out. You never logged in.</h2>
   <ul class="facts">
     <li><b>Blocks ads and trackers</b>More than 22,000 known domains, stopped by a blocker that’s built in.</li>
     <li><b>Stays on your Mac</b>Spaces, tabs and archive are plain files you can read, back up or delete.</li>
@@ -144,36 +123,28 @@ try {
   </ul>
 </section>
 
-<section class="love" id="love">
-  <div class="signs" aria-hidden="true">
-    <svg viewBox="-2 -2 44 44"><path d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M21.8 17.6l-0.4 4" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M27.3 19l-0.3 3.6" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M9 21.6c2.2 -1.2 4.2 -0.8 6.4 -0.2l11.4 2.6c4 1.2 2.8 6.4 -1.2 5.8l-8.2 -1.4" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg>
-    <svg viewBox="-2 -2 44 44"><path d="M20 35C8 26 4 20 4 14c0-9 12-11 16-3 4-8 16-6 16 3 0 6-4 12-16 21z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 35C8 26 4 20 4 14c0-9 12-11 16-3 4-8 16-6 16 3 0 6-4 12-16 21z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M20 27c-6-5-8-8-8-11 0-4 6-5 8 0 2-5 8-4 8 0 0 3-2 6-8 11z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg>
-    <svg viewBox="-2 -2 44 44"><path d="M30.589 6.446A17.2 17.2 0 1 0 30.589 33.554A5.3 5.3 0 0 0 24.063 25.201A6.6000000000000005 6.6000000000000005 0 1 1 24.063 14.799A5.3 5.3 0 0 0 30.589 6.446z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.589 6.446A17.2 17.2 0 1 0 30.589 33.554A5.3 5.3 0 0 0 24.063 25.201A6.6000000000000005 6.6000000000000005 0 1 1 24.063 14.799A5.3 5.3 0 0 0 30.589 6.446z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M27.326 10.623A11.9 11.9 0 1 0 27.326 29.377" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg>
-  </div>
-  <div class="quotes">
-    <blockquote><p>I’ve tried over a dozen Arc-like browsers, and Cra is the best.</p><a href="https://x.com/YinerIsCurious/status/2120222023167431041" target="_blank" rel="noopener">@YinerIsCurious</a></blockquote>
-    <blockquote><p>Cra feels like Arc, but better!</p><a href="https://byearc.com/award/cra" target="_blank" rel="noopener">Tiago Ferreira</a></blockquote>
-    <blockquote><p>Cra is definitely the best Arc clone. I’ve tried them all.</p><a href="https://x.com/samfriedmaan/status/2122801683164189085" target="_blank" rel="noopener">@samfriedmaan</a></blockquote>
-    <blockquote><p>…for me this one looks just like Arc on iOS.</p><a href="https://x.com/HristoTomovBG/status/2121691533908877554" target="_blank" rel="noopener">@HristoTomovBG</a></blockquote>
-  </div>
+<section class="voices" id="love" aria-label="What people say">
+  <div class="quotes"><blockquote><p>I’ve tried over a dozen Arc-like browsers, and Cra is the best.</p><a href="https://x.com/YinerIsCurious/status/2120222023167431041" target="_blank" rel="noopener">@YinerIsCurious</a></blockquote><blockquote><p>Cra feels like Arc, but better!</p><a href="https://byearc.com/award/cra" target="_blank" rel="noopener">Tiago Ferreira</a></blockquote><blockquote><p>Cra is definitely the best Arc clone. I’ve tried them all.</p><a href="https://x.com/samfriedmaan/status/2122801683164189085" target="_blank" rel="noopener">@samfriedmaan</a></blockquote><blockquote><p>…for me this one looks just like Arc on iOS.</p><a href="https://x.com/HristoTomovBG/status/2121691533908877554" target="_blank" rel="noopener">@HristoTomovBG</a></blockquote></div>
+  <span class="stick" style="--c:#3139fb;--t:-12deg" aria-hidden="true"><svg viewBox="-6 -6 52 52"><path class="cut" d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z"    stroke-linejoin="round" stroke-linecap="round"/><path d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 21.6l-3 -13.8c-1 -4 4.4 -5.6 5.8 -1.8l3.6 11 2.4 -11.8c0.9 -3.8 6.4 -2.9 5.8 1.1l-1.8 11.3c1 -2.2 5.2 -2 5.5 1.4 1.9 -1.8 5.5 -0.2 5.3 3l-0.4 5.6c-0.6 6 -5.2 10 -11.8 10 -8 0 -13 -4.6 -13 -11 0 -2 0.4 -3.6 1.6 -5Z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M21.8 17.6l-0.4 4" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M27.3 19l-0.3 3.6" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M9 21.6c2.2 -1.2 4.2 -0.8 6.4 -0.2l11.4 2.6c4 1.2 2.8 6.4 -1.2 5.8l-8.2 -1.4" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg></span>
+  <span class="stick" style="--c:#ff7e72;--t:9deg" aria-hidden="true"><svg viewBox="-6 -6 52 52"><path class="cut" d="M20 35C8 26 4 20 4 14c0-9 12-11 16-3 4-8 16-6 16 3 0 6-4 12-16 21z"    stroke-linejoin="round" stroke-linecap="round"/><path d="M20 35C8 26 4 20 4 14c0-9 12-11 16-3 4-8 16-6 16 3 0 6-4 12-16 21z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.877 34.337c-.287 0.219 -.58 0.441 -.878 0.663c-.297 -.223 -.59 -.444 -.878 -.663" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M17.253 32.881c-9.872 -7.848 -13.253 -13.365 -13.253 -18.881c0 -8.194 9.946 -10.856 14.747 -5.23" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.172 2.369"/><path d="M19.454 9.719c0.195 0.3 0.378 0.618 0.545 0.955c0.168 -.337 0.35 -.654 0.545 -.955" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M22.081 7.924c5.027 -4.473 13.918 -1.671 13.918 6.077c0 5.687 -3.593 11.373 -14.185 19.614" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.172 2.369"/><path d="M20.84 27.282c-.271 0.232 -.551 0.468 -.84 0.71c-.289 -.241 -.57 -.478 -.84 -.71" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M17.513 25.824c-4.08 -3.753 -5.513 -6.292 -5.513 -8.832c0 -3.39 4.309 -4.931 6.841 -2.279" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.016 2.2"/><path d="M19.509 15.584c0.182 0.295 0.347 0.622 0.491 0.983c0.144 -.36 0.309 -.688 0.491 -.983" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M22.006 14.015c2.54 -1.611 5.994 -.058 5.994 2.977c0 2.702 -1.623 5.405 -6.329 9.568" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.016 2.2"/></svg></span>
+  <span class="stick" style="--c:#3139fb;--t:-6deg" aria-hidden="true"><svg viewBox="-6 -6 52 52"><path class="cut" d="M30.589 6.446A17.2 17.2 0 1 0 30.589 33.554A5.3 5.3 0 0 0 24.063 25.201A6.6000000000000005 6.6000000000000005 0 1 1 24.063 14.799A5.3 5.3 0 0 0 30.589 6.446z"    stroke-linejoin="round" stroke-linecap="round"/><path d="M30.589 6.446A17.2 17.2 0 1 0 30.589 33.554A5.3 5.3 0 0 0 24.063 25.201A6.6000000000000005 6.6000000000000005 0 1 1 24.063 14.799A5.3 5.3 0 0 0 30.589 6.446z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.589 6.446A17.2 17.2 0 1 0 30.589 33.554A5.3 5.3 0 0 0 24.063 25.201A6.6000000000000005 6.6000000000000005 0 1 1 24.063 14.799A5.3 5.3 0 0 0 30.589 6.446z" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/><path d="M27.326 10.623A11.9 11.9 0 1 0 27.326 29.377" fill="none" stroke="#fffcec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg></span>
+</section>
+
+<section class="end">
+  <div class="goal"><cra-juggle mode="catch" aria-hidden="true"></cra-juggle><cra-kick look="outline" aria-hidden="true" hidden></cra-kick></div>
+  <h2>Make <em>yourself</em> at home again.</h2>
+  <div class="get-box"><a class="btn dark" href="download.html"><span class="long">Download Cra for Mac</span></a></div>
+  <p class="fits">Available on macOS 14 and later, for <a href="https://github.com/crabrowser/cra/releases/latest/download/Cra.dmg">Apple silicon</a> and <a href="https://github.com/crabrowser/cra/releases/latest/download/Cra-Intel.dmg">Intel Macs</a>. Free and open source.</p>
+  <div class="backers" role="group" aria-label="The people keeping Cra going"><i class="tint"></i><a class="who" href="https://crabrowser.app/support">The people keeping Cra going</a><div class="sea"></div></div>
 </section>
 </main>
 
 <footer class="grain">
-  <div class="final">
-    <h2>Make <em>yourself</em> at home again</h2>
-    <a class="btn" href="download.html"><svg><use href="#apple"/></svg>Download Cra for Mac</a>
-  </div>
-  <div class="foot">
-    <button class="fmark" type="button" aria-label="Play the Cra animation"><cra-kick look="outline"></cra-kick></button>
-    <nav aria-label="Product"><h3>Product</h3>
-      <a href="download.html">Download</a><a href="iphone.html">Cra for iPhone</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a></nav>
-    <nav aria-label="Resources"><h3>Resources</h3>
-      <a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a></nav>
-    <nav aria-label="Project"><h3>Project</h3>
-      <a href="https://crabrowser.app/support">Support Cra</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
-    <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
-  </div>
+  <nav aria-label="More"><a class="support" href="https://crabrowser.app/support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5.500 16.200 2.500 12.800 2.500 8.900A5.200 5.200 0 0 1 12 6a5.200 5.200 0 0 1 9.500 2.900c0 3.900-3 7.300-9.500 12.100z"/></svg>Support Cra</a><a href="download.html">Download</a><a href="whats-new.html">What’s new</a><a href="https://crabrowser.app/changelog">Changelog</a><a href="https://crabrowser.app/shortcuts">Shortcuts</a><a href="https://crabrowser.app/boosts">Boosts</a><a href="https://crabrowser.app/agents">Agents</a><a href="https://crabrowser.app/help">Help</a><a href="https://crabrowser.app/blog">Blog</a><a href="https://crabrowser.app/compare">Compare browsers</a><a href="move-from-arc.html">Move from Arc</a><a href="privacy.html">Privacy</a><a href="https://crabrowser.app/security">Security</a><a href="https://crabrowser.app/roadmap">Roadmap</a><a href="#love">What people say</a><a href="https://github.com/crabrowser/cra">GitHub</a><a href="https://github.com/crabrowser/cra/issues">Issues</a><a href="https://github.com/crabrowser/cra/discussions">Discussions</a><a href="https://www.reddit.com/r/CraBrowser/">Reddit</a><a href="https://discord.gg/nQMSBTgFRy">Discord</a></nav>
+  <img class="seal" src="assets/selo.svg" width="1306" height="439" alt="The open source browser of Denmark. Not affiliated with The Browser Company." loading="lazy">
 </footer>
+<div class="spill" aria-hidden="true"></div>
+
+<script>Theme.build()</script>
 </body>
 </html>
