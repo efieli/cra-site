@@ -785,6 +785,19 @@ if (mac) {
   const leave = () => { over = false; if (!run) setTimeout(() => over || run || rest(), link.classList.contains('glad') ? 1000 : 250); };
   link.addEventListener('pointerenter', e => e.pointerType === 'mouse' && count()); link.addEventListener('pointerleave', leave); link.addEventListener('focus', () => link.matches(':focus-visible') && count()); link.addEventListener('blur', leave);
   const got = n => { all = n; name(); if (!run && !over) rest(true); }; name(); (document.fonts?.ready || Promise.resolve()).then(() => !run && rest(true));
+  // In the bar of a phone there is room for one thing at a time: the number, and then where it is from, in turns. It grows to the left, over the
+  // empty part of the bar, and only where that part is wide enough
+  if (!calm) {
+    const bar = matchMedia('(max-width:999px)'), WORDS = 'on GitHub'; let turn = 0;
+    const room = () => link.getBoundingClientRect().left - $('.head .home').getBoundingClientRect().right > parseFloat(wide(WORDS)) - parseFloat(wide(short(all))) + 10;
+    const next = () => {
+      clearTimeout(turn); if (!bar.matches) return; const words = b.textContent === WORDS;
+      if (!document.hidden && !over && !run) { if (words) rest(); else if (room()) swap(WORDS); }
+      turn = setTimeout(next, words ? 4200 : 2800);
+    };
+    const begin = () => { clearTimeout(turn); if (bar.matches) turn = setTimeout(next, 4200); else if (b.textContent === WORDS) rest(true); };
+    bar.addEventListener('change', begin); begin();
+  }
   try { const was = +sessionStorage.getItem('cra-stars'); if (was) got(was); else fetch('https://api.github.com/repos/crabrowser/cra').then(r => r.ok && r.json()).then(r => { if (r?.stargazers_count) { got(r.stargazers_count); sessionStorage.setItem('cra-stars', r.stargazers_count); } }).catch(() => {}); } catch {}
 }
 
