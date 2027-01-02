@@ -22,13 +22,12 @@
   };
 
   // The window of spaces. `at` can be any number: 1.5 is half way from the second to the third, and after the last comes the first
-  const SPACES = [['Weekend', '#b4d7c0', '#c9e0ca'], ['Personal', '#c6baec', '#d6c9e9'], ['Studio', '#e5a8a2', '#e8b8a6'], ['Home', '#ecbcc4', '#eab0e2']], rails = $$('.rail i', spaces), sheets = $$('.sheet i', spaces), tint = $('.tint', spaces);
+  const SPACES = [['Weekend', '#b4d7c0', '#c9e0ca'], ['Personal', '#c6baec', '#d6c9e9'], ['Studio', '#e5a8a2', '#e8b8a6'], ['Home', '#ecbcc4', '#eab0e2']], rails = $$('.rail i', spaces), sheets = $$('.sheet i', spaces), tints = SPACES.map(([, from, to]) => { const i = document.createElement('i'); i.style.background = `linear-gradient(115deg,${from},${to})`; $('.tint', spaces).append(i); return i; });
   let space = 0;
   const showSpace = x => {
-    space = x; const n = SPACES.length, a = ((Math.floor(x) % n) + n) % n, b = (a + 1) % n, f = x - Math.floor(x), t = Math.max(0, Math.min(1, (f - .2) / .6)), mix = i => `color-mix(in oklab, ${SPACES[b][i]} ${(f * 100).toFixed(1)}%, ${SPACES[a][i]})`;
+    space = x; const n = SPACES.length, a = ((Math.floor(x) % n) + n) % n, b = (a + 1) % n, f = x - Math.floor(x), t = Math.max(0, Math.min(1, (f - .2) / .6)), over = (layers, b_) => layers.forEach((e, i) => { e.style.opacity = i === a ? 1 : i === b ? b_ : 0; e.style.zIndex = i === b ? 1 : 0; });
     rails.forEach((e, i) => { const d = ((i - x + n / 2) % n + n) % n - n / 2; e.style.setProperty('--d', d.toFixed(4)); e.style.visibility = Math.abs(d) < 1 ? '' : 'hidden'; });
-    sheets.forEach((e, i) => { e.style.opacity = i === a ? 1 : i === b ? t : 0; e.style.zIndex = i === b ? 1 : 0; });
-    tint.style.setProperty('--a', mix(1)); tint.style.setProperty('--b', mix(2));
+    over(sheets, t); over(tints, f);
   };
   const say = () => { $('.sr', spaces).textContent = SPACES[((Math.round(space) % 4) + 4) % 4][0]; };
   spaces.addEventListener('click', () => { if (ride) return; const to = Math.floor(space + .5) + 1; spring('space', space, 0, to, showSpace, 1.7, .8); space = to; say(); });

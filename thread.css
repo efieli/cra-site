@@ -153,6 +153,8 @@ main{overflow-x:clip}
 .app{appearance:none;display:block;width:100%;text-align:left;font:500 13px/1 -apple-system,system-ui,sans-serif;color:#22242c;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent}
 .app>*{--u:calc(100cqw/900);pointer-events:none}.app .sr{top:auto;height:1px}
 .tint{inset:0;background:linear-gradient(115deg,var(--a,#b4d7c0),var(--b,#c9e0ca))}
+/* The colours and the pages of the spaces fade in layers of their own, as the sidebars move in theirs: Safari on the iPhone left what was under them as it was */
+.spaces :is(.tint,.sheet){isolation:isolate}.spaces .tint i{position:absolute;inset:0;opacity:0}.spaces :is(.tint,.sheet) i{will-change:opacity}
 .rail{left:0;width:calc(152*var(--u));overflow:hidden}
 .rail i{position:absolute;left:0;top:0;width:100%;height:calc(555.75*var(--u));background:0 0/calc(900*var(--u)) auto no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 96%,#0000);mask:linear-gradient(90deg,#0000,#000 3%,#000 96%,#0000)}
 .spaces .rail i{clip-path:inset(calc(27*var(--u)) 0 0);transform:translateX(calc(var(--d,0)*100%));will-change:transform}
